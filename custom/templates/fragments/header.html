@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* 2cpu 머리글: 왼쪽 로고(첫 화면으로), 그 오른쪽에 작은 배너 자리(HEADER_SMALL)와 큰 배너 자리(HEADER_LARGE).
+       배너는 관리자 > 배너 그룹에서 그 위치를 고른 그룹에 넣습니다. 위쪽 메뉴·검색창은 두지 않습니다(부하 줄임, 검색 위치는 나중에).
+       게시판·부가기능 메뉴는 오른쪽 사이드바의 메뉴바(javaboard 사이트 설정 site.menu). */-->
+<header th:fragment="header" id="site-header" class="twocpu-header">
+    <div class="twocpu-header-top mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-2 sm:px-6">
+        <a th:href="@{/}" class="shrink-0" aria-label="2cpu 첫 화면">
+            <img th:src="@{/site-ui/2cpu-logo.jpg}" src="/site-ui/2cpu-logo.jpg" alt="2cpu.co.kr" class="twocpu-logo">
+        </a>
+        <div class="twocpu-header-small hidden md:block"><th:block th:replace="~{fragments/banner :: slot('HEADER_SMALL')}"></th:block></div>
+        <div class="twocpu-header-large ml-auto hidden lg:block"><th:block th:replace="~{fragments/banner :: slot('HEADER_LARGE')}"></th:block></div>
+    </div>
+</header>
+</body>
+</html>
