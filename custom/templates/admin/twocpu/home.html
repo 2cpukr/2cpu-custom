@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{admin/layout :: layout(~{::title}, ~{}, ~{::main}, 'twocpu-home')}">
-<!--/* 2cpu 전용 관리자 메뉴의 예시 화면(TwoCpuAdminController). javaboard 관리자 화면과 같은 규칙: 인라인 script·style,
-       style=""·on*="" 속성, 외부 CDN 금지. 관리자 CSS(admin.css)는 javaboard 관리자 화면에 쓰인 Tailwind 클래스만 들어 있음. */-->
+<!--/* 2cpu 관리(TwoCpuAdminController): 2cpu용 관리 항목(TwoCpuAdminSections)마다 설명, 지금 값(사이트 설정, 읽기만),
+       고치는 javaboard 관리자 화면 링크. javaboard 관리자 화면과 같은 규칙: 인라인 script·style, style=""·on*="" 속성,
+       외부 CDN 금지. 관리자 CSS(admin.css)는 javaboard 관리자 화면에 쓰인 Tailwind 클래스만 들어 있음. */-->
 <head>
     <title>2cpu 관리 | Javaboard</title>
 </head>
@@ -11,9 +12,25 @@
     <div class="admin-page space-y-6">
         <header>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">2cpu 관리</h1>
-            <p class="mt-1 text-sm text-slate-500"><span id="twocpu-site" th:text="${siteName}">2cpu</span> 사이트 전용 관리자 메뉴입니다.
-                이 화면과 메뉴는 2cpu-custom 저장소에 있고 javaboard는 고치지 않습니다.</p>
+            <p class="mt-1 text-sm text-slate-500">2cpu에서 쓰는 관리 항목을 모았습니다. 값은 오른쪽 링크의 화면에서 고칩니다. 자세한 쓰는 법은 2cpu-custom 저장소의 MANUAL.md.</p>
         </header>
+        <div id="twocpu-sections" class="grid gap-4 lg:grid-cols-2">
+            <section th:each="section : ${sections}" class="twocpu-section rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-900" th:text="${section.title()}">항목</h2>
+                    <a th:if="${section.link() != null}" th:href="@{${section.link()}}" th:text="${section.linkLabel()} + ' →'"
+                       class="shrink-0 text-sm font-medium text-indigo-600 hover:underline">화면</a>
+                </div>
+                <div class="space-y-2 px-5 py-4">
+                    <p class="text-sm text-slate-500" th:text="${section.description()}">설명</p>
+                    <div th:each="key : ${section.keys()}">
+                        <p class="text-xs font-medium text-slate-700" th:text="${key}">key</p>
+                        <pre th:if="${!#strings.isEmpty(values[key])}" class="mt-1 whitespace-pre-wrap break-all rounded-md bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700" th:text="${values[key]}">값</pre>
+                        <p th:if="${#strings.isEmpty(values[key])}" class="mt-1 text-xs text-slate-400">(비어 있음, 기본값)</p>
+                    </div>
+                </div>
+            </section>
+        </div>
     </div>
 </main>
 </body>
