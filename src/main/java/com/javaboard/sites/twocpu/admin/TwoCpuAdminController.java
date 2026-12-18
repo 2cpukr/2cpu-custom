@@ -1,15 +1,20 @@
 package com.javaboard.sites.twocpu.admin;
 
 import com.javaboard.controller.admin.AdminPage;
+import com.javaboard.dto.settings.SiteSettingResponse;
 import com.javaboard.security.menu.AdminMenu;
+import com.javaboard.service.settings.SiteSettingService;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.http.MediaType;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
- * 2cpu 전용 관리자 메뉴의 예시. {@code @AdminMenu}를 붙이면 javaboard 관리자 사이드바와 권한 설정에 메뉴가 생기고
- * (OTP·메뉴 권한 검사도 javaboard 메뉴와 같음), {@code @AdminPage}면 관리자 레이아웃에 필요한 값이 들어갑니다.
- * 화면은 custom/templates/admin/twocpu/home.html(javaboard에 없는 새 이름의 관리자 화면만 jar에서 쓸 수 있음).
+ * 2cpu 관리: 2cpu용으로 쓰는 관리 항목(TwoCpuAdminSections)을 한 화면에 모아 지금 값과 고치는 화면을 보입니다.
+ * {@code @AdminMenu}로 javaboard 관리자 사이드바와 권한 설정에 메뉴가 생기고(OTP·메뉴 권한 검사도 같음),
+ * {@code @AdminPage}로 관리자 레이아웃 값이 들어갑니다. 화면은 custom/templates/admin/twocpu/home.html.
  * 메뉴 키는 다른 메뉴와 겹치지 않게 twocpu- 로 시작합니다. 관리자 사이드바는 /admin/{메뉴 키}로 연결하므로 메뉴의 첫 화면 주소는
  * 꼭 /admin/ + 메뉴 키입니다.
  */
@@ -20,9 +25,19 @@ public class TwoCpuAdminController {
 
     static final String MENU = "twocpu-home";
 
+    private final SiteSettingService settings;
+
+    public TwoCpuAdminController(SiteSettingService settings) {
+        this.settings = settings;
+    }
+
     @GetMapping(value = "/admin/" + MENU, produces = MediaType.TEXT_HTML_VALUE)
     public String home(Model model) {
-        model.addAttribute("siteName", "2cpu");
+        Map<String, String> values = settings.findAll().stream()
+                .filter(setting -> setting.settingValue() != null)
+                .collect(Collectors.toMap(SiteSettingResponse::settingKey, SiteSettingResponse::settingValue, (a, b) -> a));
+        model.addAttribute("sections", TwoCpuAdminSections.ALL);
+        model.addAttribute("values", values);
         return "admin/twocpu/home";
     }
 }
