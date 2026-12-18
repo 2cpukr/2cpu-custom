@@ -1,17 +1,16 @@
-/* 2cpu 색: 예전 2cpu.co.kr의 파란 메뉴 줄(#336699)과 흰 바탕. javaboard 기본 화면(site.css)에 없는 모양만 여기에 둡니다. */
+/* 2cpu 색과 글자 크기: 예전 2cpu.co.kr의 파란색(#336699)과 작은 글자. javaboard 기본 화면(site.css)에 없는 모양만 여기에 둡니다. */
 :root { --twocpu-blue: #336699; --twocpu-blue-dark: #285580; }
 
-.twocpu-header { background: #fff; border-bottom: 1px solid #e2e8f0; }
-.twocpu-logo { display: block; height: 3.5rem; width: auto; }
+/* 화면 전체 글자·여백을 줄임(Tailwind 크기가 rem이라 함께 작아짐). */
+html { font-size: 13px; }
+
+.twocpu-header { background: #fff; border-bottom: 3px solid var(--twocpu-blue); }
+.twocpu-logo { display: block; height: 4rem; width: auto; }
 .twocpu-header-small { width: 234px; max-height: 60px; overflow: hidden; }
 .twocpu-header-large { width: 468px; max-height: 60px; overflow: hidden; }
 .twocpu-header-small img, .twocpu-header-large img { max-height: 60px; width: auto; }
-.twocpu-header-bar { background: var(--twocpu-blue); }
-
-.twocpu-menu-title { background: var(--twocpu-blue); color: #fff; border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
-.twocpu-menu a:hover { color: var(--twocpu-blue); }
 
 #site-header a:hover, #board-menu a:hover, .board-widget h3 a:hover { color: var(--twocpu-blue-dark); }
-.twocpu-menu ul { padding: 0.5rem 0.75rem 0.75rem; }
+#board-menu p { color: var(--twocpu-blue); }
 #site-sidebar .bg-indigo-600 { background-color: var(--twocpu-blue); }
 #site-sidebar .bg-indigo-600:hover { background-color: var(--twocpu-blue-dark); }
