@@ -47,7 +47,7 @@ src/
 ```
 
 - 결과물: `build/libs/2cpu-javaboard.jar` (javaboard + 2cpu-custom). 운영 서버에는 javaboard jar 대신 이것을 올립니다(javaboard `INSTALL.md` "8", "10").
-- 개발 중 실행: `./gradlew bootRun`(이 폴더의 `.env`를 읽음, PostgreSQL 필요).
+- 개발 중 실행: `./gradlew bootRun`(이 폴더의 `.env`만 읽음, PostgreSQL 필요). javaboard 폴더에 만든 `.env`가 있으면 이 폴더로 옮기고(`mv ../javaboard/.env .env && chmod 600 .env`) javaboard 폴더의 `.env`는 지웁니다(비밀번호 사본이 두 곳에 남지 않게). `.env`는 `.gitignore`에 있어 git에 올라가지 않습니다.
 - Java 25가 필요하고, Spring Boot 버전은 javaboard의 `build.gradle`에서 읽어 맞춥니다.
 - 기동 로그의 `Custom screens from the jar (custom/)` 줄에 덮어쓴 화면이 나옵니다.
 
