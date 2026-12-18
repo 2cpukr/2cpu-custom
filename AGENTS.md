@@ -2,10 +2,21 @@
 
 2cpu 사이트 전용 저장소입니다. 코어는 옆 폴더의 javaboard(`../javaboard` 또는 `JAVABOARD_DIR`)이고, 이 저장소와 합쳐 빌드합니다.
 
-- **javaboard는 고치지 않습니다.** 2cpu 전용 화면·설정·확장은 모두 이 저장소에 둡니다. 모든 사이트에 쓸모 있는 수정만 javaboard에 따로 제안합니다.
-- 화면: `custom/templates/`(javaboard `src/main/resources/templates`와 같은 경로, 바꿀 파일만), `custom/static/site-ui/`. javaboard의 화면 규칙(CSP: 인라인 script·style·`style=""`·`on*=""`·외부 CDN 금지, `th:src`·`th:href`, `<html lang="ko" th:lang="${@siteLanguage.tag()}">`)을 그대로 지킵니다. 관리자 화면은 바꿀 수 없습니다.
+## 0. 어디서 고치나
+- **javaboard(코어)는 고치지 않습니다.** 코어를 고치는 것은 javaboard와 결별(fork)하는 것이라 보안 패치 같은 업데이트를 받기 어려워집니다. 2cpu를 위한 화면·설정, 쇼핑몰 같은 새 기능, 2cpu 전용 관리자 메뉴와 그 화면은 **모두 이 저장소**에서 만듭니다.
+- 필요한 확장 지점이 코어에 없어 이 저장소만으로 안 되면, 코어를 직접 고치지 말고 멈추고 사용자에게 알립니다(모든 사이트에 쓸모 있는 확장 지점을 javaboard에 따로 제안).
+- 모든 사이트에 쓸모 있는 버그 수정·기능만 javaboard에 따로 제안합니다.
+
+## 1. 무엇을 어디에
+- 화면: `custom/templates/`(javaboard `src/main/resources/templates`와 같은 경로, 바꿀 파일만), `custom/static/site-ui/`. 기본 관리자 화면은 바꿀 수 없습니다.
 - 설정: `custom/application.yml`(비밀값 금지, 비밀값은 `.env`·서버 환경변수).
-- Java: `src/main/java/com/javaboard/sites/twocpu/`. javaboard의 확장 지점(인터페이스 빈, 이벤트)에 새 클래스를 더합니다. 시각·쿼리·감사 로그 등 코드 규칙은 javaboard의 `AGENTS.md`를 따릅니다.
-- DB: `src/main/resources/db/migration/`에 `V1000__`부터. 적용된 마이그레이션은 고치지 않습니다.
-- 확인: `./gradlew build`(javaboard와 함께 컴파일). 화면은 브라우저 콘솔에 CSP 오류가 없는지 봅니다. `.env`를 불러온 셸에서 테스트를 돌리지 않습니다.
-- 자세한 내용: javaboard `DEVELOPMENT.md`.
+- 새 기능(Java): `src/main/java/com/javaboard/sites/twocpu/`(엔티티·리포지토리·서비스·컨트롤러). javaboard의 확장 지점(인터페이스 빈, 이벤트)에는 새 클래스를 더해 붙습니다. javaboard의 다른 기능은 공개된 서비스 메서드로만 씁니다.
+- 관리자 메뉴: 컨트롤러에 `@AdminMenu`(메뉴 키 `twocpu-`로 시작, 이름·아이콘·그룹·순서)와 `@AdminPage`. 주소는 `/admin/twocpu/...`, API는 `/api/admin/twocpu/...`. 화면은 `custom/templates/admin/twocpu/<화면>.html`(javaboard에 없는 새 이름만, 틀은 `admin/layout`). 예: `admin/TwoCpuAdminController`, `custom/templates/admin/twocpu/home.html`.
+- DB: `src/main/resources/db/migration/`에 `V1000__`부터. 테이블 이름은 `twocpu_`로 시작. 적용된 마이그레이션은 고치지 않습니다.
+- `src/main/resources/templates`, `static`, `application.yml`, `config`, `custom`에는 아무것도 두지 않습니다(빌드 실패, 코어 화면·설정을 가림).
+
+## 2. 지킬 규칙
+- javaboard `AGENTS.md`의 코드 규칙을 그대로 지킵니다: 시각은 `Instant.now()`·`LocalDate.now(zone)`(서버 시간대 금지), `@GeneratedValue(IDENTITY)`와 방언 종속 문법 금지, 목록 쿼리는 쓰는 칸만, 한 클래스에 한 책임, 관리자 변경은 감사 로그와 같은 트랜잭션, 비밀값은 코드·문서·로그에 쓰지 않음.
+- 화면 규칙(CSP): 인라인 `<script>`·`<style>`, `style=""`·`on*=""` 속성, 외부 CDN 금지. 정적 파일은 `th:src`·`th:href`. 전체 페이지는 `<html lang="ko" th:lang="${@siteLanguage.tag()}">`. 사이트 CSS는 javaboard 기본 화면에 쓰인 Tailwind 클래스만 있으니 새 모양은 `custom/static/site-ui/custom.css`에, 관리자 화면은 기본 관리자 화면에 쓰인 클래스만 씁니다.
+- 확인: `./gradlew build`(javaboard와 함께 컴파일). 화면은 합친 jar를 띄워 브라우저 콘솔에 CSP 오류가 없는지 봅니다. `.env`를 불러온 셸에서 테스트를 돌리지 않습니다.
+- 자세한 내용: javaboard `DEVELOPMENT.md` "4"·"7".

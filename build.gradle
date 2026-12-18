@@ -20,6 +20,13 @@ repositories {
 dependencies {
     // The core: javaboard from the folder named in settings.gradle, built together with this repository.
     implementation 'com.javaboard:javaboard'
+    // javaboard's own libraries reach this jar at run time; these are the ones site code compiles against
+    // (controllers, JPA entities and repositories, validation, security). Versions come from Spring Boot.
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
     runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'org.flywaydb:flyway-database-postgresql'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
