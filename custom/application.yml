@@ -1,0 +1,11 @@
+# 2cpu 사이트 설정. javaboard의 application.yml 위에 얹혀 같은 이름의 값을 이깁니다
+# (javaboard가 classpath:custom/application.yml로 불러옴, javaboard DEVELOPMENT.md "4").
+# application-prod.yml과 환경변수(.env, 서버 환경)는 이 파일보다 우선합니다.
+# 비밀번호·키·토큰 같은 비밀값은 여기 쓰지 않습니다(.env나 서버 환경변수에만).
+# 사이트 이름·메뉴·게시판처럼 관리자 화면에서 바꾸는 값은 DB에 있으므로 여기서가 아니라 관리자 화면에서 바꿉니다.
+
+spring:
+  flyway:
+    # 2cpu 전용 마이그레이션은 src/main/resources/db/migration에 V1000__ 이후 번호로 둡니다. 그 뒤에 javaboard가
+    # 더하는 작은 번호의 마이그레이션도 적용되도록 순서가 어긋나도 받습니다.
+    out-of-order: true
