@@ -60,3 +60,7 @@ src/
 ```bash
 scripts/custom-changes.sh "$(cat ../javaboard-before-update.txt)" ../2cpu-custom/custom
 ```
+
+## Pull Request
+
+PR 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다. 2cpu만의 화면·설정·기능은 이 저장소로, 다른 사이트도 쓸 만한 것은 [javaboard](https://github.com/2cpukr/javaboard)로 보냅니다(javaboard의 [CONTRIBUTING.md](https://github.com/2cpukr/javaboard/blob/main/CONTRIBUTING.md)).
