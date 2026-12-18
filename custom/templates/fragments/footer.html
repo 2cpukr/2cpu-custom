@@ -1,34 +1,28 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
-<!--/* 2cpu: javaboard 바닥글에서 포인트 정책 링크·서비스 시간대·Powered by를 빼고, 사이드바의 접속 통계를 오른쪽에 둠.
-       The site footer. Times use the service time zone (site.time_zone), never the server's. The current time is
-       filled in by site-ui/common.js in that zone (not by the server, so the page stays the same and a visitor's
-       browser can be answered "not changed", config/VisitorPageEtags). Server details (host
-       names, versions) are not shown: they help attackers more than visitors. The links come from every
-       FooterLinkSource (SiteFooter): the policy documents (terms, privacy in bold), the point policy while points are on. */-->
-<footer th:fragment="footer" id="site-footer" class="border-t border-slate-200 bg-white">
-    <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-slate-500 sm:px-6 md:flex-row md:items-center md:justify-between">
+<!--/* 2cpu 바닥글(예전 2cpu.co.kr 모양). 내용은 모두 관리자 > 사이트 설정 "사이트" 그룹(javaboard FooterExtras)에서 바꿉니다.
+       첫 줄: footer.top 항목(예: 처음 오시는 분을 위한 안내 | 제휴 및 광고 문의 | 공지사항)과 현재 접속자 수.
+       둘째 줄: 약관 링크와 footer.links(포인트 정책 링크는 뺌). 그 아래: footer.text(회사 정보, 무단 사용 금지). */-->
+<footer th:fragment="footer" id="site-footer" class="twocpu-footer border-t border-slate-200 bg-white">
+    <div class="mx-auto w-full max-w-6xl space-y-3 px-4 py-6 text-sm text-slate-600 sm:px-6">
+        <p class="twocpu-footer-top flex flex-wrap items-center gap-x-2 gap-y-1">
+            <th:block th:each="item : ${@footerExtras.top()}">
+                <a th:if="${item.href() != null}" th:href="@{${item.href()}}" th:text="${item.text()}" class="hover:underline">공지사항</a>
+                <span th:if="${item.href() == null}" th:text="${item.text()}">제휴 및 광고 문의</span>
+            </th:block>
+            <span th:if="${currentVisitors != null}" id="current-visitors" class="current-visitors-count tabular-nums"
+                  th:text="${#numbers.formatInteger(currentVisitors, 1, 'COMMA')}">1</span>
+        </p>
         <ul class="flex flex-wrap gap-x-4 gap-y-1">
             <li th:each="link : ${@siteFooter.links()}" th:unless="${link.href() == '/policies/points'}">
-                <a th:href="@{${link.href()}}" th:text="${link.title()}"
-                   class="hover:text-slate-800 hover:underline"
-                   th:classappend="${link.emphasized()} ? 'font-semibold text-slate-600'">이용약관</a>
+                <a th:href="@{${link.href()}}" th:text="${link.title()}" class="hover:underline"
+                   th:classappend="${link.emphasized()} ? 'font-semibold'">이용약관</a>
             </li>
         </ul>
-        <p>&copy; <span th:text="${copyrightYear}">2026</span> 2cpu.co.kr</p>
-        <section th:if="${currentVisitors != null}" id="site-stats" aria-label="접속 통계"
-                 class="flex flex-wrap gap-x-4 gap-y-1">
-            <p id="current-visitors">현재 접속자 <strong class="current-visitors-count font-semibold tabular-nums text-slate-900"
-                            th:text="${#numbers.formatInteger(currentVisitors, 1, 'COMMA')}">1</strong>명</p>
-            <!--/* Shown when administrators switch it on (visit.show_in_sidebar, VisitStatsAdvice). */-->
-            <th:block th:if="${siteVisits != null}">
-                <p id="today-visitors">오늘 방문자 <strong class="today-visitors-count font-semibold tabular-nums text-slate-900"
-                            th:text="${#numbers.formatInteger(siteVisits.today(), 1, 'COMMA')}">0</strong>명</p>
-                <p id="month-visitors">이번 달 방문자 <strong class="month-visitors-count font-semibold tabular-nums text-slate-900"
-                            th:text="${#numbers.formatInteger(siteVisits.month(), 1, 'COMMA')}">0</strong>명</p>
-            </th:block>
-        </section>
+        <div class="space-y-1">
+            <p th:each="line : ${@footerExtras.text()}" th:text="${line}">회사 정보</p>
+        </div>
     </div>
 </footer>
 </body>

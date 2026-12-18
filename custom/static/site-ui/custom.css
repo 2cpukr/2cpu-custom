@@ -14,3 +14,5 @@ html { font-size: 13px; }
 #board-menu p { color: var(--twocpu-blue); }
 #site-sidebar .bg-indigo-600 { background-color: var(--twocpu-blue); }
 #site-sidebar .bg-indigo-600:hover { background-color: var(--twocpu-blue-dark); }
+/* 바닥글 첫 줄 항목 사이의 세로줄(예전 2cpu처럼). */
+.twocpu-footer-top > * + *::before { content: "|"; margin-right: 0.5rem; color: #94a3b8; }
