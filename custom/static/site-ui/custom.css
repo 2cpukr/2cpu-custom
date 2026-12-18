@@ -16,3 +16,11 @@ html { font-size: 13px; }
 #site-sidebar .bg-indigo-600:hover { background-color: var(--twocpu-blue-dark); }
 /* 바닥글 첫 줄 항목 사이의 세로줄(예전 2cpu처럼). */
 .twocpu-footer-top > * + *::before { content: "|"; margin-right: 0.5rem; color: #94a3b8; }
+
+/* 가위바위보 출석 손 버튼: 예전 2cpu처럼 바위 하늘색, 가위 남색, 보 빨간색. */
+.rps-hand { color: #fff; border-color: transparent; }
+.rps-hand:nth-child(1) { background-color: #5bc0de; }
+.rps-hand:nth-child(2) { background-color: var(--twocpu-blue); }
+.rps-hand:nth-child(3) { background-color: #d9534f; }
+.rps-hand:hover { filter: brightness(1.08); }
+.rps-hand:has(:checked) { outline: 4px solid #f0ad4e; outline-offset: 2px; }
