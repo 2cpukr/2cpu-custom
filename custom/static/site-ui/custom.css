@@ -30,3 +30,8 @@ html { font-size: 13px; }
     .grid:has(> div > #site-sidebar) { grid-template-columns: minmax(0, 1fr) 170px; }
     .grid:has(> div > #site-sidebar) > div { grid-column: auto; }
 }
+
+/* 게시판 위 "같은 그룹의 게시판" 알약 버튼 줄: 넓은 화면은 오른쪽 메뉴바가 있으니 숨김. 휴대폰은 메뉴바가 안 보여 그대로 둠. */
+@media (min-width: 1024px) {
+    .board-tabs { display: none; }
+}
