@@ -4,7 +4,7 @@
 /* 화면 전체 글자·여백을 줄임(Tailwind 크기가 rem이라 함께 작아짐). */
 html { font-size: 13px; }
 
-.twocpu-header { background: #fff; border-bottom: 3px solid var(--twocpu-blue); }
+.twocpu-header { background: #fff; border-bottom: 1px solid #eef2f6; }
 .twocpu-logo { display: block; height: 4rem; width: auto; }
 .twocpu-header-small { width: 234px; max-height: 60px; overflow: hidden; }
 .twocpu-header-large { width: 468px; max-height: 60px; overflow: hidden; }
