@@ -59,5 +59,5 @@ market
 
 - 로고: `custom/static/site-ui/2cpu-logo.jpg`
 - 색(#336699), 글자 크기(13px), 오른쪽 사이드바 폭(170px), 게시판 위 같은 그룹 게시판 버튼 줄 숨김(넓은 화면만, 휴대폰은 메뉴바가 안 보여 그대로 둠), 가위바위보 버튼 색: `custom/static/site-ui/custom.css`
-- 머리글·사이드바(로그인 상자)·바닥글 모양: `custom/templates/fragments/header.html`, `sidebar.html`, `footer.html`
+- 머리글·사이드바(로그인 상자, 프로필 카드: 레벨 다음 줄에 닉네임, 로그인 아이디는 안 보임)·바닥글 모양: `custom/templates/fragments/header.html`, `sidebar.html`, `footer.html`
 - 2cpu 관리 화면 항목: `src/main/java/com/javaboard/sites/twocpu/admin/TwoCpuAdminSections.java`

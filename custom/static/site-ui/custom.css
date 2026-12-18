@@ -35,3 +35,9 @@ html { font-size: 13px; }
 @media (min-width: 1024px) {
     .board-tabs { display: none; }
 }
+
+/* 좁은 사이드바의 프로필 카드: 여백을 줄이고 버튼 글자(관리자 포털, 로그아웃 등)가 두 줄로 깨지지 않게. */
+#profile-card { padding: 0.75rem; }
+#profile-card .grid button, #profile-card .grid a {
+    padding-left: 0.25rem; padding-right: 0.25rem; white-space: nowrap; font-size: 0.8rem;
+}
