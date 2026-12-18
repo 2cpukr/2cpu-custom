@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
-<!--/* 2cpu: javaboard 사이드바에서 접속 통계만 뺌(바닥글로 옮김, fragments/footer). */-->
+<!--/* 2cpu: javaboard 사이드바에서 접속 통계만 뺌(바닥글로 옮김, fragments/footer). 로그인 카드는 흰 상자 없이 버튼·링크만(공간 줄임). */-->
 <!--/* The right-hand sidebar of layouts/default.html: a login card for visitors, a profile card once signed in
        (siteMember from SiteLayoutAdvice), the current visitors count (currentVisitors, CurrentVisitorsAdvice) with today's and this month's visitors when administrators show them (siteVisits), and on wide screens the boards the visitor may read (siteBoards; phones reach
        them from the home page and each board's tabs). On small screens it comes first, above the page content. The SNS buttons are
        on the login and sign-up pages, not in the card. */-->
 <aside th:fragment="sidebar" id="site-sidebar" aria-label="로그인, 내 정보와 게시판" class="space-y-4">
-    <section th:if="${siteMember == null}" id="login-card" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <section th:if="${siteMember == null}" id="login-card">
         <a th:href="@{/login}"
            class="block w-full rounded-lg bg-indigo-600 px-4 py-3 text-center text-base font-bold text-white hover:bg-indigo-500">로그인</a>
         <div class="mt-3 flex items-center justify-between gap-2 text-sm">
