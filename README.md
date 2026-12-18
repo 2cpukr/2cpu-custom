@@ -1,0 +1,51 @@
+# 2cpu-custom
+
+2cpu 사이트 전용 저장소입니다. 코어인 [javaboard](https://github.com/2cpukr/javaboard)는 원본 그대로 두고(보안 패치 등 업데이트를 그대로 받음), 2cpu에만 필요한 화면(UX)·설정·확장은 모두 여기에 둡니다. 실제 사이트는 두 저장소를 합쳐 한 jar로 빌드합니다.
+
+다른 사이트도 이 저장소를 복사해 이름만 바꾸면 같은 방식으로 자기 사이트 저장소를 만들 수 있습니다. 자세한 규칙은 javaboard의 `DEVELOPMENT.md` "4. 내 사이트 관리 방법"에 있습니다.
+
+## 폴더
+
+```text
+2cpu-custom/
+├── custom/
+│   ├── application.yml       ← 2cpu 설정 값(javaboard application.yml 위에 얹힘, 비밀값 금지)
+│   ├── templates/            ← 바꿀 화면만 javaboard src/main/resources/templates 와 같은 경로로
+│   └── static/site-ui/       ← custom.css, custom.js, 로고 등(주소 /site-ui/...)
+├── src/main/java/com/javaboard/sites/twocpu/   ← Java 확장(새 빈 클래스, 필요할 때만)
+└── src/main/resources/db/migration/            ← 2cpu 전용 마이그레이션 V1000__ 부터(필요할 때만)
+```
+
+- 같은 경로의 화면 파일은 javaboard 기본 파일 대신 쓰이고, 없는 파일은 기본 파일을 씁니다. 관리자 화면은 바꿀 수 없습니다(넣어도 무시됨).
+- 화면·설정을 `src/main/resources/templates`, `static`, `application.yml`에 두면 빌드가 실패합니다. 꼭 `custom/`에 둡니다.
+- 사이트 이름·메뉴·게시판처럼 관리자 화면에서 정하는 값은 DB에 있으므로 관리자 화면에서 바꿉니다.
+- 비밀값(DB 비밀번호, 키, 토큰)은 `.env`(git 제외)나 서버 환경변수에만 둡니다. 변수 이름은 javaboard의 `.env.bak`을 봅니다.
+
+## 빌드와 실행
+
+javaboard를 옆 폴더에 받습니다(다른 곳이면 환경변수 `JAVABOARD_DIR`로 알려 줌).
+
+```text
+src/
+├── javaboard/      ← git clone https://github.com/2cpukr/javaboard.git
+└── 2cpu-custom/    ← 이 저장소
+```
+
+```bash
+./gradlew bootJar
+```
+
+- 결과물: `build/libs/2cpu-javaboard.jar` (javaboard + 2cpu-custom). 운영 서버에는 javaboard jar 대신 이것을 올립니다(javaboard `INSTALL.md` "8", "10").
+- 개발 중 실행: `./gradlew bootRun`(이 폴더의 `.env`를 읽음, PostgreSQL 필요).
+- Java 25가 필요하고, Spring Boot 버전은 javaboard의 `build.gradle`에서 읽어 맞춥니다.
+- 기동 로그의 `Custom screens from the jar (custom/)` 줄에 덮어쓴 화면이 나옵니다.
+
+## 업데이트
+
+1. javaboard 폴더에서 업데이트 전 위치를 적고 `git pull`.
+2. 이 폴더에서 `git pull`, `./gradlew bootJar`, 새 jar 배포.
+3. 덮어쓴 화면의 원본이 바뀌었는지 javaboard 폴더에서 확인하고 옮깁니다.
+
+```bash
+scripts/custom-changes.sh "$(cat ../javaboard-before-update.txt)" ../2cpu-custom/custom
+```
