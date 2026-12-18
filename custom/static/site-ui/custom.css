@@ -24,3 +24,9 @@ html { font-size: 13px; }
 .rps-hand:nth-child(3) { background-color: #d9534f; }
 .rps-hand:hover { filter: brightness(1.08); }
 .rps-hand:has(:checked) { outline: 4px solid #f0ad4e; outline-offset: 2px; }
+
+/* 오른쪽 사이드바(로그인·메뉴바)를 좁게: 넓은 화면에서 4칸 중 1칸 대신 고정 폭 170px, 나머지는 본문. */
+@media (min-width: 1024px) {
+    .grid:has(> div > #site-sidebar) { grid-template-columns: minmax(0, 1fr) 170px; }
+    .grid:has(> div > #site-sidebar) > div { grid-column: auto; }
+}

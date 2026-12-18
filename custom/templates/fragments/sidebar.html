@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
-<!--/* 2cpu: javaboard 사이드바에서 접속 통계만 뺌(바닥글로 옮김, fragments/footer). */-->
+<!--/* 2cpu: javaboard 사이드바에서 접속 통계만 뺌(바닥글로 옮김, fragments/footer). 로그인 카드는 흰 상자 없이 버튼·링크만(공간 줄임). */-->
 <!--/* The right-hand sidebar of layouts/default.html: a login card for visitors, a profile card once signed in
        (siteMember from SiteLayoutAdvice), the current visitors count (currentVisitors, CurrentVisitorsAdvice) with today's and this month's visitors when administrators show them (siteVisits), and on wide screens the boards the visitor may read (siteBoards; phones reach
        them from the home page and each board's tabs). On small screens it comes first, above the page content. The SNS buttons are
        on the login and sign-up pages, not in the card. */-->
 <aside th:fragment="sidebar" id="site-sidebar" aria-label="로그인, 내 정보와 게시판" class="space-y-4">
-    <section th:if="${siteMember == null}" id="login-card" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <section th:if="${siteMember == null}" id="login-card">
         <a th:href="@{/login}"
            class="block w-full rounded-lg bg-indigo-600 px-4 py-3 text-center text-base font-bold text-white hover:bg-indigo-500">로그인</a>
         <div class="mt-3 flex items-center justify-between gap-2 text-sm">
@@ -48,11 +48,10 @@
         </div>
     </section>
 
-    <a th:if="${@attendanceSettings.enabled() and @siteMenu.groups(siteBoards) == null}" id="attendance-link" th:href="@{/attendance}"
-       class="flex items-center justify-between rounded-2xl bg-white px-5 py-4 text-sm font-semibold text-slate-800 shadow-sm ring-1 ring-slate-200 hover:text-indigo-700">출석체크<span aria-hidden="true" class="text-slate-400">›</span></a>
+    <th:block th:replace="~{fragments/quick-icons :: row}"></th:block>
 
     <!--/* The menu bar the administrator arranged (site setting site.menu, SiteMenu: board codes and "name | link"
-           entries in order, under "# group" titles like the default menu); otherwise every readable board by group. The attendance card hides then (add it as an entry). */-->
+           entries in order, under "# group" titles like the default menu); otherwise every readable board by group. The attendance icon (fragments/quick-icons) hides then (add it as an entry). */-->
     <th:block th:with="arranged=${@siteMenu.groups(siteBoards)}">
     <nav th:if="${arranged != null}" id="board-menu" aria-label="메뉴" class="site-menu hidden rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 lg:block">
         <div th:each="group, state : ${arranged}" th:classappend="${!state.first} ? 'mt-4'">
