@@ -103,7 +103,8 @@ class TwoCpuScreensWebTest extends SiteWebTest {
     void visitorsSeeTheLoginLinksAndOnlyTheBoardsTheyMayRead() throws Exception {
         var html = get(browser(), "/").body();
         var login = part(html, "login-card", "</section>");
-        assertThat(login).contains("href=\"/login\"", "href=\"/register\"");
+        // 방문자에게는 로그인 버튼 하나만(회원가입은 로그인 화면에 있음).
+        assertThat(login).contains("href=\"/login\"").doesNotContain("href=\"/register\"");
         assertThat(html).doesNotContain("id=\"profile-card\"", "id=\"site-stats\"");
         var menu = part(html, "board-menu", "</nav>");
         assertThat(menu).contains("누구나 게시판").doesNotContain("회원 게시판");
@@ -118,7 +119,7 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         var matcher = java.util.regex.Pattern.compile("href=\"(/site-ui/custom-[^\"]+\\.css)\"").matcher(html);
         assertThat(matcher.find()).isTrue();
         var css = get(browser(), matcher.group(1)).body();
-        assertThat(css).contains("#site-columns { grid-template-columns: minmax(0, 1fr) 170px; }", "#login-card {")
+        assertThat(css).contains("#site-columns { grid-template-columns: minmax(0, 1fr) 200px; }", "#login-card {")
                 .doesNotContain(":has(> div > #site-sidebar)");
     }
 
@@ -132,10 +133,12 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         // 코어 화면이 대표 색 변수를 읽어야 2cpu 파란색이 버튼·링크에 함께 적용됨(코어 클래스 이름에 기대지 않음).
         assertThat(get(browser(), site.group(1)).body()).contains("var(--brand-600)");
         var css = get(browser(), custom.group(1)).body();
-        assertThat(css).contains("[data-theme=\"flowbite-2cpu\"] {", "--brand-600: #336699;").doesNotContain("indigo");
+        assertThat(css).contains("[data-theme=\"flowbite-2cpu\"] {", "--brand-600: #2e66d0;").doesNotContain("indigo");
         // 2cpu 테마가 사이트 테마 목록에 있고, 처음 값이라 화면이 그 테마로 그려짐.
         assertThat(html).contains("data-theme=\"flowbite-2cpu\"");
-        assertThat(css.replaceAll("\\s+", " ")).contains("@media (min-width: 1024px) { html { font-size: 13px; } }");
+        assertThat(css.replaceAll("\\s+", " ")).contains("@media (min-width: 1024px) { html { font-size: 15px; } }");
+        // 본문 쪽 닉네임 앞의 회원 레벨 표시는 모두 숨김(사이드바 프로필 카드만 남김).
+        assertThat(css).contains("#content .level-mark { display: none; }");
     }
 
     @Test
