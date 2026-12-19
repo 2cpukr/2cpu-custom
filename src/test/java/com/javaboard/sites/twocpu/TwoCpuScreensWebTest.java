@@ -190,6 +190,15 @@ class TwoCpuScreensWebTest extends SiteWebTest {
     }
 
     @Test
+    void theMenuMarksTheBoardBeingReadAndTheSiteCssHighlightsIt() throws Exception {
+        var menu = part(get(browser(), "/boards/screens_open").body(), "board-menu", "</nav>");
+        assertThat(menu).containsPattern("href=\"/boards/screens_open\"[^>]*aria-current=\"page\"");
+        assertThat(part(get(browser(), "/").body(), "board-menu", "</nav>")).doesNotContain("aria-current");
+        assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("custom/static/site-ui/custom.css")))
+                .contains("#board-menu a.block.rounded-md[aria-current=\"page\"]");
+    }
+
+    @Test
     void theCustomAdminMenuIsRegisteredAndClosedToVisitorsAndMembers() throws Exception {
         assertThat(adminMenus.all()).anySatisfy(menu -> {
             assertThat(menu.key()).isEqualTo("twocpu-home");
