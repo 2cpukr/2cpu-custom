@@ -51,7 +51,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "M
 }
 .twocpu-footer-toggle svg { width: 0.875rem; height: 0.875rem; transition: transform 0.15s; }
 .twocpu-footer-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.twocpu-footer-toggle[aria-expanded="true"] + #site-footer-body { padding-top: 0.5rem; }
+.twocpu-footer-toggle[aria-expanded="true"] + #site-footer-body > div { padding-top: 0.5rem; }
 @media (min-width: 1024px) {
     .twocpu-footer-toggle:not([hidden]) { display: none; }
 }
@@ -91,10 +91,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "M
    그대로 나옵니다. */
 #content .level-mark { display: none; }
 
-/* 글자 위계: 쪽 제목(게시판 이름, 글 제목) > 묶음 제목(최근 게시글, 게시판 그룹) > 상자 제목(게시판 위젯) > 본문 > 작은 정보.
-   묶음 제목 둘의 크기·색을 맞추고, 긴 글 제목이 답답하지 않게 줄 간격을 줍니다. */
-#board-title, #article-title { font-size: 1.25rem; line-height: 1.4; letter-spacing: -0.01em; }
-#recent-posts-title, .board-group > h2 { font-size: 1.0625rem; line-height: 1.5; font-weight: 700; }
+/* 글자 위계(제목 크기를 세 단계로만): 글 보기의 글 제목 1.25rem > 화면 제목(게시판 이름, 로그인·회원가입·마이페이지 등 모든 h1)
+   1.125rem > 묶음·상자 제목(최근 게시글, 게시판 그룹, 게시판 위젯, 댓글 등 h2·h3) 1rem 굵게 > 본문 1rem. javaboard 기본 화면의
+   큰 제목(text-2xl 등)이 본문에 견줘 과하게 커 보여 줄였습니다. 편집기로 쓴 글 속 제목(클래스 없는 h1~h3)은 건드리지 않습니다. */
+h1.text-2xl, h1.text-xl, h1.text-lg { font-size: 1.125rem; line-height: 1.5; letter-spacing: -0.01em; }
+#article-title { font-size: 1.25rem; line-height: 1.4; }
+h2.text-lg, h2.text-xl, h2.text-base, #recent-posts-title, .board-group > h2 { font-size: 1rem; line-height: 1.5; font-weight: 700; }
 .board-widget h3 { font-size: 1rem; }
 #recent-posts { padding: 1.25rem; }
 
@@ -103,6 +105,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "M
     #content a.rounded-lg.py-2\.5, #content button.rounded-lg.py-2\.5,
     #content input.rounded-lg.py-2\.5, #content select.rounded-lg.py-2\.5 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
     #board-menu { padding: 1rem 0.75rem; }
+    /* 로그인·회원가입 같은 폼 화면의 큰 입력칸·버튼(py-3)도 한 단계 낮춤. */
+    main input.rounded-lg.py-3, main button.rounded-lg.py-3, main a.rounded-lg.py-3 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
     /* 글 목록: 줄 높이를 조금 줄이고, 표 머리의 "제목"은 아래 글 제목처럼 왼쪽에. */
     .article-row > a.grid { padding-top: 0.625rem; padding-bottom: 0.625rem; }
     #content section[aria-labelledby="board-title"] > .md\:grid > span:nth-child(2) { text-align: left; }
