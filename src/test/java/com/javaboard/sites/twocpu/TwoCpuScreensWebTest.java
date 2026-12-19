@@ -1,0 +1,143 @@
+package com.javaboard.sites.twocpu;
+
+import com.javaboard.domain.board.Board;
+import com.javaboard.domain.board.BoardGroup;
+import com.javaboard.domain.board.BoardSettings;
+import com.javaboard.domain.board.DeletedCommentDisplay;
+import com.javaboard.domain.member.User;
+import com.javaboard.domain.member.UserProfile;
+import com.javaboard.domain.security.AclPermission;
+import com.javaboard.domain.security.AclPolicy;
+import com.javaboard.domain.security.AclSubjectType;
+import com.javaboard.repository.board.BoardGroupRepository;
+import com.javaboard.repository.board.BoardRepository;
+import com.javaboard.repository.member.UserRepository;
+import com.javaboard.repository.security.AclPolicyRepository;
+import com.javaboard.security.menu.AdminMenuRegistry;
+import com.javaboard.sites.twocpu.support.SiteWebTest;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * 코어와 합친 2cpu 화면: 머리글 로고, 사이드바(로그인 카드·프로필·메뉴), 바닥글, 게시판·로그인 화면, CUSTOM 관리 메뉴.
+ * 코어를 올릴 때 사이트가 쓰는 코어 조각·모델 값이 바뀌어 화면이 깨지는지 여기서 잡습니다. 아이디는 "screens-"로 시작.
+ */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class TwoCpuScreensWebTest extends SiteWebTest {
+
+    private static final String PASSWORD = "Screens!pass1";
+
+    @Autowired
+    private UserRepository users;
+
+    @Autowired
+    private BoardGroupRepository boardGroups;
+
+    @Autowired
+    private BoardRepository boards;
+
+    @Autowired
+    private AclPolicyRepository acl;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private TransactionTemplate transactions;
+
+    @Autowired
+    private EntityManager entityManager;
+
+    @Autowired
+    private AdminMenuRegistry adminMenus;
+
+    @BeforeAll
+    void seed() {
+        if (users.findByUsername("screens-member").isPresent()) {
+            return;
+        }
+        transactions.executeWithoutResult(status -> {
+            var member = users.save(new User("screens-member", passwordEncoder.encode(PASSWORD)));
+            entityManager.persist(new UserProfile(member, "화면회원"));
+        });
+        var group = boardGroups.save(new BoardGroup("screens_group", "화면 그룹", 0, true));
+        var open = boards.save(new Board(group, "screens_open",
+                new BoardSettings("누구나 게시판", null, 15, DeletedCommentDisplay.SHOW_TEXT, 0, true)));
+        var members = boards.save(new Board(group, "screens_members",
+                new BoardSettings("회원 게시판", null, 15, DeletedCommentDisplay.SHOW_TEXT, 1, true)));
+        // 레벨 1은 방문자까지 모두, 레벨 2는 회원(AclSubjectType.LEVEL).
+        for (var permission : new AclPermission[]{AclPermission.LIST, AclPermission.READ}) {
+            acl.save(AclPolicy.allow("BOARD", String.valueOf(open.getId()), permission, AclSubjectType.LEVEL, "1"));
+            acl.save(AclPolicy.allow("BOARD", String.valueOf(members.getId()), permission, AclSubjectType.LEVEL, "2"));
+        }
+    }
+
+    @Test
+    void theHomePageHasTheLogoTheSidebarAndTheFooter() throws Exception {
+        var page = get(browser(), "/");
+        assertThat(page.statusCode()).isEqualTo(200);
+        var html = page.body();
+        assertThat(html).containsSubsequence("id=\"site-header\"", "twocpu-header", "/site-ui/2cpu-logo",
+                "id=\"site-sidebar\"", "id=\"site-footer\"", "twocpu-footer");
+        assertThat(html).contains("/site-ui/custom-").containsOnlyOnce("id=\"site-sidebar\"");
+    }
+
+    @Test
+    void visitorsSeeTheLoginLinksWithoutABoxAndOnlyTheBoardsTheyMayRead() throws Exception {
+        var html = get(browser(), "/").body();
+        var login = part(html, "login-card", "</section>");
+        assertThat(login).contains("href=\"/login\"", "href=\"/register\"").doesNotContain("rounded-2xl");
+        assertThat(html).doesNotContain("id=\"profile-card\"");
+        var menu = part(html, "board-menu", "</nav>");
+        assertThat(menu).contains("누구나 게시판").doesNotContain("회원 게시판");
+    }
+
+    @Test
+    void membersSeeTheirLevelAndNicknameButNotTheirUsername() throws Exception {
+        var client = browser();
+        loginMember(client, "screens-member", PASSWORD);
+        var html = get(client, "/").body();
+        var profile = part(html, "profile-card", "id=\"board-menu\"");
+        assertThat(profile).contains("화면회원").doesNotContain("screens-member");
+        assertThat(html).doesNotContain("id=\"login-card\"");
+        assertThat(part(html, "board-menu", "</nav>")).contains("누구나 게시판", "회원 게시판");
+    }
+
+    @Test
+    void theFooterLeavesOutThePointPolicyAndTheServiceTimeZone() throws Exception {
+        var footer = part(get(browser(), "/").body(), "site-footer", "</footer>");
+        assertThat(footer).contains("twocpu-footer-top").doesNotContain("/policies/points", "id=\"site-time\"");
+    }
+
+    @Test
+    void boardAndLoginPagesUseTheSiteFrame() throws Exception {
+        for (var path : new String[]{"/boards/screens_open", "/login"}) {
+            var page = get(browser(), path);
+            assertThat(page.statusCode()).as(path).isEqualTo(200);
+            assertThat(page.body()).as(path).contains("twocpu-header", "twocpu-footer");
+        }
+    }
+
+    @Test
+    void theCustomAdminMenuIsRegisteredAndClosedToVisitorsAndMembers() throws Exception {
+        assertThat(adminMenus.all()).anySatisfy(menu -> {
+            assertThat(menu.key()).isEqualTo("twocpu-home");
+            assertThat(menu.label()).isEqualTo("CUSTOM 관리");
+        });
+        var visitor = get(browser(), "/admin/twocpu-home");
+        assertThat(visitor.statusCode()).isNotEqualTo(200);
+        assertThat(visitor.body()).doesNotContain("twocpu-sections");
+        var member = browser();
+        loginMember(member, "screens-member", PASSWORD);
+        var answer = get(member, "/admin/twocpu-home");
+        assertThat(answer.statusCode()).isNotEqualTo(200);
+        assertThat(answer.body()).doesNotContain("twocpu-sections");
+    }
+}

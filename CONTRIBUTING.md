@@ -15,7 +15,7 @@
 - [AGENTS.md](AGENTS.md)의 규칙(개인정보 최소 수집, 시간대, CSP, 쿼리는 쓰는 칸만 등).
 - `src/main/resources/templates`, `static`, `application.yml`, `config`, `custom`에는 아무것도 두지 않습니다(빌드 실패).
 - 적용된 마이그레이션은 고치지 않습니다.
-- 이 폴더에서 `./gradlew build`로 javaboard와 함께 컴파일되는지 확인합니다. 화면은 합친 jar를 띄워 브라우저 콘솔에 CSP 오류가 없는지 봅니다.
+- 이 폴더에서 `./gradlew build`로 javaboard와 함께 컴파일되고 테스트(`src/test/java`, 메모리 H2 DB)가 통과하는지 확인합니다. 화면은 합친 jar를 띄워 브라우저 콘솔에 CSP 오류가 없는지 봅니다.
 - `.env`(이 폴더에 둠, git 제외), 비밀번호·키·토큰의 실제 값은 넣지 않습니다.
 
 ## 3. PR 설명

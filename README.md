@@ -14,7 +14,8 @@
 │   └── static/site-ui/       ← custom.css, custom.js, 로고 등(주소 /site-ui/...)
 ├── custom/templates/admin/twocpu/              ← 2cpu 관리자 메뉴의 화면(javaboard에 없는 새 이름만)
 ├── src/main/java/com/javaboard/sites/twocpu/   ← 새 기능·관리자 메뉴(@AdminMenu 컨트롤러)·확장
-└── src/main/resources/db/migration/            ← 2cpu 전용 마이그레이션 V1000__ 부터(필요할 때만)
+├── src/main/resources/db/migration/            ← 2cpu 전용 마이그레이션 V1000__ 부터(필요할 때만)
+└── src/test/                                   ← 합친 화면 테스트(메모리 H2 DB)
 ```
 
 - 같은 경로의 화면 파일은 javaboard 기본 파일 대신 쓰이고, 없는 파일은 기본 파일을 씁니다. 관리자 화면은 바꿀 수 없습니다(넣어도 무시됨).
@@ -52,11 +53,12 @@ src/
 - 개발 중 실행: `./gradlew bootRun`(이 폴더의 `.env`만 읽음, PostgreSQL 필요). javaboard 폴더에 만든 `.env`가 있으면 이 폴더로 옮기고(`mv ../javaboard/.env .env && chmod 600 .env`) javaboard 폴더의 `.env`는 지웁니다(비밀번호 사본이 두 곳에 남지 않게). `.env`는 `.gitignore`에 있어 git에 올라가지 않습니다.
 - Java 25가 필요하고, Spring Boot 버전은 javaboard의 `build.gradle`에서 읽어 맞춥니다.
 - 기동 로그의 `Custom screens from the jar (custom/)` 줄에 덮어쓴 화면이 나옵니다.
+- 테스트: `./gradlew test`(또는 `build`). javaboard와 합친 앱을 메모리 H2 DB로 띄워 머리글·사이드바·바닥글·게시판·로그인 화면과 CUSTOM 관리 메뉴를 확인합니다. `.env`를 불러온 셸에서는 돌리지 않습니다(실제 DB를 가리키면 테스트가 멈춤).
 
 ## 업데이트
 
 1. javaboard 폴더에서 업데이트 전 위치를 적고 `git pull`.
-2. 이 폴더에서 `git pull`, `./gradlew bootJar`, 새 jar 배포.
+2. 이 폴더에서 `git pull`, `./gradlew test bootJar`(테스트가 통과해야 함), 새 jar 배포.
 3. 덮어쓴 화면의 원본이 바뀌었는지 javaboard 폴더에서 확인하고 옮깁니다.
 
 ```bash

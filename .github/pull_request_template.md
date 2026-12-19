@@ -6,7 +6,7 @@
 
 ## 확인
 
-- [ ] `./gradlew build`로 javaboard와 함께 컴파일됨
+- [ ] `./gradlew build`로 javaboard와 함께 컴파일되고 테스트 통과
 - [ ] 화면을 바꿨으면 합친 jar로 띄워 브라우저 콘솔에 CSP 오류 없음
 
 ## 함께 알릴 것(해당하면)
