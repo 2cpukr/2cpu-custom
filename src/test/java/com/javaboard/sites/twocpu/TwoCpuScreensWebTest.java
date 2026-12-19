@@ -137,8 +137,8 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         // 2cpu 테마가 사이트 테마 목록에 있고, 처음 값이라 화면이 그 테마로 그려짐.
         assertThat(html).contains("data-theme=\"flowbite-2cpu\"");
         assertThat(css.replaceAll("\\s+", " ")).contains("@media (min-width: 1024px) { html { font-size: 15px; } }");
-        // 목록(게시판, 첫 화면)에서는 회원 레벨 표시를 숨김.
-        assertThat(css).contains("#recent-posts .level-mark", ".board-widget .level-mark { display: none; }");
+        // 본문 쪽 닉네임 앞의 회원 레벨 표시는 모두 숨김(사이드바 프로필 카드만 남김).
+        assertThat(css).contains("#content .level-mark { display: none; }");
     }
 
     @Test
