@@ -108,8 +108,10 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         assertThat(html).doesNotContain("id=\"profile-card\"", "id=\"site-stats\"");
         var menu = part(html, "board-menu", "</nav>");
         assertThat(menu).contains("누구나 게시판").doesNotContain("회원 게시판");
-        // 휴대폰은 메뉴가 접혀 있고 javaboard의 "메뉴" 버튼으로 엶.
-        assertThat(html).contains("id=\"board-menu-toggle\" aria-controls=\"board-menu\"");
+        // 휴대폰은 메뉴가 접혀 있고 머리글 오른쪽의 메뉴 아이콘 하나로 엶(javaboard site-ui/common.js), 그 옆에 로그인 아이콘.
+        assertThat(html.split("id=\"board-menu-toggle\"", -1)).hasSize(2);
+        var actions = part(html, "site-header-actions", "</div>");
+        assertThat(actions).contains("href=\"/login\"", "id=\"board-menu-toggle\" aria-controls=\"board-menu\" aria-expanded=\"false\" hidden");
     }
 
     @Test
@@ -155,6 +157,8 @@ class TwoCpuScreensWebTest extends SiteWebTest {
     @Test
     void theFooterLeavesOutThePointPolicyAndTheServiceTimeZone() throws Exception {
         var footer = part(get(browser(), "/").body(), "site-footer", "</footer>");
+        // 휴대폰에서는 접어 두고 "사이트 정보" 버튼으로 펼침(넓은 화면은 늘 보임).
+        assertThat(footer).contains("data-fold-toggle aria-controls=\"site-footer-body\"", "id=\"site-footer-body\" class=\"hidden lg:block");
         assertThat(footer).contains("twocpu-footer-top").doesNotContain("/policies/points", "id=\"site-time\"");
     }
 

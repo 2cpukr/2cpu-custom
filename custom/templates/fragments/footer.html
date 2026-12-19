@@ -5,7 +5,12 @@
        첫 줄: footer.top 항목(예: 처음 오시는 분을 위한 안내 | 제휴 및 광고 문의 | 공지사항)과 현재 접속자 수.
        둘째 줄: footer.links(약관 링크 포함, **이름**은 굵게, 빈 줄은 다음 줄로; 포인트 정책 링크는 뺌), javaboard fragments/footer-links로 그림. 그 아래: footer.text(회사 정보, 무단 사용 금지). */-->
 <footer th:fragment="footer" id="site-footer" class="twocpu-footer border-t border-slate-200 bg-white">
-    <div class="mx-auto w-full max-w-6xl space-y-3 px-4 py-6 text-sm text-slate-600 sm:px-6">
+    <!--/* 휴대폰: 평소에는 접어 두고 "사이트 정보"를 누르면 펼침(javaboard site-ui/common.js의 data-fold-toggle). 넓은 화면은 늘 보임. */-->
+    <button type="button" data-fold-toggle aria-controls="site-footer-body" aria-expanded="false" hidden class="twocpu-footer-toggle">
+        사이트 정보
+        <svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+    </button>
+    <div id="site-footer-body" class="hidden lg:block mx-auto w-full max-w-6xl space-y-3 px-4 py-6 text-sm text-slate-600 sm:px-6">
         <p class="twocpu-footer-top flex flex-wrap items-center gap-x-2 gap-y-1">
             <th:block th:each="item : ${@footerExtras.top()}">
                 <a th:if="${item.href() != null}" th:href="@{${item.href()}}" th:text="${item.text()}" class="hover:underline">공지사항</a>

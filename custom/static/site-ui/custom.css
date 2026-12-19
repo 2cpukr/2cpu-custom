@@ -18,10 +18,43 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "M
 .twocpu-header-large { width: 468px; max-height: 60px; overflow: hidden; }
 .twocpu-header-small img, .twocpu-header-large img { max-height: 60px; width: auto; }
 
+/* 휴대폰 머리글 오른쪽의 로그인·메뉴 아이콘 버튼(44px, 누르기 쉬운 크기). 넓은 화면에는 없음(사이드바에 로그인 버튼과 메뉴가 있음).
+   메뉴 버튼은 스크립트가 켜기 전에는 hidden이라 :not([hidden])에만 모양을 줍니다. */
+.twocpu-header-actions { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; margin-right: -0.5rem; }
+.twocpu-icon-button:not([hidden]) {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.75rem; height: 2.75rem; border-radius: 0.5rem; color: #374151;
+}
+.twocpu-icon-button svg { width: 1.625rem; height: 1.625rem; }
+.twocpu-icon-button:hover, .twocpu-icon-button[aria-expanded="true"] { background-color: #f3f4f6; color: var(--brand-700); }
+.twocpu-icon-button:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+@media (min-width: 1024px) {
+    .twocpu-header-actions { display: none; }
+}
+/* 휴대폰: 로그인 버튼은 머리글 아이콘이 대신하므로 숨기고, 사이드바 자리(본문 위)는 보이는 것이 있을 때만 간격을 둡니다
+   (방문자는 메뉴를 열기 전까지 비어 있어 본문이 머리글 바로 아래에 옴). */
+@media (max-width: 1023.98px) {
+    #login-card { display: none; }
+    #site-columns { row-gap: 0; }
+    #site-sidebar > * { margin-top: 0; margin-bottom: 1rem; }
+}
+
 #site-header a:hover, #board-menu a:hover, .board-widget h3 a:hover { color: var(--brand-700); }
 #board-menu p { color: var(--brand-600); }
 /* 바닥글 첫 줄 항목 사이의 세로줄(예전 2cpu처럼). */
 .twocpu-footer-top > * + *::before { content: "|"; margin-right: 0.5rem; color: #94a3b8; }
+
+/* 휴대폰 바닥글: 접힌 동안에는 "사이트 정보" 한 줄만(누르면 펼침). 넓은 화면에는 버튼이 없고 바닥글이 늘 보입니다. */
+.twocpu-footer-toggle:not([hidden]) {
+    display: flex; align-items: center; justify-content: center; gap: 0.25rem;
+    width: 100%; min-height: 2.75rem; font-size: 0.8125rem; color: #6b7280;
+}
+.twocpu-footer-toggle svg { width: 0.875rem; height: 0.875rem; transition: transform 0.15s; }
+.twocpu-footer-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.twocpu-footer-toggle[aria-expanded="true"] + #site-footer-body { padding-top: 0.5rem; }
+@media (min-width: 1024px) {
+    .twocpu-footer-toggle:not([hidden]) { display: none; }
+}
 
 /* 가위바위보 출석 손 버튼: 예전 2cpu처럼 바위 하늘색, 가위 남색, 보 빨간색. */
 .rps-hand { color: #fff; border-color: transparent; }
