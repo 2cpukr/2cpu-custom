@@ -3,7 +3,7 @@ package com.javaboard.sites.twocpu.admin;
 import java.util.List;
 
 /**
- * 2cpu 관리 화면(/admin/twocpu-home)에 모아 보이는 2cpu용 관리 항목. 값은 javaboard의 그 화면에서 고치고, 여기서는
+ * CUSTOM 관리 화면(/admin/twocpu-home)에 모아 보이는 2cpu용 관리 항목. 값은 javaboard의 그 화면에서 고치고, 여기서는
  * 지금 값만 보이고 그 화면으로 바로 갑니다(javaboard 화면을 복제하지 않음). 새 2cpu 관리 항목은 이 목록에 한 줄 더합니다.
  */
 final class TwoCpuAdminSections {
