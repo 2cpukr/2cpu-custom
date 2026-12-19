@@ -7,6 +7,10 @@
     html { font-size: 13px; }
 }
 
+/* 글꼴: 웹폰트 없이 시스템 글꼴. 기본(system-ui)은 윈도에서 영문·숫자는 Segoe UI, 한글은 맑은 고딕으로 섞여 글자 높이·굵기가
+   들쭉날쭉해 보이므로, 한글 글꼴을 앞에 두어 한 글꼴로 맞춥니다(맥은 Apple SD 고딕 네오, 윈도는 맑은 고딕). */
+body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif; }
+
 .twocpu-header { background: #fff; border-bottom: 1px solid #eef2f6; }
 .twocpu-logo { display: block; height: 4rem; width: auto; }
 .twocpu-header-small { width: 234px; max-height: 60px; overflow: hidden; }
@@ -35,6 +39,13 @@
 
 /* 로그인 카드: 흰 상자 없이 버튼·링크만(공간 줄임). */
 #login-card { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+/* 로그인 버튼 아래 회원가입 줄: 버튼과 띄우고 가운데에. */
+#login-card > div { justify-content: center; margin-top: 0.5rem; }
+/* 로그인 버튼(2cpu 테마): 2cpu 로고 글자(2cpu.co.kr)의 밝은 파란색. 마우스를 올리면 로고 고양이 테두리의 진한 남색 쪽으로. */
+[data-theme="flowbite-2cpu"] #login-card > a { background-color: #2e66d0; border-radius: 0.5rem; }
+[data-theme="flowbite-2cpu"] #login-card > a:hover { background-color: #2850a8; }
+[data-theme="flowbite-2cpu"] #login-card > a:focus-visible { outline: none; box-shadow: 0 0 0 4px #b9cdf3; }
+[data-theme="flowbite-2cpu"] #login-card > div a { color: #2e66d0; }
 
 /* 게시판 위 "같은 그룹의 게시판" 알약 버튼 줄: 넓은 화면은 오른쪽 메뉴바가 있으니 숨김. 휴대폰은 메뉴가 접혀 있어 그대로 둠. */
 @media (min-width: 1024px) {
