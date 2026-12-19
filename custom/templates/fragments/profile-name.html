@@ -5,7 +5,7 @@
        로그인 아이디는 HTML에도 넣지 않습니다. */-->
 <div th:fragment="name" class="min-w-0">
     <p><span th:replace="~{fragments/level :: mark(${siteMember.level})}"></span> <span th:replace="~{fragments/sidebar-parts :: adminBadge}"></span></p>
-    <p class="truncate font-semibold text-slate-900"><span class="profile-nickname" th:title="${siteMember.nickname}" th:text="${siteMember.nickname}">닉네임</span></p>
+    <p class="truncate text-slate-800"><span class="profile-nickname" th:title="${siteMember.nickname}" th:text="${siteMember.nickname}">닉네임</span></p>
 </div>
 </body>
 </html>
