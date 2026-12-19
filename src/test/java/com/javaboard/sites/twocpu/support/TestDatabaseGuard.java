@@ -18,7 +18,7 @@ public class TestDatabaseGuard implements ApplicationContextInitializer<Configur
     }
 
     static void check(String url) {
-        if (url == null || url.startsWith("jdbc:h2:")) {
+        if (url == null || url.startsWith("jdbc:h2:mem:")) {
             return;
         }
         throw new IllegalStateException("테스트는 실제 DB를 쓰지 않습니다(표를 지우고 만듦). spring.datasource.url이 실제 DB를 "
