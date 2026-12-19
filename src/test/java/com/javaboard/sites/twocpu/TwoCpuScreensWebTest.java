@@ -6,12 +6,15 @@ import com.javaboard.domain.board.BoardSettings;
 import com.javaboard.domain.board.DeletedCommentDisplay;
 import com.javaboard.domain.member.User;
 import com.javaboard.domain.member.UserProfile;
+import com.javaboard.domain.security.AdminRole;
+import com.javaboard.domain.security.AdminUser;
 import com.javaboard.domain.security.AclPermission;
 import com.javaboard.domain.security.AclPolicy;
 import com.javaboard.domain.security.AclSubjectType;
 import com.javaboard.repository.board.BoardGroupRepository;
 import com.javaboard.repository.board.BoardRepository;
 import com.javaboard.repository.member.UserRepository;
+import com.javaboard.repository.security.AdminUserRepository;
 import com.javaboard.repository.security.AclPolicyRepository;
 import com.javaboard.security.menu.AdminMenuRegistry;
 import com.javaboard.sites.twocpu.support.SiteWebTest;
@@ -58,6 +61,9 @@ class TwoCpuScreensWebTest extends SiteWebTest {
     @Autowired
     private AdminMenuRegistry adminMenus;
 
+    @Autowired
+    private AdminUserRepository adminUsers;
+
     @BeforeAll
     void seed() {
         if (users.findByUsername("screens-member").isPresent()) {
@@ -66,6 +72,8 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         transactions.executeWithoutResult(status -> {
             var member = users.save(new User("screens-member", passwordEncoder.encode(PASSWORD)));
             entityManager.persist(new UserProfile(member, "화면회원"));
+            adminUsers.save(new AdminUser(users.save(new User("screens-admin", passwordEncoder.encode(PASSWORD))),
+                    AdminRole.SUPER_ADMIN));
         });
         var group = boardGroups.save(new BoardGroup("screens_group", "화면 그룹", 0, true));
         var open = boards.save(new Board(group, "screens_open",
@@ -90,13 +98,26 @@ class TwoCpuScreensWebTest extends SiteWebTest {
     }
 
     @Test
-    void visitorsSeeTheLoginLinksWithoutABoxAndOnlyTheBoardsTheyMayRead() throws Exception {
+    void visitorsSeeTheLoginLinksAndOnlyTheBoardsTheyMayRead() throws Exception {
         var html = get(browser(), "/").body();
         var login = part(html, "login-card", "</section>");
-        assertThat(login).contains("href=\"/login\"", "href=\"/register\"").doesNotContain("rounded-2xl");
-        assertThat(html).doesNotContain("id=\"profile-card\"");
+        assertThat(login).contains("href=\"/login\"", "href=\"/register\"");
+        assertThat(html).doesNotContain("id=\"profile-card\"", "id=\"site-stats\"");
         var menu = part(html, "board-menu", "</nav>");
         assertThat(menu).contains("누구나 게시판").doesNotContain("회원 게시판");
+        // 휴대폰은 메뉴가 접혀 있고 javaboard의 "메뉴" 버튼으로 엶.
+        assertThat(html).contains("id=\"board-menu-toggle\" aria-controls=\"board-menu\"");
+    }
+
+    @Test
+    void theSiteCssSizesTheSidebarByTheLayoutIdsAndDropsTheLoginBox() throws Exception {
+        var html = get(browser(), "/").body();
+        assertThat(html).contains("id=\"site-columns\"", "id=\"site-main-column\"", "id=\"site-sidebar-column\"");
+        var matcher = java.util.regex.Pattern.compile("href=\"(/site-ui/custom-[^\"]+\\.css)\"").matcher(html);
+        assertThat(matcher.find()).isTrue();
+        var css = get(browser(), matcher.group(1)).body();
+        assertThat(css).contains("#site-columns { grid-template-columns: minmax(0, 1fr) 170px; }", "#login-card {")
+                .doesNotContain(":has(> div > #site-sidebar)");
     }
 
     @Test
@@ -139,5 +160,14 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         var answer = get(member, "/admin/twocpu-home");
         assertThat(answer.statusCode()).isNotEqualTo(200);
         assertThat(answer.body()).doesNotContain("twocpu-sections");
+    }
+
+    @Test
+    void administratorsOpenTheCustomAdminPage() throws Exception {
+        var admin = browser();
+        loginAdmin(admin, "screens-admin", PASSWORD);
+        var page = get(admin, "/admin/twocpu-home");
+        assertThat(page.statusCode()).isEqualTo(200);
+        assertThat(page.body()).contains("CUSTOM 관리", "id=\"twocpu-sections\"", "로고·색·글자·사이드바 폭");
     }
 }

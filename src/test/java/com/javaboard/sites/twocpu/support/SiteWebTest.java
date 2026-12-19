@@ -45,20 +45,30 @@ public abstract class SiteWebTest {
 
     /** 회원 로그인 화면(/login)에서 로그인하고, 첫 화면으로 보내지는지 확인합니다. */
     protected void loginMember(HttpClient client, String username, String password) throws IOException, InterruptedException {
-        var page = get(client, "/login");
+        signIn(client, "/login", username, password, "/");
+    }
+
+    /** 관리자 로그인 화면(/admin/login)에서 로그인하고, 대시보드로 보내지는지 확인합니다(OTP를 아직 정하지 않은 관리자). */
+    protected void loginAdmin(HttpClient client, String username, String password) throws IOException, InterruptedException {
+        signIn(client, "/admin/login", username, password, "/admin/dashboard");
+    }
+
+    private void signIn(HttpClient client, String form, String username, String password, String landing)
+            throws IOException, InterruptedException {
+        var page = get(client, form);
         var csrf = FORM_CSRF.matcher(page.body());
         if (!csrf.find()) {
-            throw new IllegalStateException("No CSRF field on /login");
+            throw new IllegalStateException("No CSRF field on " + form);
         }
         var fields = new LinkedHashMap<String, String>();
         fields.put("username", username);
         fields.put("password", password);
         fields.put("_csrf", csrf.group(1));
-        var answer = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/login"))
+        var answer = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + form))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(form(fields))).build(), HttpResponse.BodyHandlers.ofString());
         var target = answer.headers().firstValue("Location").orElse("");
-        if (answer.statusCode() != 302 || !URI.create(target).getPath().equals("/")) {
+        if (answer.statusCode() != 302 || !URI.create(target).getPath().equals(landing)) {
             throw new IllegalStateException("Sign-in failed: " + answer.statusCode() + " " + target);
         }
     }

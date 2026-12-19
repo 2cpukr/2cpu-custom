@@ -14,6 +14,7 @@
   - 그룹 제목: `# 그룹 이름` 줄. 그 아래 줄들이 그 그룹에 묶입니다.
 - 적지 않은 게시판은 메뉴바에서만 빠지고 게시판은 그대로 있습니다.
 - 메뉴바에 값을 넣으면 사이드바의 출석체크 아이콘은 숨으니, 출석체크도 메뉴바에 `출석체크 | /attendance`로 넣습니다.
+- 휴대폰에서는 메뉴바가 접혀 있고 사이드바의 "메뉴" 버튼을 누르면 펼쳐집니다(넓은 화면은 늘 보임).
 
 예:
 
@@ -58,6 +59,6 @@ market
 관리자 화면이 아니라 이 저장소(2cpu-custom)의 파일을 고치고 다시 빌드해 올립니다.
 
 - 로고: `custom/static/site-ui/2cpu-logo.jpg`
-- 색(#336699), 글자 크기(13px), 오른쪽 사이드바 폭(170px), 게시판 위 같은 그룹 게시판 버튼 줄 숨김(넓은 화면만, 휴대폰은 메뉴바가 안 보여 그대로 둠), 가위바위보 버튼 색: `custom/static/site-ui/custom.css`
-- 머리글·사이드바(로그인 상자, 프로필 카드: 레벨 다음 줄에 닉네임, 로그인 아이디는 안 보임)·바닥글 모양: `custom/templates/fragments/header.html`, `sidebar.html`, `footer.html`
+- 색(#336699), 글자 크기(13px), 오른쪽 사이드바 폭(170px), 게시판 위 같은 그룹 게시판 버튼 줄 숨김(넓은 화면만, 휴대폰은 메뉴바가 접혀 있어 그대로 둠), 가위바위보 버튼 색: `custom/static/site-ui/custom.css`
+- 머리글·사이드바 배치·바닥글 모양: `custom/templates/fragments/header.html`, `sidebar.html`(javaboard 사이드바 부품의 순서), `footer.html`(링크 목록은 javaboard `footer-links`). 프로필 카드 이름 줄(레벨 다음 줄에 닉네임, 로그인 아이디는 안 보임): `profile-name.html`. 로그인 상자의 흰 상자 없앰: `custom.css`
 - CUSTOM 관리 화면 항목: `src/main/java/com/javaboard/sites/twocpu/admin/TwoCpuAdminSections.java`
