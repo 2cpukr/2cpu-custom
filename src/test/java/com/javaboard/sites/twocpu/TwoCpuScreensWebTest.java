@@ -138,11 +138,12 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         assertThat(css).contains("[data-theme=\"flowbite-2cpu\"] {", "--brand-600: #2e66d0;");
         // 대표 색 버튼(글쓰기 등)은 다른 버튼과 같은 모양(흰 바탕·회색 테두리·검정 글자). 대표 색 값은 변수로만 쓰고,
         // indigo는 그 버튼을 고르는 코어 클래스 이름(bg-indigo-600)으로만 나옴.
-        assertThat(css).contains("[data-theme=\"flowbite-2cpu\"] button.bg-indigo-600 {");
+        assertThat(get(browser(), site.group(1)).body()).contains("button.bg-indigo-600{background-color:var(--jb-page)");
         assertThat(css.replace("bg-indigo-600", "")).doesNotContain("indigo");
         // 2cpu 테마가 사이트 테마 목록에 있고, 처음 값이라 화면이 그 테마로 그려짐.
         assertThat(html).contains("data-theme=\"flowbite-2cpu\"");
-        assertThat(css.replaceAll("\\s+", " ")).contains("@media (min-width: 1024px) { html { font-size: 15px; } }");
+        // 넓은 화면 15px은 javaboard 기본(site.css)에 있음.
+        assertThat(get(browser(), site.group(1)).body()).contains("html{font-size:15px}");
         // 본문 쪽 닉네임 앞의 회원 레벨 표시는 모두 숨김(사이드바 프로필 카드만 남김).
         assertThat(css).contains("#content .level-mark { display: none; }");
     }
