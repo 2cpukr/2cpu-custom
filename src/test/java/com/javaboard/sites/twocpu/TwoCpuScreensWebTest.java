@@ -159,7 +159,21 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         var footer = part(get(browser(), "/").body(), "site-footer", "</footer>");
         // 휴대폰에서는 접어 두고 "사이트 정보" 버튼으로 펼침(넓은 화면은 늘 보임).
         assertThat(footer).contains("data-fold-toggle aria-controls=\"site-footer-body\"", "id=\"site-footer-body\" class=\"hidden lg:block");
-        assertThat(footer).contains("twocpu-footer-top").doesNotContain("/policies/points", "id=\"site-time\"");
+        assertThat(footer).contains("twocpu-footer-top").doesNotContain("/policies/points", "id=\"site-time\"", "data-fold-src");
+    }
+
+    @Test
+    void aPhonesPageLeavesTheFootersContentsOutAndLoadsThemWhenOpened() throws Exception {
+        var phone = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + port + "/"))
+                .header("Accept", "text/html")
+                .header("User-Agent", "Mozilla/5.0 (Linux; Android 15) Chrome/131.0 Mobile Safari/537.36").GET().build();
+        var footer = part(browser().send(phone, java.net.http.HttpResponse.BodyHandlers.ofString()).body(), "site-footer", "</footer>");
+        assertThat(footer).contains("data-fold-src=\"/site-footer\"", "id=\"site-footer-body\"")
+                .doesNotContain("twocpu-footer-top", "/policies/privacy");
+        // 누르면 받아 오는 내용(javaboard /site-footer)은 2cpu 바닥글의 content 조각.
+        var content = get(browser(), "/site-footer").body();
+        assertThat(content).contains("twocpu-footer-top", "/policies/privacy", "current-visitors")
+                .doesNotContain("<html", "/policies/points", "id=\"site-footer\"");
     }
 
     @Test
