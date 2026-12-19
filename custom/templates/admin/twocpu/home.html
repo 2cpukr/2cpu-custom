@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{admin/layout :: layout(~{::title}, ~{}, ~{::main}, 'twocpu-home')}">
-<!--/* CUSTOM 관리(TwoCpuAdminController): 2cpu용 관리 항목(TwoCpuAdminSections)마다 설명, 지금 값(사이트 설정, 읽기만),
+<!--/* CUSTOM 관리(TwoCpuAdminController): 2cpu에만 있는 관리 항목(TwoCpuAdminSections)마다 설명, 지금 값(사이트 설정, 읽기만),
        고치는 javaboard 관리자 화면 링크. javaboard 관리자 화면과 같은 규칙: 인라인 script·style, style=""·on*="" 속성,
        외부 CDN 금지. 관리자 CSS(admin.css)는 javaboard 관리자 화면에 쓰인 Tailwind 클래스만 들어 있음. */-->
 <head>
@@ -12,7 +12,7 @@
     <div class="admin-page space-y-6">
         <header>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">CUSTOM 관리</h1>
-            <p class="mt-1 text-sm text-slate-500">2cpu에서 쓰는 관리 항목을 모았습니다. 값은 오른쪽 링크의 화면에서 고칩니다. 자세한 쓰는 법은 2cpu-custom 저장소의 MANUAL.md.</p>
+            <p class="mt-1 text-sm text-slate-500">2cpu에만 있는 관리 항목입니다. 메뉴바·첫 화면·바닥글·머리글 배너·출석체크는 javaboard 기본 설정이라 사이트 설정·배너 그룹·출석체크 화면에서 고칩니다. 자세한 쓰는 법은 2cpu-custom 저장소의 MANUAL.md.</p>
         </header>
         <div id="twocpu-sections" class="grid gap-4 lg:grid-cols-2">
             <section th:each="section : ${sections}" class="twocpu-section rounded-xl border border-slate-200 bg-white shadow-sm">
