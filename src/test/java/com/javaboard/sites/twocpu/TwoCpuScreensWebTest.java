@@ -136,7 +136,7 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         assertThat(get(browser(), site.group(1)).body()).contains("var(--brand-600)");
         var css = get(browser(), custom.group(1)).body();
         assertThat(css).contains("[data-theme=\"flowbite-2cpu\"] {", "--brand-600: #2e66d0;");
-        // 대표 색 버튼(글쓰기 등)은 배경을 채우지 않고 흰 바탕에 파란 테두리·글자. 색 값은 변수로만 쓰고,
+        // 대표 색 버튼(글쓰기 등)은 다른 버튼과 같은 모양(흰 바탕·회색 테두리·검정 글자). 대표 색 값은 변수로만 쓰고,
         // indigo는 그 버튼을 고르는 코어 클래스 이름(bg-indigo-600)으로만 나옴.
         assertThat(css).contains("[data-theme=\"flowbite-2cpu\"] button.bg-indigo-600 {");
         assertThat(css.replace("bg-indigo-600", "")).doesNotContain("indigo");
@@ -244,5 +244,14 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         var page = get(admin, "/admin/dashboard");
         assertThat(page.statusCode()).isEqualTo(200);
         assertThat(page.body()).contains("2cpu-logo").doesNotContain("javaboard <span");
+    }
+
+    @Test
+    void theAdminPagesFollowThe2cpuThemesColours() throws Exception {
+        // 관리자 화면은 custom.css를 읽지 않고, javaboard가 테마 규칙의 변수만 골라 보낸 것을 읽음.
+        var login = get(browser(), "/admin/login").body();
+        assertThat(login).contains("data-theme=\"flowbite-2cpu\"", "/site-ui/admin-theme.css").doesNotContain("/site-ui/custom");
+        var css = get(browser(), "/site-ui/admin-theme.css").body();
+        assertThat(css).contains("[data-theme=\"flowbite-2cpu\"]{", "--brand-600:#2e66d0;").doesNotContain("font-size", "display");
     }
 }
