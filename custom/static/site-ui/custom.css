@@ -157,13 +157,7 @@ h2.text-lg, h2.text-xl, h2.text-base, #recent-posts-title, .board-group > h2 { f
 [data-theme="flowbite-2cpu"] .article-row:last-child { border-bottom: 0; }
 [data-theme="flowbite-2cpu"] .article-row > .grid:hover { background-color: #f9fafb; }
 
-/* 배지: 모서리 4px의 사각 배지(Flowbite badge). 게시판 이름은 대표 색, 레벨은 회색. */
-[data-theme="flowbite-2cpu"] .recent-list span.rounded-full.shrink-0 {
-    border-radius: 0.25rem;
-    background-color: var(--brand-100);
-    color: var(--brand-800);
-    padding: 0.125rem 0.625rem;
-}
+/* 배지: 모서리 4px의 사각 배지(Flowbite badge), 레벨은 회색. */
 [data-theme="flowbite-2cpu"] .rounded.bg-slate-100.px-1 { border-radius: 0.25rem; background-color: #f3f4f6; color: #1f2937; }
 
 /* 버튼: 보조(흰 바탕·회색 테두리). 누르면 Flowbite처럼 옅은 링. 대표 색 버튼은 바로 아래. */
