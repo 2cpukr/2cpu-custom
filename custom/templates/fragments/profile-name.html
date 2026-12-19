@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* 2cpu 프로필 카드 이름 줄(javaboard fragments/sidebar-parts :: profileCard가 부름): 레벨, 다음 줄에 닉네임.
+       로그인 아이디는 HTML에도 넣지 않습니다. */-->
+<div th:fragment="name" class="min-w-0">
+    <p><span th:replace="~{fragments/level :: mark(${siteMember.level})}"></span></p>
+    <p class="break-all font-semibold text-slate-900"><span class="profile-nickname" th:text="${siteMember.nickname}">닉네임</span>님</p>
+</div>
+</body>
+</html>

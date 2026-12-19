@@ -14,7 +14,8 @@
 │   └── static/site-ui/       ← custom.css, custom.js, 로고 등(주소 /site-ui/...)
 ├── custom/templates/admin/twocpu/              ← 2cpu 관리자 메뉴의 화면(javaboard에 없는 새 이름만)
 ├── src/main/java/com/javaboard/sites/twocpu/   ← 새 기능·관리자 메뉴(@AdminMenu 컨트롤러)·확장
-└── src/main/resources/db/migration/            ← 2cpu 전용 마이그레이션 V1000__ 부터(필요할 때만)
+├── src/main/resources/db/migration/            ← 2cpu 전용 마이그레이션 V1000__ 부터(필요할 때만)
+└── src/test/                                   ← 합친 화면 테스트(메모리 H2 DB)
 ```
 
 - 같은 경로의 화면 파일은 javaboard 기본 파일 대신 쓰이고, 없는 파일은 기본 파일을 씁니다. 관리자 화면은 바꿀 수 없습니다(넣어도 무시됨).
@@ -28,7 +29,7 @@
 어디에서 무엇을 바꾸는지는 [MANUAL.md](MANUAL.md)(2cpu 관리자 매뉴얼)에 있습니다. 아래 설정은 모두 javaboard 기본 설정(사이트 설정·배너 그룹·출석체크)이고, 관리자 > **CUSTOM 관리**에는 2cpu에만 있는 항목만 둡니다. 요약:
 
 - 오른쪽 메뉴바: 사이트 설정 `site.menu`(비우면 읽을 수 있는 게시판 전부를 그룹별로). 관리자 "메뉴 관리"는 관리자 화면 왼쪽 메뉴용입니다.
-- 사이드바: 로그인 상자(흰 상자 없이), 로그인 뒤 프로필 카드(레벨, 다음 줄 닉네임, 로그인 아이디는 안 보임, 관리자 포털·로그아웃 아이콘), 출석체크 아이콘 줄, 메뉴바. 폭 170px.
+- 사이드바: 로그인 상자(흰 상자 없이), 로그인 뒤 프로필 카드(레벨, 다음 줄 닉네임, 로그인 아이디는 안 보임, 관리자 포털·로그아웃 아이콘), 출석체크 아이콘 줄, 메뉴바(휴대폰은 접혀 있고 "메뉴" 버튼으로 엶). 폭 170px. javaboard 사이드바 부품(`fragments/sidebar-parts`)을 그대로 쓰고 배치(`sidebar.html`)와 이름 줄(`profile-name.html`)만 바꿈.
 - 게시판 위 같은 그룹 게시판 버튼 줄은 넓은 화면에서 숨김(메뉴바가 있으니). 휴대폰은 메뉴바가 안 보여 그대로.
 - 첫 화면: `home.left`·`home.right`. 머리글 배너: 배너 그룹 위치 "머리글 작은/큰 배너". 바닥글: `footer.top`·`footer.links`·`footer.text`.
 - 출석체크: 관리자 > 출석체크, 방식 `attendance.mode`(라디오 버튼).
@@ -52,11 +53,12 @@ src/
 - 개발 중 실행: `./gradlew bootRun`(이 폴더의 `.env`만 읽음, PostgreSQL 필요). javaboard 폴더에 만든 `.env`가 있으면 이 폴더로 옮기고(`mv ../javaboard/.env .env && chmod 600 .env`) javaboard 폴더의 `.env`는 지웁니다(비밀번호 사본이 두 곳에 남지 않게). `.env`는 `.gitignore`에 있어 git에 올라가지 않습니다.
 - Java 25가 필요하고, Spring Boot 버전은 javaboard의 `build.gradle`에서 읽어 맞춥니다.
 - 기동 로그의 `Custom screens from the jar (custom/)` 줄에 덮어쓴 화면이 나옵니다.
+- 테스트: `./gradlew test`(또는 `build`). javaboard와 합친 앱을 메모리 H2 DB로 띄워 머리글·사이드바·바닥글·게시판·로그인 화면과 CUSTOM 관리 메뉴를 확인합니다. `.env`를 불러온 셸에서는 돌리지 않습니다(실제 DB를 가리키면 테스트가 멈춤).
 
 ## 업데이트
 
 1. javaboard 폴더에서 업데이트 전 위치를 적고 `git pull`.
-2. 이 폴더에서 `git pull`, `./gradlew bootJar`, 새 jar 배포.
+2. 이 폴더에서 `git pull`, `./gradlew test bootJar`(테스트가 통과해야 함), 새 jar 배포.
 3. 덮어쓴 화면의 원본이 바뀌었는지 javaboard 폴더에서 확인하고 옮깁니다.
 
 ```bash

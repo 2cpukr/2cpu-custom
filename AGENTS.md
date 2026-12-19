@@ -19,5 +19,5 @@
 - 개발 원칙: 운영에 필요한 최소한의 정보만 수집하고, 사용자의 개인정보와 사생활을 존중하는 방향으로 개발합니다. 새 칸·기록·로그·통계를 더할 때는 꼭 필요한지, 얼마나 보관하는지, 누가 볼 수 있는지 먼저 따집니다.
 - javaboard `AGENTS.md`의 코드 규칙을 그대로 지킵니다: 시각은 `Instant.now()`·`LocalDate.now(zone)`(서버 시간대 금지), `@GeneratedValue(IDENTITY)`와 방언 종속 문법 금지, 목록 쿼리는 쓰는 칸만, 한 클래스에 한 책임, 관리자 변경은 감사 로그와 같은 트랜잭션, 비밀값은 코드·문서·로그에 쓰지 않음.
 - 화면 규칙(CSP): 인라인 `<script>`·`<style>`, `style=""`·`on*=""` 속성, 외부 CDN 금지. 정적 파일은 `th:src`·`th:href`. 전체 페이지는 `<html lang="ko" th:lang="${@siteLanguage.tag()}">`. 사이트 CSS는 javaboard 기본 화면에 쓰인 Tailwind 클래스만 있으니 새 모양은 `custom/static/site-ui/custom.css`에, 관리자 화면은 기본 관리자 화면에 쓰인 클래스만 씁니다.
-- 확인: `./gradlew build`(javaboard와 함께 컴파일). 화면은 합친 jar를 띄워 브라우저 콘솔에 CSP 오류가 없는지 봅니다. `.env`를 불러온 셸에서 테스트를 돌리지 않습니다.
+- 확인: `./gradlew build`(javaboard와 함께 컴파일하고 테스트까지 돎). 테스트는 `src/test/java`(메모리 H2 DB, `support/SiteWebTest` 상속, 클래스마다 다른 아이디)에 두고, 코어 조각·모델 값에 기대는 화면을 바꾸면 `TwoCpuScreensWebTest`에 검사를 더합니다. 실제 DB를 가리키면 `support/TestDatabaseGuard`가 멈춥니다. 화면은 합친 jar를 띄워 브라우저 콘솔에 CSP 오류가 없는지 봅니다. `.env`를 불러온 셸에서 테스트를 돌리지 않습니다.
 - 자세한 내용: javaboard `DEVELOPMENT.md` "4"·"7".
