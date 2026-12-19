@@ -34,7 +34,7 @@
 - 게시판 위 같은 그룹 게시판 버튼 줄은 넓은 화면에서 숨김(메뉴바가 있으니). 휴대폰은 메뉴바가 안 보여 그대로.
 - 첫 화면: `home.left`·`home.right`. 머리글 배너: 배너 그룹 위치 "머리글 작은/큰 배너". 바닥글: `footer.top`·`footer.links`·`footer.text`.
 - 출석체크: 관리자 > 출석체크, 방식 `attendance.mode`(라디오 버튼).
-- 로고·색(사이트 테마 `flowbite-2cpu`, javaboard 색 변수 `--brand-*`·`--jb-*`)·글자 15px(넓은 화면만)·사이드바 폭은 이 저장소의 `custom/` 파일. 위쪽 메뉴·검색창은 두지 않습니다(부하 줄임). 부품 모양(카드·표·배지·버튼·페이지 번호·입력칸·메뉴)은 Flowbite(MIT) 기본 컴포넌트 모양을 `custom.css`에 CSS로 옮긴 것(배치는 javaboard 그대로, flowbite.js 안 씀). 대표 색 버튼(글쓰기·댓글 등록·로그인 등)은 다른 버튼과 똑같이 흰 바탕·회색 테두리·검정 글자입니다(눈부시지 않게, 고른 탭만 옅은 파란 바탕). 상자·머리글 바탕은 흰색 대신 살짝 흐린 톤(`--jb-page: #f7f8fa`, 바깥 바탕은 한 단계 어둡게)입니다. 관리자 화면도 이 테마의 색(로고 파란색)을 따릅니다(javaboard가 `custom.css`의 `[data-theme="flowbite-2cpu"] { --변수 }` 값만 읽어 감). 이 색·모양은 사이트 테마 "Flowbite 2cpu"로, 관리자 사이트 설정의 "사이트 테마"에서 javaboard 테마들과 함께 고릅니다(`custom/application.yml`의 `javaboard.site.themes`).
+- 로고·색(사이트 테마 `flowbite-2cpu`, javaboard 색 변수 `--brand-*`·`--jb-*`)·글자 15px(넓은 화면만)·사이드바 폭은 이 저장소의 `custom/` 파일. 위쪽 메뉴·검색창은 두지 않습니다(부하 줄임). 부품 모양(카드·표·배지·버튼·페이지 번호·입력칸·메뉴)은 Flowbite(MIT) 기본 컴포넌트 모양을 `custom.css`에 CSS로 옮긴 것(배치는 javaboard 그대로, flowbite.js 안 씀). 대표 색 버튼(글쓰기·댓글 등록·로그인 등)은 다른 버튼과 똑같이 흰 바탕·회색 테두리·검정 글자입니다(눈부시지 않게, 고른 탭만 옅은 파란 바탕). 상자·머리글 바탕은 흰색 대신 살짝 흐린 톤(`--jb-page: #f7f8fa`, 바깥 바탕은 원래 톤 그대로)입니다. 관리자 화면도 이 테마의 색(로고 파란색)을 따릅니다(javaboard가 `custom.css`의 `[data-theme="flowbite-2cpu"] { --변수 }` 값만 읽어 감). 이 색·모양은 사이트 테마 "Flowbite 2cpu"로, 관리자 사이트 설정의 "사이트 테마"에서 javaboard 테마들과 함께 고릅니다(`custom/application.yml`의 `javaboard.site.themes`).
 
 ## 빌드와 실행
 

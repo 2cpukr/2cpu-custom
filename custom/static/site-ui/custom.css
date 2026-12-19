@@ -136,13 +136,14 @@ h2.text-lg, h2.text-xl, h2.text-base { font-size: 1rem; line-height: 1.5; font-w
     --brand-400: #6a93e6; --brand-500: #4479dc; --brand-600: #2e66d0; --brand-700: #2552ad;
     --brand-800: #21458c; --brand-900: #1e3b72; --brand-950: #142649;
     --jb-page: #f7f8fa; --jb-text: #111827;
-    --jb-slate-50: #f2f4f6; --jb-slate-100: #eceef1; --jb-slate-200: #e0e3e7; --jb-slate-300: #ccd1d7;
+    --jb-slate-50: #f9fafb; --jb-slate-100: #f3f4f6; --jb-slate-200: #e5e7eb; --jb-slate-300: #d1d5db;
     --jb-slate-400: #9ca3af; --jb-slate-500: #6b7280; --jb-slate-600: #4b5563; --jb-slate-700: #374151;
     --jb-slate-800: #1f2937; --jb-slate-900: #111827; --jb-slate-950: #030712;
     --rounded-box: 0.5rem; --rounded-btn: 0.5rem;
 }
-/* 바탕: 흰색(#fff)은 너무 밝아 상자·머리글(--jb-page)에 살짝 흐린 톤을 넣고, 바깥 바탕은 그보다 한 단계 어둡게 해 구분을 유지. */
-[data-theme="flowbite-2cpu"] body.bg-slate-100 { background-color: var(--jb-slate-100); }
+/* 바탕: 흰색(#fff)은 너무 밝아 상자·머리글(--jb-page)에만 살짝 흐린 톤을 넣음. 바깥 바탕은 원래 톤 그대로(사용자 결정:
+   상자와 바깥을 굳이 뚜렷이 구분하지 않음, 테두리로만 나뉨). */
+[data-theme="flowbite-2cpu"] body.bg-slate-100 { background-color: var(--jb-slate-50); }
 
 /* 카드: rounded-lg + 테두리 + 아주 옅은 그림자(Flowbite card). */
 [data-theme="flowbite-2cpu"] .rounded-2xl.ring-1,
