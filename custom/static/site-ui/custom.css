@@ -1,8 +1,26 @@
 /* 2cpu 색과 글자 크기: 예전 2cpu.co.kr의 파란색(#336699)과 작은 글자. javaboard 기본 화면(site.css)에 없는 모양만 여기에 둡니다. */
-:root { --twocpu-blue: #336699; --twocpu-blue-dark: #285580; }
 
-/* 화면 전체 글자·여백을 줄임(Tailwind 크기가 rem이라 함께 작아짐). */
-html { font-size: 13px; }
+/* 대표 색: javaboard의 색 변수(--brand-<단계>, "R G B", javaboard DEVELOPMENT.md "4")를 2cpu 파란색으로 바꿉니다.
+   버튼·링크·표시가 모두 이 색을 씁니다. 600이 기본(#336699), 500은 마우스를 올렸을 때, 700은 진한 글자, 50~200은 옅은 바탕·테두리. */
+:root {
+    --brand-50: 240 245 250;
+    --brand-100: 224 234 244;
+    --brand-200: 194 213 232;
+    --brand-300: 153 184 214;
+    --brand-400: 102 147 191;
+    --brand-500: 71 122 173;
+    --brand-600: 51 102 153;
+    --brand-700: 40 85 128;
+    --brand-800: 33 69 105;
+    --brand-900: 27 56 84;
+    --brand-950: 17 36 54;
+}
+
+/* 넓은 화면(PC)만 글자·여백을 줄임(Tailwind 크기가 rem이라 함께 작아짐). 휴대폰은 기본 크기(16px)를 그대로 둡니다:
+   작은 글자가 10px 아래로 내려가 읽기 어렵고, 입력칸 글자가 16px보다 작으면 아이폰이 누를 때마다 화면을 확대합니다. */
+@media (min-width: 1024px) {
+    html { font-size: 13px; }
+}
 
 .twocpu-header { background: #fff; border-bottom: 1px solid #eef2f6; }
 .twocpu-logo { display: block; height: 4rem; width: auto; }
@@ -10,17 +28,15 @@ html { font-size: 13px; }
 .twocpu-header-large { width: 468px; max-height: 60px; overflow: hidden; }
 .twocpu-header-small img, .twocpu-header-large img { max-height: 60px; width: auto; }
 
-#site-header a:hover, #board-menu a:hover, .board-widget h3 a:hover { color: var(--twocpu-blue-dark); }
-#board-menu p { color: var(--twocpu-blue); }
-#site-sidebar .bg-indigo-600 { background-color: var(--twocpu-blue); }
-#site-sidebar .bg-indigo-600:hover { background-color: var(--twocpu-blue-dark); }
+#site-header a:hover, #board-menu a:hover, .board-widget h3 a:hover { color: rgb(var(--brand-700)); }
+#board-menu p { color: rgb(var(--brand-600)); }
 /* 바닥글 첫 줄 항목 사이의 세로줄(예전 2cpu처럼). */
 .twocpu-footer-top > * + *::before { content: "|"; margin-right: 0.5rem; color: #94a3b8; }
 
 /* 가위바위보 출석 손 버튼: 예전 2cpu처럼 바위 하늘색, 가위 남색, 보 빨간색. */
 .rps-hand { color: #fff; border-color: transparent; }
 .rps-hand:nth-child(1) { background-color: #5bc0de; }
-.rps-hand:nth-child(2) { background-color: var(--twocpu-blue); }
+.rps-hand:nth-child(2) { background-color: rgb(var(--brand-600)); }
 .rps-hand:nth-child(3) { background-color: #d9534f; }
 .rps-hand:hover { filter: brightness(1.08); }
 .rps-hand:has(:checked) { outline: 4px solid #f0ad4e; outline-offset: 2px; }
@@ -40,8 +56,8 @@ html { font-size: 13px; }
     .board-tabs { display: none; }
 }
 
-/* 좁은 사이드바의 프로필 카드: 여백을 줄이고 버튼 글자(관리자 포털, 로그아웃 등)가 두 줄로 깨지지 않게. */
+/* 좁은 사이드바의 프로필 카드: 여백을 줄이고 버튼 글자(쪽지, 알림 등)가 두 줄로 깨지지 않게. 카드 id에만 기댑니다. */
 #profile-card { padding: 0.75rem; }
-#profile-card .grid button, #profile-card .grid a {
+#profile-card a, #profile-card button {
     padding-left: 0.25rem; padding-right: 0.25rem; white-space: nowrap; font-size: 0.8rem;
 }

@@ -59,6 +59,6 @@ market
 관리자 화면이 아니라 이 저장소(2cpu-custom)의 파일을 고치고 다시 빌드해 올립니다.
 
 - 로고: `custom/static/site-ui/2cpu-logo.jpg`(사이트 머리글과 관리자 화면 왼쪽 위·관리자 로그인 화면이 함께 씀). 관리자 화면 로고 모양: `custom/templates/admin/site-brand.html`
-- 색(#336699), 글자 크기(13px), 오른쪽 사이드바 폭(170px), 게시판 위 같은 그룹 게시판 버튼 줄 숨김(넓은 화면만, 휴대폰은 메뉴바가 접혀 있어 그대로 둠), 가위바위보 버튼 색: `custom/static/site-ui/custom.css`
+- 색(#336699), 글자 크기(넓은 화면만 13px, 휴대폰은 기본 크기), 오른쪽 사이드바 폭(170px), 게시판 위 같은 그룹 게시판 버튼 줄 숨김(넓은 화면만, 휴대폰은 메뉴바가 접혀 있어 그대로 둠), 가위바위보 버튼 색: `custom/static/site-ui/custom.css`
 - 머리글·사이드바 배치·바닥글 모양: `custom/templates/fragments/header.html`, `sidebar.html`(javaboard 사이드바 부품의 순서), `footer.html`(링크 목록은 javaboard `footer-links`). 프로필 카드 이름 줄(레벨 다음 줄에 닉네임, 로그인 아이디는 안 보임): `profile-name.html`. 로그인 상자의 흰 상자 없앰: `custom.css`
 - CUSTOM 관리 화면 항목: `src/main/java/com/javaboard/sites/twocpu/admin/TwoCpuAdminSections.java`
