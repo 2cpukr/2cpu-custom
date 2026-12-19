@@ -74,15 +74,18 @@ tasks.named('test') {
     useJUnitPlatform()
 }
 
-// .env (git 제외) 값을 bootRun에 넘깁니다. javaboard와 같은 방식.
+// .env (git 제외) 값을 bootRun에 넘깁니다. javaboard와 같은 방식. 실행할 때 읽으므로 값이 configuration cache에
+// 남지 않고, .env를 고치면 다음 bootRun에 바로 반영됩니다.
 tasks.named('bootRun') {
     def envFile = file('.env')
-    if (envFile.exists()) {
-        envFile.eachLine { line ->
-            line = line.trim()
-            if (line && !line.startsWith('#') && line.contains('=')) {
-                def (key, value) = line.split('=', 2)
-                environment key.trim(), value.trim()
+    doFirst {
+        if (envFile.exists()) {
+            envFile.eachLine { line ->
+                line = line.trim()
+                if (line && !line.startsWith('#') && line.contains('=')) {
+                    def (key, value) = line.split('=', 2)
+                    environment key.trim(), value.trim()
+                }
             }
         }
     }
