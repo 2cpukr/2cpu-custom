@@ -11,7 +11,7 @@
 ├── custom/
 │   ├── application.yml       ← 2cpu 설정 값(javaboard application.yml 위에 얹힘, 비밀값 금지)
 │   ├── templates/            ← 바꿀 화면만 javaboard src/main/resources/templates 와 같은 경로로
-│   └── static/site-ui/       ← custom.css, custom.js, 로고 등(주소 /site-ui/...)
+│   └── static/site-ui/       ← custom.css, 로고 등(주소 /site-ui/...)
 ├── custom/templates/admin/twocpu/              ← 2cpu 관리자 메뉴의 화면(javaboard에 없는 새 이름만)
 ├── custom/templates/admin/site-brand.html      ← 관리자 화면 왼쪽 위·관리자 로그인 화면의 로고(javaboard AdminBrand)
 ├── src/main/java/com/javaboard/sites/twocpu/   ← 새 기능·관리자 메뉴(@AdminMenu 컨트롤러)·확장
