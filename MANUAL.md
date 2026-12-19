@@ -60,6 +60,6 @@ market
 
 - 로고: `custom/static/site-ui/2cpu-logo.jpg`(사이트 머리글과 관리자 화면 왼쪽 위·관리자 로그인 화면이 함께 씀). 관리자 화면 로고 모양: `custom/templates/admin/site-brand.html`
 - 색(로고 파란색 #2e66d0)과 Flowbite 모양: 사이트 테마 "Flowbite 2cpu"(`flowbite-2cpu`, `custom.css`의 `[data-theme="flowbite-2cpu"]`). 관리자 > 사이트 설정 > 사이트 기본의 "사이트 테마"에서 javaboard 테마(기본, daisyUI, Flowbite, TailAdmin)와 함께 고를 수 있고, 처음 값은 이 테마(`custom/application.yml`의 `javaboard.site.default-theme`)
-- 글자 크기(넓은 화면만 15px, 휴대폰은 기본 크기), 오른쪽 사이드바 폭(200px), 게시판 위 같은 그룹 게시판 버튼 줄 숨김(넓은 화면만, 휴대폰은 메뉴바가 접혀 있어 그대로 둠), 가위바위보 버튼 색: `custom/static/site-ui/custom.css`
+- 글자 크기(넓은 화면만 15px, 휴대폰은 기본 크기)와 강조 없는 버튼·제목 크기는 javaboard 기본. 오른쪽 사이드바 폭(200px), 게시판 위 같은 그룹 게시판 버튼 줄 숨김(넓은 화면만, 휴대폰은 메뉴바가 접혀 있어 그대로 둠), 가위바위보 버튼 색: `custom/static/site-ui/custom.css`
 - 머리글·사이드바 배치·바닥글 모양: `custom/templates/fragments/header.html`, `sidebar.html`(javaboard 사이드바 부품의 순서), `footer.html`(링크 목록은 javaboard `footer-links`). 프로필 카드 이름 줄(레벨 다음 줄에 닉네임, 로그인 아이디는 안 보임): `profile-name.html`. 로그인 상자의 흰 상자 없앰: `custom.css`
 - CUSTOM 관리 화면 항목: `src/main/java/com/javaboard/sites/twocpu/admin/TwoCpuAdminSections.java`
