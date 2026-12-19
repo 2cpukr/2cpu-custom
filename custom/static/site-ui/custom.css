@@ -241,6 +241,8 @@ h2.text-lg, h2.text-xl, h2.text-base, #recent-posts-title, .board-group > h2 { f
 /* 오른쪽 메뉴: Flowbite sidebar 항목(모서리 8px, 마우스를 올리면 회색 바탕). 그룹 이름은 작은 회색 대문자. */
 [data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md { border-radius: 0.5rem; padding: 0.375rem 0.5rem; color: #111827; }
 [data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md:hover { background-color: #f3f4f6; color: var(--brand-700); }
+/* 지금 보고 있는 게시판(코어가 aria-current="page"를 붙임): 옅은 대표 색 바탕, 대표 색 굵은 글자. */
+[data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md[aria-current="page"] { background-color: var(--brand-100); color: var(--brand-700); font-weight: 600; }
 [data-theme="flowbite-2cpu"] #board-menu p { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; }
 
 /* 같은 그룹 게시판 알약 줄(휴대폰): Flowbite pills, 모서리 8px. */
