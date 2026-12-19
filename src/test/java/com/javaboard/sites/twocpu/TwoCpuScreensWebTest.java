@@ -123,6 +123,20 @@ class TwoCpuScreensWebTest extends SiteWebTest {
     }
 
     @Test
+    void theSiteColourComesFromTheCoreColourVariablesAndSmallTextIsForWideScreensOnly() throws Exception {
+        var html = get(browser(), "/").body();
+        var custom = java.util.regex.Pattern.compile("href=\"(/site-ui/custom-[^\"]+\\.css)\"").matcher(html);
+        var site = java.util.regex.Pattern.compile("href=\"(/site-ui/site-[^\"]+\\.css)\"").matcher(html);
+        assertThat(custom.find()).isTrue();
+        assertThat(site.find()).isTrue();
+        // 코어 화면이 대표 색 변수를 읽어야 2cpu 파란색이 버튼·링크에 함께 적용됨(코어 클래스 이름에 기대지 않음).
+        assertThat(get(browser(), site.group(1)).body()).contains("var(--brand-600)");
+        var css = get(browser(), custom.group(1)).body();
+        assertThat(css).contains("--brand-600: 51 102 153;").doesNotContain("indigo");
+        assertThat(css.replaceAll("\\s+", " ")).contains("@media (min-width: 1024px) { html { font-size: 13px; } }");
+    }
+
+    @Test
     void membersSeeTheirLevelAndNicknameButNotTheirUsername() throws Exception {
         var client = browser();
         loginMember(client, "screens-member", PASSWORD);

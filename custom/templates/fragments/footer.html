@@ -11,8 +11,8 @@
                 <a th:if="${item.href() != null}" th:href="@{${item.href()}}" th:text="${item.text()}" class="hover:underline">공지사항</a>
                 <span th:if="${item.href() == null}" th:text="${item.text()}">제휴 및 광고 문의</span>
             </th:block>
-            <span th:if="${currentVisitors != null}" id="current-visitors" class="current-visitors-count tabular-nums"
-                  th:text="${#numbers.formatInteger(currentVisitors, 1, 'COMMA')}">1</span>
+            <span th:if="${currentVisitors != null}" id="current-visitors">현재 접속자 <span class="current-visitors-count tabular-nums"
+                  th:text="${#numbers.formatInteger(currentVisitors, 1, 'COMMA')}">1</span>명</span>
         </p>
         <ul th:replace="~{fragments/footer-links :: list(${@siteFooter.links().?[href() != '/policies/points']})}"></ul>
         <div class="space-y-1">

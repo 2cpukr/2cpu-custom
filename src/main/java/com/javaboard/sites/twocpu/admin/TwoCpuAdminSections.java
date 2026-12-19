@@ -14,7 +14,7 @@ final class TwoCpuAdminSections {
     }
 
     static final List<Section> ALL = List.of(
-            new Section("로고·색·글자·사이드바 폭", "2cpu-custom 저장소의 파일: 로고 custom/static/site-ui/2cpu-logo.jpg, 색(#336699)·글자 13px·사이드바 170px "
+            new Section("로고·색·글자·사이드바 폭", "2cpu-custom 저장소의 파일: 로고 custom/static/site-ui/2cpu-logo.jpg, 색(#336699, --brand-* 변수)·글자 13px(넓은 화면만)·사이드바 170px "
                     + "custom/static/site-ui/custom.css, 머리글·사이드바·바닥글 custom/templates/fragments/. 바꾸면 다시 빌드해 올립니다.",
                     null, null));
 
