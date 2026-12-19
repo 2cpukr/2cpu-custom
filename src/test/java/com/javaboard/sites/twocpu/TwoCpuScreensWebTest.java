@@ -74,6 +74,8 @@ class TwoCpuScreensWebTest extends SiteWebTest {
             entityManager.persist(new UserProfile(member, "화면회원"));
             adminUsers.save(new AdminUser(users.save(new User("screens-admin", passwordEncoder.encode(PASSWORD))),
                     AdminRole.SUPER_ADMIN));
+            adminUsers.save(new AdminUser(users.save(new User("screens-limited", passwordEncoder.encode(PASSWORD))),
+                    AdminRole.ADMIN));
         });
         var group = boardGroups.save(new BoardGroup("screens_group", "화면 그룹", 0, true));
         var open = boards.save(new Board(group, "screens_open",
@@ -152,13 +154,24 @@ class TwoCpuScreensWebTest extends SiteWebTest {
             assertThat(menu.key()).isEqualTo("twocpu-home");
             assertThat(menu.label()).isEqualTo("CUSTOM 관리");
         });
+        // 상태와 이동할 곳까지 봅니다: 200이 아닌 것만 보면 서버 오류(500)도 통과합니다(javaboard docs/review 02 R07).
         var visitor = get(browser(), "/admin/twocpu-home");
-        assertThat(visitor.statusCode()).isNotEqualTo(200);
-        assertThat(visitor.body()).doesNotContain("twocpu-sections");
+        assertThat(visitor.statusCode()).isEqualTo(302);
+        assertThat(visitor.headers().firstValue("Location").orElse("")).endsWith("/admin/login");
         var member = browser();
         loginMember(member, "screens-member", PASSWORD);
         var answer = get(member, "/admin/twocpu-home");
-        assertThat(answer.statusCode()).isNotEqualTo(200);
+        assertThat(answer.statusCode()).isEqualTo(403);
+        assertThat(answer.body()).doesNotContain("twocpu-sections");
+    }
+
+    @Test
+    void anAdministratorWithoutTheMenuPermissionIsRefused() throws Exception {
+        // 사이트 메뉴도 코어 메뉴처럼 관리자별 메뉴 권한을 받습니다(권한을 주지 않은 일반 관리자).
+        var admin = browser();
+        loginAdmin(admin, "screens-limited", PASSWORD);
+        var answer = get(admin, "/admin/twocpu-home");
+        assertThat(answer.statusCode()).isEqualTo(403);
         assertThat(answer.body()).doesNotContain("twocpu-sections");
     }
 
