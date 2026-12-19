@@ -9,3 +9,10 @@ spring:
     # 2cpu 전용 마이그레이션은 src/main/resources/db/migration에 V1000__ 이후 번호로 둡니다. 그 뒤에 javaboard가
     # 더하는 작은 번호의 마이그레이션도 적용되도록 순서가 어긋나도 받습니다.
     out-of-order: true
+
+javaboard:
+  site:
+    # 사이트 테마(관리자 > 사이트 설정 > 사이트 테마) 목록에 더하는 2cpu 테마: "아이디|이름". 색과 모양은 custom.css의
+    # [data-theme="flowbite-2cpu"]. 처음 시작할 때는 이 테마를 쓰고, 그 뒤로는 관리자 설정 값이 정합니다.
+    themes: "flowbite-2cpu|Flowbite 2cpu"
+    default-theme: flowbite-2cpu

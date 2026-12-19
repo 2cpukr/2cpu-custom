@@ -1,20 +1,5 @@
-/* 2cpu 색과 글자 크기: 예전 2cpu.co.kr의 파란색(#336699)과 작은 글자. javaboard 기본 화면(site.css)에 없는 모양만 여기에 둡니다. */
-
-/* 대표 색: javaboard의 색 변수(--brand-<단계>, "R G B", javaboard DEVELOPMENT.md "4")를 2cpu 파란색으로 바꿉니다.
-   버튼·링크·표시가 모두 이 색을 씁니다. 600이 기본(#336699), 500은 마우스를 올렸을 때, 700은 진한 글자, 50~200은 옅은 바탕·테두리. */
-:root {
-    --brand-50: 240 245 250;
-    --brand-100: 224 234 244;
-    --brand-200: 194 213 232;
-    --brand-300: 153 184 214;
-    --brand-400: 102 147 191;
-    --brand-500: 71 122 173;
-    --brand-600: 51 102 153;
-    --brand-700: 40 85 128;
-    --brand-800: 33 69 105;
-    --brand-900: 27 56 84;
-    --brand-950: 17 36 54;
-}
+/* 2cpu 화면: 글자 크기·머리글·사이드바 폭 같은 배치와, 사이트 테마 "flowbite-2cpu"(아래, 예전 2cpu.co.kr의 파란색 #336699).
+   javaboard 기본 화면(site.css)에 없는 모양만 여기에 둡니다. */
 
 /* 넓은 화면(PC)만 글자·여백을 줄임(Tailwind 크기가 rem이라 함께 작아짐). 휴대폰은 기본 크기(16px)를 그대로 둡니다:
    작은 글자가 10px 아래로 내려가 읽기 어렵고, 입력칸 글자가 16px보다 작으면 아이폰이 누를 때마다 화면을 확대합니다. */
@@ -28,15 +13,15 @@
 .twocpu-header-large { width: 468px; max-height: 60px; overflow: hidden; }
 .twocpu-header-small img, .twocpu-header-large img { max-height: 60px; width: auto; }
 
-#site-header a:hover, #board-menu a:hover, .board-widget h3 a:hover { color: rgb(var(--brand-700)); }
-#board-menu p { color: rgb(var(--brand-600)); }
+#site-header a:hover, #board-menu a:hover, .board-widget h3 a:hover { color: var(--brand-700); }
+#board-menu p { color: var(--brand-600); }
 /* 바닥글 첫 줄 항목 사이의 세로줄(예전 2cpu처럼). */
 .twocpu-footer-top > * + *::before { content: "|"; margin-right: 0.5rem; color: #94a3b8; }
 
 /* 가위바위보 출석 손 버튼: 예전 2cpu처럼 바위 하늘색, 가위 남색, 보 빨간색. */
 .rps-hand { color: #fff; border-color: transparent; }
 .rps-hand:nth-child(1) { background-color: #5bc0de; }
-.rps-hand:nth-child(2) { background-color: rgb(var(--brand-600)); }
+.rps-hand:nth-child(2) { background-color: var(--brand-600); }
 .rps-hand:nth-child(3) { background-color: #d9534f; }
 .rps-hand:hover { filter: brightness(1.08); }
 .rps-hand:has(:checked) { outline: 4px solid #f0ad4e; outline-offset: 2px; }
@@ -49,7 +34,7 @@
 }
 
 /* 로그인 카드: 흰 상자 없이 버튼·링크만(공간 줄임). */
-#login-card { padding: 0; background: none; border-radius: 0; box-shadow: none; }
+#login-card { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 
 /* 게시판 위 "같은 그룹의 게시판" 알약 버튼 줄: 넓은 화면은 오른쪽 메뉴바가 있으니 숨김. 휴대폰은 메뉴가 접혀 있어 그대로 둠. */
 @media (min-width: 1024px) {
@@ -62,78 +47,92 @@
     padding-left: 0.25rem; padding-right: 0.25rem; white-space: nowrap; font-size: 0.8rem;
 }
 
-/* ===== Flowbite 모양 (https://flowbite.com, MIT) =====
+/* ===== 사이트 테마 "flowbite-2cpu": 2cpu 색의 Flowbite 모양 (https://flowbite.com, MIT) =====
+   관리자 > 사이트 설정 > 사이트 테마에서 고릅니다(custom/application.yml의 javaboard.site.themes, 처음 값 default-theme).
+   다른 테마를 고르면 아래 색·모양은 쓰이지 않고 위의 배치만 남습니다.
    화면 배치는 그대로 두고 부품 모양만 Flowbite 기본 컴포넌트처럼 바꿉니다: 회색(gray) 바탕, 모서리 8px 카드와 1px 테두리,
    표 머리 줄, 사각 배지, 이어 붙은 페이지 번호, 회색 입력칸, 사이드바 메뉴. flowbite.js는 쓰지 않습니다(스크립트·CSP 영향 없음).
    javaboard 기본 화면의 Tailwind 클래스 조합에 기대므로, 코어 화면 클래스가 바뀌면 여기도 확인합니다. */
 
-/* 색: Tailwind slate(푸른 회색) 대신 Flowbite의 중립 회색(gray). */
-body.bg-slate-100 { background-color: #f9fafb; }
-.bg-slate-50 { background-color: #f9fafb; }
-.hover\:bg-slate-50:hover, .hover\:bg-slate-100:hover { background-color: #f3f4f6; }
-.bg-slate-100 { background-color: #f3f4f6; }
-.text-slate-900 { color: #111827; }
-.text-slate-800 { color: #1f2937; }
-.text-slate-700 { color: #374151; }
-.text-slate-600 { color: #4b5563; }
-.text-slate-500 { color: #6b7280; }
-.text-slate-400 { color: #9ca3af; }
-.border-slate-100, .divide-slate-100 > * + * { border-color: #f3f4f6; }
-.border-slate-200, .divide-slate-200 > * + * { border-color: #e5e7eb; }
-.border-slate-300 { border-color: #d1d5db; }
+/* 색: 대표 색은 2cpu 파란색(--brand-<단계>, 600이 기본 #336699, 500은 마우스를 올렸을 때, 700은 진한 글자, 50~200은 옅은
+   바탕·테두리), 회색은 Tailwind slate(푸른 회색) 대신 Flowbite의 중립 회색(gray). javaboard의 색 변수(javaboard
+   DEVELOPMENT.md "4" 사이트 테마)만 바꾸면 기본 화면의 회색·대표 색 클래스가 모두 따라옵니다. */
+[data-theme="flowbite-2cpu"] {
+    --brand-50: #f0f5fa; --brand-100: #e0eaf4; --brand-200: #c2d5e8; --brand-300: #99b8d6;
+    --brand-400: #6693bf; --brand-500: #477aad; --brand-600: #336699; --brand-700: #285580;
+    --brand-800: #214569; --brand-900: #1b3854; --brand-950: #112436;
+    --jb-page: #ffffff; --jb-text: #111827;
+    --jb-slate-50: #f9fafb; --jb-slate-100: #f3f4f6; --jb-slate-200: #e5e7eb; --jb-slate-300: #d1d5db;
+    --jb-slate-400: #9ca3af; --jb-slate-500: #6b7280; --jb-slate-600: #4b5563; --jb-slate-700: #374151;
+    --jb-slate-800: #1f2937; --jb-slate-900: #111827; --jb-slate-950: #030712;
+    --rounded-box: 0.5rem; --rounded-btn: 0.5rem;
+}
+[data-theme="flowbite-2cpu"] body.bg-slate-100 { background-color: #f9fafb; }
 
 /* 카드: rounded-lg + 테두리 + 아주 옅은 그림자(Flowbite card). */
-.rounded-2xl.ring-1, .rounded-xl.ring-1 {
+[data-theme="flowbite-2cpu"] .rounded-2xl.ring-1,
+[data-theme="flowbite-2cpu"] .rounded-xl.ring-1 {
     border-radius: 0.5rem;
     border: 1px solid #e5e7eb;
     box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
-.board-widget h3, .board-widget .font-semibold { letter-spacing: -0.01em; color: #111827; }
+[data-theme="flowbite-2cpu"] .board-widget h3,
+[data-theme="flowbite-2cpu"] .board-widget .font-semibold { letter-spacing: -0.01em; color: #111827; }
 
 /* 게시판 목록: 표 머리 줄은 회색 바탕·작은 진한 글자(Flowbite table), 줄마다 아래 테두리. */
-.md\:grid.bg-slate-50.border-b { background-color: #f9fafb; color: #374151; font-weight: 600; letter-spacing: 0.02em; }
-.article-row { border-bottom: 1px solid #e5e7eb; }
-.article-row:last-child { border-bottom: 0; }
-.article-row > .grid:hover { background-color: #f9fafb; }
+[data-theme="flowbite-2cpu"] .md\:grid.bg-slate-50.border-b { background-color: #f9fafb; color: #374151; font-weight: 600; letter-spacing: 0.02em; }
+[data-theme="flowbite-2cpu"] .article-row { border-bottom: 1px solid #e5e7eb; }
+[data-theme="flowbite-2cpu"] .article-row:last-child { border-bottom: 0; }
+[data-theme="flowbite-2cpu"] .article-row > .grid:hover { background-color: #f9fafb; }
 
 /* 배지: 모서리 4px의 사각 배지(Flowbite badge). 게시판 이름은 대표 색, 레벨은 회색. */
-.recent-list span.rounded-full.shrink-0 {
+[data-theme="flowbite-2cpu"] .recent-list span.rounded-full.shrink-0 {
     border-radius: 0.25rem;
-    background-color: rgb(var(--brand-100));
-    color: rgb(var(--brand-800));
+    background-color: var(--brand-100);
+    color: var(--brand-800);
     padding: 0.125rem 0.625rem;
 }
-.rounded.bg-slate-100.px-1 { border-radius: 0.25rem; background-color: #f3f4f6; color: #1f2937; }
+[data-theme="flowbite-2cpu"] .rounded.bg-slate-100.px-1 { border-radius: 0.25rem; background-color: #f3f4f6; color: #1f2937; }
 
 /* 버튼: 보조(흰 바탕·회색 테두리)와 진한 회색. 대표 색 버튼은 javaboard 색 변수 그대로. 누르면 Flowbite처럼 옅은 링. */
-.rounded-lg.border.border-slate-300:not(input):not(select):not(textarea),
-.share-button, .scrap-button, .report-link {
+[data-theme="flowbite-2cpu"] .rounded-lg.border.border-slate-300:not(input):not(select):not(textarea),
+[data-theme="flowbite-2cpu"] .share-button,
+[data-theme="flowbite-2cpu"] .scrap-button,
+[data-theme="flowbite-2cpu"] .report-link {
     background-color: #fff;
     border-color: #e5e7eb;
     color: #111827;
     font-weight: 500;
 }
-.rounded-lg.border.border-slate-300:not(input):not(select):not(textarea):hover,
-.share-button:hover, .scrap-button:hover, .report-link:hover { background-color: #f3f4f6; color: rgb(var(--brand-700)); }
-.rounded-lg.border:focus-visible { outline: none; box-shadow: 0 0 0 4px #f3f4f6; }
-.bg-slate-800 { background-color: #1f2937; }
-.hover\:bg-slate-700:hover { background-color: #111827; }
-.vote-up, .vote-down { border-radius: 0.5rem; }
+[data-theme="flowbite-2cpu"] .rounded-lg.border.border-slate-300:not(input):not(select):not(textarea):hover,
+[data-theme="flowbite-2cpu"] .share-button:hover,
+[data-theme="flowbite-2cpu"] .scrap-button:hover,
+[data-theme="flowbite-2cpu"] .report-link:hover { background-color: #f3f4f6; color: var(--brand-700); }
+[data-theme="flowbite-2cpu"] .rounded-lg.border:focus-visible { outline: none; box-shadow: 0 0 0 4px #f3f4f6; }
+[data-theme="flowbite-2cpu"] .bg-slate-800 { background-color: #1f2937; }
+[data-theme="flowbite-2cpu"] .hover\:bg-slate-700:hover { background-color: #111827; }
+[data-theme="flowbite-2cpu"] .vote-up,
+[data-theme="flowbite-2cpu"] .vote-down { border-radius: 0.5rem; }
 
 /* 입력칸: 회색 바탕, 테두리 회색, 누르면 대표 색 테두리(Flowbite input). */
-input.border-slate-300, select.border-slate-300, textarea.border-slate-300 {
+[data-theme="flowbite-2cpu"] input.border-slate-300,
+[data-theme="flowbite-2cpu"] select.border-slate-300,
+[data-theme="flowbite-2cpu"] textarea.border-slate-300 {
     background-color: #f9fafb;
     border-color: #d1d5db;
     color: #111827;
 }
-input.border-slate-300:focus, select.border-slate-300:focus, textarea.border-slate-300:focus {
-    border-color: rgb(var(--brand-500));
-    box-shadow: 0 0 0 1px rgb(var(--brand-500));
+[data-theme="flowbite-2cpu"] input.border-slate-300:focus,
+[data-theme="flowbite-2cpu"] select.border-slate-300:focus,
+[data-theme="flowbite-2cpu"] textarea.border-slate-300:focus {
+    border-color: var(--brand-500);
+    box-shadow: 0 0 0 1px var(--brand-500);
 }
 
 /* 페이지 번호: 테두리로 이어 붙인 한 줄(Flowbite pagination). 지금 쪽은 옅은 대표 색. */
-.board-pagination { gap: 0; }
-.board-pagination > a, .board-pagination > span {
+[data-theme="flowbite-2cpu"] .board-pagination { gap: 0; }
+[data-theme="flowbite-2cpu"] .board-pagination > a,
+[data-theme="flowbite-2cpu"] .board-pagination > span {
     border: 1px solid #d1d5db;
     border-radius: 0;
     margin-left: -1px;
@@ -141,28 +140,29 @@ input.border-slate-300:focus, select.border-slate-300:focus, textarea.border-sla
     color: #6b7280;
     font-weight: 500;
 }
-.board-pagination > :first-child { border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem; margin-left: 0; }
-.board-pagination > :last-child { border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem; }
-.board-pagination > a:hover { background-color: #f3f4f6; color: #374151; }
-.board-pagination > [aria-current="page"] {
-    background-color: rgb(var(--brand-50));
-    color: rgb(var(--brand-600));
+[data-theme="flowbite-2cpu"] .board-pagination > :first-child { border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem; margin-left: 0; }
+[data-theme="flowbite-2cpu"] .board-pagination > :last-child { border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem; }
+[data-theme="flowbite-2cpu"] .board-pagination > a:hover { background-color: #f3f4f6; color: #374151; }
+[data-theme="flowbite-2cpu"] .board-pagination > [aria-current="page"] {
+    background-color: var(--brand-50);
+    color: var(--brand-600);
     position: relative;
     z-index: 1;
     border-color: #d1d5db;
 }
 
 /* 오른쪽 메뉴: Flowbite sidebar 항목(모서리 8px, 마우스를 올리면 회색 바탕). 그룹 이름은 작은 회색 대문자. */
-#board-menu a.block.rounded-md { border-radius: 0.5rem; padding: 0.375rem 0.5rem; color: #111827; }
-#board-menu a.block.rounded-md:hover { background-color: #f3f4f6; color: rgb(var(--brand-700)); }
-#board-menu p { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; }
+[data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md { border-radius: 0.5rem; padding: 0.375rem 0.5rem; color: #111827; }
+[data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md:hover { background-color: #f3f4f6; color: var(--brand-700); }
+[data-theme="flowbite-2cpu"] #board-menu p { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; }
 
 /* 같은 그룹 게시판 알약 줄(휴대폰): Flowbite pills, 모서리 8px. */
-.board-tabs a, .board-tabs span { border-radius: 0.5rem; }
+[data-theme="flowbite-2cpu"] .board-tabs a,
+[data-theme="flowbite-2cpu"] .board-tabs span { border-radius: 0.5rem; }
 
 /* 바로가기 아이콘: 카드와 같은 모양, 마우스를 올리면 회색 바탕. */
-.quick-icon:hover { background-color: #f3f4f6; }
+[data-theme="flowbite-2cpu"] .quick-icon:hover { background-color: #f3f4f6; }
 
 /* 머리글·바닥글: Flowbite navbar/footer처럼 흰 바탕에 회색 줄. */
-.twocpu-header { border-bottom-color: #e5e7eb; }
-.twocpu-footer { border-top-color: #e5e7eb; }
+[data-theme="flowbite-2cpu"] .twocpu-header { border-bottom-color: #e5e7eb; }
+[data-theme="flowbite-2cpu"] .twocpu-footer { border-top-color: #e5e7eb; }
