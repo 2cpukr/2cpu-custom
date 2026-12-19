@@ -2,10 +2,13 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
 <!--/* 2cpu 사이드바: javaboard 사이드바 부품(fragments/sidebar-parts)을 그대로 쓰고 배치만 바꿈. 접속 통계(stats)는 빼고
-       바닥글 첫 줄에 접속자 수(fragments/footer). 로그인 카드의 흰 상자는 custom.css에서 없앰. 프로필 이름 줄은
+       바닥글 첫 줄에 접속자 수(fragments/footer). 방문자에게는 로그인 버튼 하나만(회원가입·아이디 찾기는 로그인 화면에 있음). 프로필 이름 줄은
        fragments/profile-name(레벨, 다음 줄에 닉네임, 로그인 아이디는 넣지 않음). 메뉴는 휴대폰에서 "메뉴" 버튼으로 엶(javaboard). */-->
 <aside th:fragment="sidebar" id="site-sidebar" aria-label="로그인, 내 정보와 게시판" class="space-y-4">
-    <section th:replace="~{fragments/sidebar-parts :: loginCard}"></section>
+    <section th:if="${siteMember == null}" id="login-card">
+        <a th:href="@{/login}"
+           class="block w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-indigo-500">로그인</a>
+    </section>
     <section th:replace="~{fragments/sidebar-parts :: profileCard}"></section>
     <th:block th:replace="~{fragments/quick-icons :: row}"></th:block>
     <th:block th:replace="~{fragments/sidebar-parts :: menu}"></th:block>
