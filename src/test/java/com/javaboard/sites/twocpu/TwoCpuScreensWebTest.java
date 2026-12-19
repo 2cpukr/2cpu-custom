@@ -183,4 +183,16 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         assertThat(page.statusCode()).isEqualTo(200);
         assertThat(page.body()).contains("CUSTOM 관리", "id=\"twocpu-sections\"", "로고·색·글자·사이드바 폭");
     }
+
+    @Test
+    void theAdminPagesShowThe2cpuLogoInsteadOfJavaboards() throws Exception {
+        var login = get(browser(), "/admin/login");
+        assertThat(login.statusCode()).isEqualTo(200);
+        assertThat(login.body()).contains("2cpu-logo").doesNotContain("javaboard <span");
+        var admin = browser();
+        loginAdmin(admin, "screens-admin", PASSWORD);
+        var page = get(admin, "/admin/dashboard");
+        assertThat(page.statusCode()).isEqualTo(200);
+        assertThat(page.body()).contains("2cpu-logo").doesNotContain("javaboard <span");
+    }
 }

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* 관리자 화면 왼쪽 위와 관리자 로그인 화면의 로고(javaboard AdminBrand). dark: 로그인 화면의 어두운 배경. */-->
+<th:block th:fragment="brand(dark)">
+    <span class="flex items-center rounded" th:classappend="${dark} ? 'bg-white px-2 py-1'">
+        <img th:src="@{/site-ui/2cpu-logo.jpg}" src="/site-ui/2cpu-logo.jpg" alt="2cpu.co.kr" class="h-8 w-auto">
+    </span>
+    <span th:class="${dark} ? 'text-indigo-300' : 'text-indigo-600'">Admin</span>
+</th:block>
+</body>
+</html>

@@ -11,7 +11,7 @@
 - 화면: `custom/templates/`(javaboard `src/main/resources/templates`와 같은 경로, 바꿀 파일만), `custom/static/site-ui/`. 기본 관리자 화면은 바꿀 수 없습니다.
 - 설정: `custom/application.yml`(비밀값 금지, 비밀값은 `.env`·서버 환경변수).
 - 새 기능(Java): `src/main/java/com/javaboard/sites/twocpu/`(엔티티·리포지토리·서비스·컨트롤러). javaboard의 확장 지점(인터페이스 빈, 이벤트)에는 새 클래스를 더해 붙습니다. javaboard의 다른 기능은 공개된 서비스 메서드로만 씁니다.
-- 관리자 메뉴: 컨트롤러에 `@AdminMenu`(메뉴 키 `twocpu-`로 시작, 이름·아이콘·그룹·순서)와 `@AdminPage`. 메뉴 첫 화면 주소는 꼭 `/admin/<메뉴 키>`(관리자 사이드바가 그 주소로 연결, 예: `/admin/twocpu-home`), 그 밖의 화면은 `/admin/twocpu-.../...`, API는 `/api/admin/twocpu/...`. 화면은 `custom/templates/admin/twocpu/<화면>.html`(javaboard에 없는 새 이름만, 틀은 `admin/layout`). 예: `admin/TwoCpuAdminController`, `custom/templates/admin/twocpu/home.html`.
+- 관리자 메뉴: 컨트롤러에 `@AdminMenu`(메뉴 키 `twocpu-`로 시작, 이름·아이콘·그룹·순서)와 `@AdminPage`. 메뉴 첫 화면 주소는 꼭 `/admin/<메뉴 키>`(관리자 사이드바가 그 주소로 연결, 예: `/admin/twocpu-home`), 그 밖의 화면은 `/admin/twocpu-.../...`, API는 `/api/admin/twocpu/...`. 화면은 `custom/templates/admin/twocpu/<화면>.html`(javaboard에 없는 새 이름만, 틀은 `admin/layout`). 예: `admin/TwoCpuAdminController`, `custom/templates/admin/twocpu/home.html`. 관리자 화면 로고는 javaboard가 정한 자리 `custom/templates/admin/site-brand.html`(조각 `brand(dark)`).
 - DB: `src/main/resources/db/migration/`에 `V1000__`부터. 테이블 이름은 `twocpu_`로 시작. 적용된 마이그레이션은 고치지 않습니다.
 - `src/main/resources/templates`, `static`, `application.yml`, `config`, `custom`에는 아무것도 두지 않습니다(빌드 실패, 코어 화면·설정을 가림).
 
