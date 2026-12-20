@@ -34,6 +34,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     // javaboard의 테스트 기반(support/WebIntegrationTest, TestDatabaseGuard)을 함께 씁니다(javaboard src/testFixtures).
     testImplementation(testFixtures('com.javaboard:javaboard'))
+    // 브라우저로 화면을 여는 테스트(TwoCpuScreensBrowserTest, javaboard BrowserTestSupport). 버전은 javaboard build.gradle과 같게.
+    testImplementation 'com.microsoft.playwright:playwright:1.66.0'
     // 테스트는 메모리 H2 DB(src/test/resources/config/application.yml)만 씁니다.
     testRuntimeOnly 'com.h2database:h2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -76,6 +78,17 @@ tasks.named('bootJar') {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+// 브라우저 테스트가 쓰는 헤드리스 Chromium을 받습니다(~/.cache/ms-playwright, 컴퓨터마다 한 번): ./gradlew playwrightInstall
+// 그다음 JAVABOARD_BROWSER_TESTS=true ./gradlew test --tests '*BrowserTest'
+tasks.register('playwrightInstall', JavaExec) {
+    group = 'verification'
+    description = 'Downloads the headless Chromium used by the opt-in browser tests.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.microsoft.playwright.CLI'
+    // -PplaywrightArgs='install-deps chromium'은 시스템 라이브러리를 깝니다(CI).
+    args((findProperty('playwrightArgs') ?: 'install --only-shell chromium').toString().split(' ').toList())
 }
 
 // .env (git 제외) 값을 bootRun에 넘깁니다. javaboard와 같은 방식. 실행할 때 읽으므로 값이 configuration cache에
