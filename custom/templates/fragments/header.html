@@ -2,7 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
 <!--/* 2cpu 머리글: 왼쪽 로고(첫 화면으로), 그 오른쪽에 작은 배너 자리(HEADER_SMALL)와 큰 배너 자리(HEADER_LARGE).
-       배너는 관리자 > 배너 그룹에서 그 위치를 고른 그룹에 넣습니다. 휴대폰에서는 오른쪽 끝에 로그인·메뉴 아이콘. 위쪽 메뉴·검색창은 두지 않습니다(부하 줄임, 검색 위치는 나중에).
+       배너는 관리자 > 배너 그룹에서 그 위치를 고른 그룹에 넣습니다. 휴대폰에서는 오른쪽 끝에 로그인(방문자) 또는 쪽지·알림(회원)과 메뉴 아이콘. 위쪽 메뉴·검색창은 두지 않습니다(부하 줄임, 검색 위치는 나중에).
        게시판·부가기능 메뉴는 오른쪽 사이드바의 메뉴바(javaboard 사이트 설정 site.menu). */-->
 <header th:fragment="header" id="site-header" class="twocpu-header">
     <div class="twocpu-header-top mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-2 sm:px-6">
@@ -11,13 +11,16 @@
         </a>
         <div class="twocpu-header-small hidden md:block"><th:block th:replace="~{fragments/banner :: slot('HEADER_SMALL')}"></th:block></div>
         <div class="twocpu-header-large ml-auto hidden lg:block"><th:block th:replace="~{fragments/banner :: slot('HEADER_LARGE')}"></th:block></div>
-        <!--/* 휴대폰만: 오른쪽 위에 로그인(방문자)과 메뉴 아이콘. 메뉴 버튼은 javaboard의 site-ui/common.js가 보이게 하고
+        <!--/* 휴대폰만: 오른쪽 위에 로그인(방문자), 쪽지·알림(회원)과 메뉴 아이콘. 메뉴 버튼은 javaboard의 site-ui/common.js가 보이게 하고
                사이드바의 메뉴(#board-menu)를 여닫음(메뉴가 없는 화면에서는 숨은 채로). Heroicons(MIT) outline. */-->
         <div id="site-header-actions" class="twocpu-header-actions">
             <a th:if="${siteMember == null}" th:href="@{/login}" title="로그인" class="twocpu-icon-button">
                 <svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
                 <span class="sr-only">로그인</span>
             </a>
+            <!--/* 회원: 쪽지·알림 아이콘(안 읽은 수 뱃지). 휴대폰에서는 프로필 카드가 메뉴 안에 접혀 있어 여기서 바로 엶. */-->
+            <a th:replace="~{fragments/message :: link('twocpu-icon-button')}"></a>
+            <a th:replace="~{fragments/notification :: link('twocpu-icon-button')}"></a>
             <button type="button" id="board-menu-toggle" aria-controls="board-menu" aria-expanded="false" hidden title="메뉴" class="twocpu-icon-button">
                 <svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
                 <span class="sr-only">메뉴</span>
