@@ -48,6 +48,8 @@
 }
 @media (max-width: 1023.98px) {
     #site-sidebar:has(#board-menu.hidden) :is(#profile-card, #quick-icons, #site-info) { display: none; }
+    /* 메뉴를 연 동안에는 메뉴만: 아래의 본문(게시판 버튼 줄, 글, 댓글)은 숨기고, 메뉴를 닫으면 돌아옵니다. */
+    #site-columns:has(#board-menu:not(.hidden)) #site-main-column { display: none; }
     /* "사이트 정보"를 펼친 동안에는 그 내용만: 프로필 카드·바로가기·게시판 목록은 숨기고, 다시 누르면 돌아옵니다. */
     #site-sidebar:has(#site-info .twocpu-footer-toggle[aria-expanded="true"]) :is(#profile-card, #quick-icons, #board-menu) { display: none; }
     #profile-card div:has(> .message-link) { display: none; }
