@@ -15,9 +15,8 @@ import com.javaboard.repository.board.BoardGroupRepository;
 import com.javaboard.repository.board.BoardRepository;
 import com.javaboard.repository.member.UserRepository;
 import com.javaboard.repository.security.AdminUserRepository;
-import com.javaboard.repository.security.AclPolicyRepository;
 import com.javaboard.security.menu.AdminMenuRegistry;
-import com.javaboard.sites.twocpu.support.SiteWebTest;
+import com.javaboard.support.WebIntegrationTest;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -33,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 코어를 올릴 때 사이트가 쓰는 코어 조각·모델 값이 바뀌어 화면이 깨지는지 여기서 잡습니다. 아이디는 "screens-"로 시작.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class TwoCpuScreensWebTest extends SiteWebTest {
+class TwoCpuScreensWebTest extends WebIntegrationTest {
 
     private static final String PASSWORD = "Screens!pass1";
 
@@ -45,9 +44,6 @@ class TwoCpuScreensWebTest extends SiteWebTest {
 
     @Autowired
     private BoardRepository boards;
-
-    @Autowired
-    private AclPolicyRepository acl;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -84,8 +80,8 @@ class TwoCpuScreensWebTest extends SiteWebTest {
                 new BoardSettings("회원 게시판", null, 15, DeletedCommentDisplay.SHOW_TEXT, 1, true)));
         // 레벨 1은 방문자까지 모두, 레벨 2는 회원(AclSubjectType.LEVEL).
         for (var permission : new AclPermission[]{AclPermission.LIST, AclPermission.READ}) {
-            acl.save(AclPolicy.allow("BOARD", String.valueOf(open.getId()), permission, AclSubjectType.LEVEL, "1"));
-            acl.save(AclPolicy.allow("BOARD", String.valueOf(members.getId()), permission, AclSubjectType.LEVEL, "2"));
+            aclPolicyRepository.save(AclPolicy.allow("BOARD", String.valueOf(open.getId()), permission, AclSubjectType.LEVEL, "1"));
+            aclPolicyRepository.save(AclPolicy.allow("BOARD", String.valueOf(members.getId()), permission, AclSubjectType.LEVEL, "2"));
         }
     }
 
@@ -227,7 +223,7 @@ class TwoCpuScreensWebTest extends SiteWebTest {
     void anAdministratorWithoutTheMenuPermissionIsRefused() throws Exception {
         // 사이트 메뉴도 코어 메뉴처럼 관리자별 메뉴 권한을 받습니다(권한을 주지 않은 일반 관리자).
         var admin = browser();
-        loginAdmin(admin, "screens-limited", PASSWORD);
+        login(admin, "screens-limited", PASSWORD);
         var answer = get(admin, "/admin/twocpu-home");
         assertThat(answer.statusCode()).isEqualTo(403);
         assertThat(answer.body()).doesNotContain("twocpu-sections");
@@ -236,7 +232,7 @@ class TwoCpuScreensWebTest extends SiteWebTest {
     @Test
     void administratorsOpenTheCustomAdminPage() throws Exception {
         var admin = browser();
-        loginAdmin(admin, "screens-admin", PASSWORD);
+        login(admin, "screens-admin", PASSWORD);
         var page = get(admin, "/admin/twocpu-home");
         assertThat(page.statusCode()).isEqualTo(200);
         assertThat(page.body()).contains("CUSTOM 관리", "id=\"twocpu-sections\"", "로고·색·글자·사이드바 폭");
@@ -248,7 +244,7 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         assertThat(login.statusCode()).isEqualTo(200);
         assertThat(login.body()).contains("2cpu-logo").doesNotContain("javaboard <span");
         var admin = browser();
-        loginAdmin(admin, "screens-admin", PASSWORD);
+        login(admin, "screens-admin", PASSWORD);
         var page = get(admin, "/admin/dashboard");
         assertThat(page.statusCode()).isEqualTo(200);
         assertThat(page.body()).contains("2cpu-logo").doesNotContain("javaboard <span");
@@ -261,5 +257,14 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         assertThat(login).contains("data-theme=\"flowbite-2cpu\"", "/site-ui/admin-theme.css").doesNotContain("/site-ui/custom");
         var css = get(browser(), "/site-ui/admin-theme.css").body();
         assertThat(css).contains("[data-theme=\"flowbite-2cpu\"]{", "--brand-600:#2e66d0;").doesNotContain("font-size", "display");
+    }
+
+    /** html에서 id가 {@code id}인 요소가 시작하는 곳부터 {@code end}(처음 나오는 닫는 태그)까지. */
+    private static String part(String html, String id, String end) {
+        var start = html.indexOf("id=\"" + id + "\"");
+        if (start < 0) {
+            throw new AssertionError("No id=\"" + id + "\" in the page");
+        }
+        return html.substring(start, html.indexOf(end, start));
     }
 }

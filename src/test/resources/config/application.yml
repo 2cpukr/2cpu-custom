@@ -1,6 +1,6 @@
 # 테스트에만 쓰는 설정(javaboard application.yml과 이 저장소 custom/application.yml 위에 얹힘).
 # 메모리 H2 DB를 Spring 컨텍스트마다 새로 만들고 Hibernate가 표를 만듭니다(javaboard 테스트와 같은 방식).
-# 실제 DB(.env의 SPRING_DATASOURCE_*)를 가리키면 support/TestDatabaseGuard가 Hibernate보다 먼저 멈춥니다.
+# 실제 DB(.env의 SPRING_DATASOURCE_*)를 가리키면 javaboard의 support/TestDatabaseGuard가 Hibernate보다 먼저 멈춥니다.
 spring:
   datasource:
     url: jdbc:h2:mem:twocpu-test-${random.uuid}
