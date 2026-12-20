@@ -6,7 +6,7 @@
        게시판·부가기능 메뉴는 오른쪽 사이드바의 메뉴바(javaboard 사이트 설정 site.menu). */-->
 <header th:fragment="header" id="site-header" class="twocpu-header">
     <div class="twocpu-header-top mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-2 sm:px-6">
-        <a th:href="@{/}" class="shrink-0" aria-label="2cpu 첫 화면">
+        <a th:href="@{/}" class="min-w-0" aria-label="2cpu 첫 화면">
             <img th:src="@{/site-ui/2cpu-logo.jpg}" src="/site-ui/2cpu-logo.jpg" alt="2cpu.co.kr" class="twocpu-logo">
         </a>
         <div class="twocpu-header-small hidden md:block"><th:block th:replace="~{fragments/banner :: slot('HEADER_SMALL')}"></th:block></div>
