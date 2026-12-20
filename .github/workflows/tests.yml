@@ -1,6 +1,7 @@
 # Builds this site repository together with javaboard (main) and runs its tests (H2), on every pull request, on main
 # and once a day: javaboard is not pinned (AGENTS.md "2"), so the daily run shows a core change that breaks the site
-# before the next deployment does.
+# before the next deployment does. A change of documents only (*.md, docs/) skips the tests: no test reads them, and a
+# skipped job counts as passed, so a required "tests" check does not hold the merge.
 name: Tests
 
 on:
@@ -13,13 +14,40 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          # The changed files: of the pull request or of the push to main. The daily run always tests (javaboard changed).
+          case "$EVENT" in
+            pull_request) gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename' > files.txt ;;
+            push) gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.files[].filename' > files.txt || : > files.txt ;;
+            *) : > files.txt ;;
+          esac
+          # Documents only: every file is under docs/ or a *.md outside src/ and custom/.
+          if [ ! -s files.txt ] || awk '!(/^docs\// || (/\.md$/ && !/^(src|custom)\//)) {code=1} END {exit !code}' files.txt; then code=true; else code=false; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Changed files: $(wc -l < files.txt). Tests needed: $code" >> "$GITHUB_STEP_SUMMARY"
   tests:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
