@@ -9,7 +9,7 @@
            쪽(@phoneRequest)에는 바닥글 내용을 넣지 않고, 누를 때 /site-footer에서 받아 옴(data-fold-src, 쪽 크기 줄임).
            넓은 화면은 내용이 쪽에 들어 있고 늘 보임. */-->
     <button type="button" data-fold-toggle aria-controls="site-footer-body" aria-expanded="false" hidden class="twocpu-footer-toggle"
-            th:attr="data-fold-src=${@phoneRequest.phone()} ? @{/site-footer}">
+            th:with="phone=${@phoneRequest.phone()}" th:data-fold-src="${phone} ? @{/site-footer}">
         사이트 정보
         <svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
     </button>
@@ -27,7 +27,9 @@
         <span th:if="${currentVisitors != null}" id="current-visitors">현재 접속자 <span class="current-visitors-count tabular-nums"
               th:text="${#numbers.formatInteger(currentVisitors, 1, 'COMMA')}">1</span>명</span>
     </p>
-    <ul th:replace="~{fragments/footer-links :: list(${@siteFooter.links().?[href() != '/policies/points']})}"></ul>
+    <th:block th:with="footerLinks=${@siteFooter.links().?[href() != '/policies/points']}">
+        <ul th:replace="~{fragments/footer-links :: list(${footerLinks})}"></ul>
+    </th:block>
     <div class="space-y-1">
         <p th:each="line : ${@footerExtras.text()}" th:text="${line}">회사 정보</p>
     </div>
