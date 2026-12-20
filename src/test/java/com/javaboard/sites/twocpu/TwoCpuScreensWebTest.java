@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import static com.javaboard.support.TextOrder.inOrder;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -84,8 +85,8 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         var page = get(browser(), "/");
         assertThat(page.statusCode()).isEqualTo(200);
         var html = page.body();
-        assertThat(html).containsSubsequence("id=\"site-header\"", "twocpu-header", "/site-ui/2cpu-logo",
-                "id=\"site-sidebar\"", "id=\"site-footer\"", "twocpu-footer");
+        assertThat(html).satisfies(inOrder("id=\"site-header\"", "twocpu-header", "/site-ui/2cpu-logo",
+                "id=\"site-sidebar\"", "id=\"site-footer\"", "twocpu-footer"));
         assertThat(html).contains("/site-ui/custom-").containsOnlyOnce("id=\"site-sidebar\"");
     }
 
