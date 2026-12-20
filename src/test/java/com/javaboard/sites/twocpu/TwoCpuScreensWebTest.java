@@ -180,8 +180,8 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         // 휴대폰 쪽에는 바닥글이 없고, 사이드바 메뉴 아래의 "사이트 정보"가 누를 때 내용을 받아 옴.
         assertThat(html).doesNotContain("id=\"site-footer\"", "twocpu-footer-top", "/policies/privacy");
         var info = part(html, "site-info", "</section>");
-        assertThat(info).contains("data-fold-toggle aria-controls=\"site-footer-body\"", "data-fold-src=\"/site-footer\"",
-                "id=\"site-footer-body\" class=\"hidden\"");
+        assertThat(info).contains("data-fold-toggle aria-controls=\"site-info-body\"", "data-fold-src=\"/site-footer\"",
+                "id=\"site-info-body\" class=\"hidden\"");
         // 누르면 받아 오는 내용(javaboard /site-footer)은 2cpu 바닥글의 content 조각.
         var content = get(browser(), "/site-footer").body();
         assertThat(content).contains("twocpu-footer-top", "/policies/privacy", "current-visitors")
