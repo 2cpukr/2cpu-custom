@@ -22,7 +22,7 @@ dependencies {
     implementation 'com.javaboard:javaboard'
     // javaboard's own libraries reach this jar at run time; these are the ones site code compiles against
     // (controllers, JPA entities and repositories, validation, security). Versions come from Spring Boot.
-    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
