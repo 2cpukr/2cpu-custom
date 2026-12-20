@@ -15,7 +15,6 @@ import com.javaboard.repository.board.BoardGroupRepository;
 import com.javaboard.repository.board.BoardRepository;
 import com.javaboard.repository.member.UserRepository;
 import com.javaboard.repository.security.AdminUserRepository;
-import com.javaboard.security.menu.AdminMenuRegistry;
 import com.javaboard.support.WebIntegrationTest;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeAll;
@@ -28,7 +27,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 코어와 합친 2cpu 화면: 머리글 로고, 사이드바(로그인 카드·프로필·메뉴), 바닥글, 게시판·로그인 화면, CUSTOM 관리 메뉴.
+ * 코어와 합친 2cpu 화면: 머리글 로고, 사이드바(로그인 카드·프로필·메뉴), 바닥글, 게시판·로그인 화면, 관리자 화면 로고.
  * 코어를 올릴 때 사이트가 쓰는 코어 조각·모델 값이 바뀌어 화면이 깨지는지 여기서 잡습니다. 아이디는 "screens-"로 시작.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -55,9 +54,6 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
     private EntityManager entityManager;
 
     @Autowired
-    private AdminMenuRegistry adminMenus;
-
-    @Autowired
     private AdminUserRepository adminUsers;
 
     @BeforeAll
@@ -70,8 +66,6 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
             entityManager.persist(new UserProfile(member, "화면회원"));
             adminUsers.save(new AdminUser(users.save(new User("screens-admin", passwordEncoder.encode(PASSWORD))),
                     AdminRole.SUPER_ADMIN));
-            adminUsers.save(new AdminUser(users.save(new User("screens-limited", passwordEncoder.encode(PASSWORD))),
-                    AdminRole.ADMIN));
         });
         var group = boardGroups.save(new BoardGroup("screens_group", "화면 그룹", 0, true));
         var open = boards.save(new Board(group, "screens_open",
@@ -200,42 +194,6 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         assertThat(part(get(browser(), "/").body(), "board-menu", "</nav>")).doesNotContain("aria-current");
         assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("custom/static/site-ui/custom.css")))
                 .contains("#board-menu a.block.rounded-md[aria-current=\"page\"]");
-    }
-
-    @Test
-    void theCustomAdminMenuIsRegisteredAndClosedToVisitorsAndMembers() throws Exception {
-        assertThat(adminMenus.all()).anySatisfy(menu -> {
-            assertThat(menu.key()).isEqualTo("twocpu-home");
-            assertThat(menu.label()).isEqualTo("CUSTOM 관리");
-        });
-        // 상태와 이동할 곳까지 봅니다: 200이 아닌 것만 보면 서버 오류(500)도 통과합니다(javaboard docs/review 02 R07).
-        var visitor = get(browser(), "/admin/twocpu-home");
-        assertThat(visitor.statusCode()).isEqualTo(302);
-        assertThat(visitor.headers().firstValue("Location").orElse("")).endsWith("/admin/login");
-        var member = browser();
-        loginMember(member, "screens-member", PASSWORD);
-        var answer = get(member, "/admin/twocpu-home");
-        assertThat(answer.statusCode()).isEqualTo(403);
-        assertThat(answer.body()).doesNotContain("twocpu-sections");
-    }
-
-    @Test
-    void anAdministratorWithoutTheMenuPermissionIsRefused() throws Exception {
-        // 사이트 메뉴도 코어 메뉴처럼 관리자별 메뉴 권한을 받습니다(권한을 주지 않은 일반 관리자).
-        var admin = browser();
-        login(admin, "screens-limited", PASSWORD);
-        var answer = get(admin, "/admin/twocpu-home");
-        assertThat(answer.statusCode()).isEqualTo(403);
-        assertThat(answer.body()).doesNotContain("twocpu-sections");
-    }
-
-    @Test
-    void administratorsOpenTheCustomAdminPage() throws Exception {
-        var admin = browser();
-        login(admin, "screens-admin", PASSWORD);
-        var page = get(admin, "/admin/twocpu-home");
-        assertThat(page.statusCode()).isEqualTo(200);
-        assertThat(page.body()).contains("CUSTOM 관리", "id=\"twocpu-sections\"", "로고·색·글자·사이드바 폭");
     }
 
     @Test

@@ -1,6 +1,6 @@
 # 2cpu 관리자 매뉴얼
 
-2cpu 화면을 관리자 화면 어디에서 바꾸는지 모았습니다. 1~6은 javaboard(코어) 기본 설정이라 모든 사이트에 있고, javaboard [관리자 매뉴얼](https://github.com/2cpukr/javaboard/tree/main/manual)에도 같은 설명이 있습니다. 관리자 > **CUSTOM 관리**(`/admin/twocpu-home`)에는 2cpu에만 있는 항목(지금은 7의 저장소 파일 안내)만 둡니다. 설정은 저장 뒤 최대 1분 안에 사이트에 반영됩니다.
+2cpu 화면을 관리자 화면 어디에서 바꾸는지 모았습니다. 1~6은 javaboard(코어) 기본 설정이라 모든 사이트에 있고, javaboard [관리자 매뉴얼](https://github.com/2cpukr/javaboard/tree/main/manual)에도 같은 설명이 있습니다. 2cpu에만 있는 것은 7(저장소 파일)과 8(옛 데이터 옮기기)입니다. 설정은 저장 뒤 최대 1분 안에 사이트에 반영됩니다.
 
 > 관리자 > **메뉴 관리**는 관리자 화면 왼쪽 메뉴(관리자 사이드바)의 순서·그룹을 바꾸는 곳입니다. 사이트 오른쪽 메뉴바와는 관계없습니다.
 
@@ -64,7 +64,6 @@ market
 - 색(로고 파란색 #2e66d0)과 Flowbite 모양(카드·표·배지·버튼·페이지 번호·입력칸·메뉴를 Flowbite 기본 컴포넌트 모양으로, flowbite.js는 안 씀. 대표 버튼도 흰 바탕·회색 테두리, 관리자 화면도 이 테마 색을 따름): 사이트 테마 "Flowbite 2cpu"(`flowbite-2cpu`, `custom.css`의 `[data-theme="flowbite-2cpu"]`). 관리자 > 사이트 설정 > 사이트 기본의 "사이트 테마"에서 javaboard 테마들과 함께 고를 수 있고, 처음 값은 이 테마(`custom/application.yml`의 `javaboard.site.default-theme`)
 - 글자 크기(넓은 화면만 15px, 휴대폰은 기본 크기)와 강조 없는 버튼·제목 크기는 javaboard 기본. 오른쪽 사이드바 폭(200px), 게시판 위 같은 그룹 게시판 버튼 줄 숨김(넓은 화면만, 휴대폰은 메뉴바가 접혀 있어 그대로 둠), 가위바위보 버튼 색: `custom/static/site-ui/custom.css`
 - 머리글·사이드바 배치(로그인 버튼 하나, 로그인 뒤 프로필 카드·출석체크 아이콘 줄·메뉴바. 휴대폰은 머리글 오른쪽 아이콘으로 메뉴·로그인을 엶)·바닥글 모양: `custom/templates/fragments/header.html`, `sidebar.html`(javaboard 사이드바 부품의 순서), `footer.html`(링크 목록은 javaboard `footer-links`). 프로필 카드 이름 줄(레벨 다음 줄에 닉네임, 로그인 아이디는 안 보임): `profile-name.html`. 로그인 상자의 흰 상자 없앰: `custom.css`
-- CUSTOM 관리 화면 항목: `src/main/java/com/javaboard/sites/twocpu/admin/TwoCpuAdminSections.java`
 
 ## 8. 옛 2cpu.co.kr 데이터 옮기기
 
