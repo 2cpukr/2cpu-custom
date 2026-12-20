@@ -157,14 +157,18 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         assertThat(profile).contains("화면회원").doesNotContain("screens-member");
         assertThat(html).doesNotContain("id=\"login-card\"");
         assertThat(part(html, "board-menu", "</nav>")).contains("누구나 게시판", "회원 게시판");
+        // 휴대폰에서는 프로필 카드가 메뉴 안에 접혀 있어, 머리글 오른쪽에 쪽지·알림 아이콘을 둠(로그인 아이콘 대신).
+        assertThat(part(html, "site-header-actions", "</div>")).contains("message-link", "notification-link", "id=\"board-menu-toggle\"")
+                .doesNotContain("href=\"/login\"");
     }
 
     @Test
     void theFooterLeavesOutThePointPolicyAndTheServiceTimeZone() throws Exception {
-        var footer = part(get(browser(), "/").body(), "site-footer", "</footer>");
-        // 휴대폰에서는 접어 두고 "사이트 정보" 버튼으로 펼침(넓은 화면은 늘 보임).
-        assertThat(footer).contains("data-fold-toggle aria-controls=\"site-footer-body\"", "id=\"site-footer-body\" class=\"hidden lg:block");
+        var html = get(browser(), "/").body();
+        var footer = part(html, "site-footer", "</footer>");
+        // 휴대폰이 아닌 쪽은 바닥글이 늘 보이고, 메뉴 안의 "사이트 정보"(휴대폰용)는 넣지 않음.
         assertThat(footer).contains("twocpu-footer-top").doesNotContain("/policies/points", "id=\"site-time\"", "data-fold-src");
+        assertThat(html).doesNotContain("id=\"site-info\"", "data-fold-toggle");
     }
 
     @Test
@@ -172,9 +176,12 @@ class TwoCpuScreensWebTest extends SiteWebTest {
         var phone = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + port + "/"))
                 .header("Accept", "text/html")
                 .header("User-Agent", "Mozilla/5.0 (Linux; Android 15) Chrome/131.0 Mobile Safari/537.36").GET().build();
-        var footer = part(browser().send(phone, java.net.http.HttpResponse.BodyHandlers.ofString()).body(), "site-footer", "</footer>");
-        assertThat(footer).contains("data-fold-src=\"/site-footer\"", "id=\"site-footer-body\"")
-                .doesNotContain("twocpu-footer-top", "/policies/privacy");
+        var html = browser().send(phone, java.net.http.HttpResponse.BodyHandlers.ofString()).body();
+        // 휴대폰 쪽에는 바닥글이 없고, 사이드바 메뉴 아래의 "사이트 정보"가 누를 때 내용을 받아 옴.
+        assertThat(html).doesNotContain("id=\"site-footer\"", "twocpu-footer-top", "/policies/privacy");
+        var info = part(html, "site-info", "</section>");
+        assertThat(info).contains("data-fold-toggle aria-controls=\"site-footer-body\"", "data-fold-src=\"/site-footer\"",
+                "id=\"site-footer-body\" class=\"hidden\"");
         // 누르면 받아 오는 내용(javaboard /site-footer)은 2cpu 바닥글의 content 조각.
         var content = get(browser(), "/site-footer").body();
         assertThat(content).contains("twocpu-footer-top", "/policies/privacy", "current-visitors")

@@ -4,18 +4,10 @@
 <!--/* 2cpu 바닥글(예전 2cpu.co.kr 모양). 내용은 모두 관리자 > 사이트 설정 "사이트" 그룹(javaboard FooterExtras)에서 바꿉니다.
        첫 줄: footer.top 항목(예: 처음 오시는 분을 위한 안내 | 제휴 및 광고 문의 | 공지사항)과 현재 접속자 수.
        둘째 줄: footer.links(약관 링크 포함, **이름**은 굵게, 빈 줄은 다음 줄로; 포인트 정책 링크는 뺌), javaboard fragments/footer-links로 그림. 그 아래: footer.text(회사 정보, 무단 사용 금지). */-->
-<footer th:fragment="footer" id="site-footer" class="twocpu-footer border-t border-slate-200 bg-white">
-    <!--/* 휴대폰: 평소에는 접어 두고 "사이트 정보"를 누르면 펼침(javaboard site-ui/common.js의 data-fold-toggle). 휴대폰이 요청한
-           쪽(@phoneRequest)에는 바닥글 내용을 넣지 않고, 누를 때 /site-footer에서 받아 옴(data-fold-src, 쪽 크기 줄임).
-           넓은 화면은 내용이 쪽에 들어 있고 늘 보임. */-->
-    <button type="button" data-fold-toggle aria-controls="site-footer-body" aria-expanded="false" hidden class="twocpu-footer-toggle"
-            th:with="phone=${@phoneRequest.phone()}" th:data-fold-src="${phone} ? @{/site-footer}">
-        사이트 정보
-        <svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
-    </button>
-    <div id="site-footer-body" class="hidden lg:block">
-        <th:block th:unless="${@phoneRequest.phone()}"><div th:replace="~{fragments/footer :: content}"></div></th:block>
-    </div>
+<!--/* 휴대폰이 요청한 쪽(@phoneRequest)에는 바닥글을 넣지 않음(쪽 크기 줄임, 화면 아래 자리도 안 씀): 같은 내용을 메뉴 맨 아래의
+       "사이트 정보"가 누를 때 /site-footer에서 받아 옴(fragments/sidebar). 그 밖에는 내용이 쪽에 들어 있고 늘 보임. */-->
+<footer th:fragment="footer" th:unless="${@phoneRequest.phone()}" id="site-footer" class="twocpu-footer border-t border-slate-200 bg-white">
+    <div th:replace="~{fragments/footer :: content}"></div>
 </footer>
 <!--/* 바닥글 내용(javaboard의 /site-footer가 이 조각만 보냄). */-->
 <div th:fragment="content" class="mx-auto w-full max-w-6xl space-y-3 px-4 py-6 text-sm text-slate-600 sm:px-6">
