@@ -75,6 +75,9 @@
 .twocpu-footer-toggle svg { width: 0.875rem; height: 0.875rem; transition: transform 0.15s; }
 .twocpu-footer-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 #site-info #site-footer-body > div { padding: 0.25rem 1rem 1rem; font-size: 0.8125rem; }
+/* 좁은 메뉴 안에서는 첫 줄 항목을 세로줄 없이 한 줄에 하나씩(줄이 바뀌며 세로줄이 맨 앞에 오지 않게). */
+#site-info .twocpu-footer-top { flex-direction: column; align-items: flex-start; }
+#site-info .twocpu-footer-top > * + *::before { content: none; }
 
 /* 가위바위보 출석 손 버튼: 예전 2cpu처럼 바위 하늘색, 가위 남색, 보 빨간색. */
 .rps-hand { color: #fff; border-color: transparent; }
