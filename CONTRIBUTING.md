@@ -21,3 +21,7 @@
 ## 3. PR 설명
 
 PR을 열면 [.github/pull_request_template.md](.github/pull_request_template.md)의 칸이 나옵니다. 무엇을 왜, 어떻게 확인했는지(화면이면 사진), 함께 가야 하는 javaboard PR을 적습니다.
+
+## 4. 라이선스
+
+보내 주신 기여는 이 저장소와 같은 [Apache License 2.0](LICENSE)으로 배포됩니다(라이선스 5조). 2cpu 로고·이름은 라이선스에 들어가지 않습니다(README "라이선스").
