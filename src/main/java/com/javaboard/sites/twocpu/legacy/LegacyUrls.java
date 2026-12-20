@@ -1,0 +1,57 @@
+package com.javaboard.sites.twocpu.legacy;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+/**
+ * 옛 2cpu.co.kr 주소 → 새 주소. 옮긴 글은 글 화면, 댓글은 그 글의 댓글 자리, 옮기지 않은 글(비회원 글 등)과 게시판 주소는
+ * 그 게시판 목록. 옮기지 않은 게시판은 없음(404).
+ * 쿼리는 번호 표 한 번과 게시판 코드 한 번(글 화면이면 글·게시판을 함께).
+ */
+@Service
+public class LegacyUrls {
+
+    private static final Pattern BO_TABLE = Pattern.compile("[A-Za-z0-9_]{1,60}");
+
+    private final LegacyIdRepository ids;
+    private final JdbcTemplate jdbc;
+
+    public LegacyUrls(LegacyIdRepository ids, JdbcTemplate jdbc) {
+        this.ids = ids;
+        this.jdbc = jdbc;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<String> boardPage(String boTable, Long wrId) {
+        if (boTable == null || !BO_TABLE.matcher(boTable).matches()) {
+            return Optional.empty();
+        }
+        if (wrId != null) {
+            var key = LegacyKind.post(boTable, wrId);
+            var article = ids.findNewId(LegacyKind.ARTICLE, key);
+            if (article.isPresent()) {
+                return first("select b.code, a.id from articles a join boards b on b.id = a.board_id where a.id = ?",
+                        article.get(), "");
+            }
+            var comment = ids.findNewId(LegacyKind.COMMENT, key);
+            if (comment.isPresent()) {
+                return first("""
+                        select b.code, c.article_id from article_comments c join boards b on b.id = c.board_id
+                        where c.id = ?""", comment.get(), "#comment-" + comment.get());
+            }
+        }
+        return ids.findNewId(LegacyKind.BOARD, boTable)
+                .flatMap(boardId -> jdbc.queryForList("select code from boards where id = ?", String.class, boardId)
+                        .stream().findFirst())
+                .map(code -> "/boards/" + code);
+    }
+
+    private Optional<String> first(String sql, long id, String anchor) {
+        return jdbc.query(sql, (rows, n) -> "/boards/" + rows.getString(1) + "/" + rows.getLong(2) + anchor, id)
+                .stream().findFirst();
+    }
+}

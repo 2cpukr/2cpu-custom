@@ -11,8 +11,26 @@ spring:
     out-of-order: true
 
 javaboard:
+  password:
+    # 옛 2cpu.co.kr에서 옮긴 아주 오래된 회원의 MySQL PASSWORD() 해시는 EUC-KR 연결로 만들어졌습니다(한글 비밀번호의 바이트).
+    migrated-charset: EUC-KR
   site:
     # 사이트 테마(관리자 > 사이트 설정 > 사이트 테마) 목록에 더하는 2cpu 테마: "아이디|이름". 색과 모양은 custom.css의
     # [data-theme="flowbite-2cpu"]. 처음 시작할 때는 이 테마를 쓰고, 그 뒤로는 관리자 설정 값이 정합니다.
     themes: "flowbite-2cpu|Flowbite 2cpu"
     default-theme: flowbite-2cpu
+
+twocpu:
+  # 옛 2cpu.co.kr(그누보드4) DB를 옮기는 변환기(MANUAL.md "옛 2cpu.co.kr 데이터 옮기기"). 평소에는 꺼져 있고, 켜고 기동하면
+  # 사이트 대신 변환만 하고 끝납니다. 옛 DB 비밀번호는 환경변수 TWOCPU_LEGACY_DB_PASSWORD에만 둡니다.
+  legacy-import:
+    enabled: ${TWOCPU_LEGACY_IMPORT_ENABLED:false}
+    # report: 옮길 게시판·수만 보임(아무것도 쓰지 않음), import: 옮김
+    mode: ${TWOCPU_LEGACY_IMPORT_MODE:report}
+    url: ${TWOCPU_LEGACY_DB_URL:}
+    username: ${TWOCPU_LEGACY_DB_USERNAME:}
+    password: ${TWOCPU_LEGACY_DB_PASSWORD:}
+    table-prefix: g4_
+    time-zone: Asia/Seoul
+    # 옛 게시판 이름(bo_table)과 새 게시판 코드가 다를 때만 "옛이름: 새코드"로 적습니다. 없으면 같은 코드로 옮깁니다.
+    boards: {}
