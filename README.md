@@ -24,6 +24,7 @@
 - 관리자 메뉴: 컨트롤러에 `@AdminMenu`·`@AdminPage`를 붙이면 관리자 사이드바와 권한 설정에 메뉴가 생깁니다(예: "CUSTOM 관리", `admin/TwoCpuAdminController`).
 - 감사 로그: 사이트 화면의 관리자 변경은 `TWOCPU_` 작업 종류를 `AuditActionSource` 빈으로 더해 코어와 같은 감사 로그에 남깁니다(AGENTS.md, javaboard DEVELOPMENT.md "감사 로그 작업 종류").
 - 사이트 이름·메뉴·게시판처럼 관리자 화면에서 정하는 값은 DB에 있으므로 관리자 화면에서 바꿉니다.
+- 옛 2cpu.co.kr 데이터 옮기기: 변환기(`sites/twocpu/legacy`, 마이그레이션 V1000 옛 번호 표)와 옛 글 주소 넘기기. 쓰는 법은 [MANUAL.md](MANUAL.md) "8".
 - 비밀값(DB 비밀번호, 키, 토큰)은 `.env`(git 제외)나 서버 환경변수에만 둡니다. 변수 이름은 javaboard의 `.env.bak`을 봅니다.
 
 ## 2cpu 화면과 관리자 설정

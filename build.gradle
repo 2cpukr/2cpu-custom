@@ -29,6 +29,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-security'
     runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'org.flywaydb:flyway-database-postgresql'
+    // 옛 2cpu.co.kr(그누보드4, MySQL·MariaDB) DB를 읽는 변환기(com.javaboard.sites.twocpu.legacy)만 씁니다. 버전은 Spring Boot가 정함.
+    runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     // javaboard의 테스트 기반(support/WebIntegrationTest, TestDatabaseGuard)을 함께 씁니다(javaboard src/testFixtures).
     testImplementation(testFixtures('com.javaboard:javaboard'))
