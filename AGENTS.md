@@ -14,6 +14,7 @@
 - 관리자 메뉴: 컨트롤러에 `@AdminMenu`(메뉴 키 `twocpu-`로 시작, 이름·아이콘·그룹·순서)와 `@AdminPage`. 메뉴 첫 화면 주소는 꼭 `/admin/<메뉴 키>`(관리자 사이드바가 그 주소로 연결, 예: `/admin/twocpu-home`), 그 밖의 화면은 `/admin/twocpu-.../...`, API는 `/api/admin/twocpu/...`. 화면은 `custom/templates/admin/twocpu/<화면>.html`(javaboard에 없는 새 이름만, 틀은 `admin/layout`). 예: `admin/TwoCpuAdminController`, `custom/templates/admin/twocpu/home.html`. 관리자 화면 로고는 javaboard가 정한 자리 `custom/templates/admin/site-brand.html`(조각 `brand(dark)`).
 - 감사 로그: 사이트 화면에서 바꾼 것은 코어와 같은 감사 로그에 남깁니다. 작업 종류는 `admin/TwoCpuAuditAction` 같은 enum으로 `com.javaboard.domain.audit.AuditActionType`을 구현하고(이름은 `TWOCPU_`로 시작, 60자 이하, 보안 작업 불가), `com.javaboard.service.audit.AuditActionSource` 빈으로 등록한 뒤 `AuditRecorder.recordAdminAction(작업, 대상 id, 상세)`를 업무와 같은 트랜잭션에서 부릅니다(javaboard `DEVELOPMENT.md` "감사 로그 작업 종류"). 설정 값·개인정보는 상세에 쓰지 않습니다.
 - DB: `src/main/resources/db/migration/`에 `V1000__`부터. 테이블 이름은 `twocpu_`로 시작. 적용된 마이그레이션은 고치지 않습니다.
+- 옛 2cpu.co.kr 변환기(`sites/twocpu/legacy`)는 코어 표(`users`, `user_profiles`, `member_bios`, `articles`, `article_comments`)에 칸 이름을 적은 SQL로 넣습니다. javaboard에 새 마이그레이션이 들어오면 `LegacyImportWebTest`를 돌려 칸이 맞는지 확인하고, 틀리면 변환기의 SQL을 고칩니다(코어는 고치지 않음).
 - `src/main/resources/templates`, `static`, `application.yml`, `config`, `custom`에는 아무것도 두지 않습니다(빌드 실패, 코어 화면·설정을 가림).
 
 ## 2. 지킬 규칙
