@@ -19,9 +19,7 @@ final class LegacyReplyPath {
         var path = new StringBuilder();
         int depth = Math.min(wrReply.length(), ReplyPath.MAX_DEPTH);
         for (int i = 0; i < depth; i++) {
-            int index = Math.max(0, Math.min(ReplyPath.MAX_CHILDREN - 1, wrReply.charAt(i) - 'A'));
-            var segment = Integer.toString(index, 36);
-            path.append(segment.length() == 1 ? "0" : "").append(segment);
+            path.append(ReplyPath.segment(Math.max(0, Math.min(ReplyPath.MAX_CHILDREN - 1, wrReply.charAt(i) - 'A'))));
         }
         return path.toString();
     }
