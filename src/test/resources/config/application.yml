@@ -20,3 +20,13 @@ javaboard:
     encryption-key: dGVzdC1vbmx5LW90cC1rZXktMzItYnl0ZXMtbG9uZyE=
   attachment:
     upload-dir: ${java.io.tmpdir}/twocpu-test-attachments-${random.uuid}
+  # 모든 주소를 한 주소(127.0.0.1)에서 열어 보므로 요청·실패 한도를 끕니다(javaboard 테스트 설정과 같음).
+  web:
+    default-rate-limits: false
+  app:
+    default-rate-limits: false
+  mcp:
+    default-rate-limits: false
+  security:
+    audit:
+      max-failures-per-ip-per-minute: 100000
