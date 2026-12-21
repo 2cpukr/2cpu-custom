@@ -8,8 +8,9 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * 옛 2cpu.co.kr 주소 → 새 주소. 옮긴 글은 글 화면, 댓글은 그 글의 댓글 자리, 옮기지 않은 글(비회원 글 등)과 게시판 주소는
- * 그 게시판 목록. 옮기지 않은 게시판은 없음(404).
+ * 옛 2cpu.co.kr 주소 → 새 주소. 옮긴 글은 글 화면, 댓글은 그 글의 댓글 자리, 게시판 주소(글 번호 없음)는 그 게시판 목록.
+ * 옮기지 않은 글(비회원 글 등)·없는 글 번호와 옮기지 않은 게시판은 없음(404): 관계없는 목록으로 넘기면 검색엔진이
+ * "없는 페이지"(soft 404)로 보므로(javaboard 설계 검토 21 R07).
  * 쿼리는 번호 표 한 번과 게시판 코드 한 번(글 화면이면 글·게시판을 함께).
  */
 @Service
@@ -43,6 +44,7 @@ public class LegacyUrls {
                         select b.code, c.article_id from article_comments c join boards b on b.id = c.board_id
                         where c.id = ?""", comment.get(), "#comment-" + comment.get());
             }
+            return Optional.empty();
         }
         return ids.findNewId(LegacyKind.BOARD, boTable)
                 .flatMap(boardId -> jdbc.queryForList("select code from boards where id = ?", String.class, boardId)
