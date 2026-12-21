@@ -158,7 +158,7 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         var html = get(browser(), "/").body();
         var footer = part(html, "site-footer", "</footer>");
         // 휴대폰이 아닌 쪽은 바닥글이 늘 보이고, 메뉴 안의 "사이트 정보"(휴대폰용)는 넣지 않음.
-        assertThat(footer).contains("twocpu-footer-top").doesNotContain("/policies/points", "id=\"site-time\"", "data-fold-src");
+        assertThat(footer).contains("twocpu-footer-top").doesNotContain("/legal/points", "id=\"site-time\"", "data-fold-src");
         assertThat(html).doesNotContain("id=\"site-info\"", "data-fold-toggle");
     }
 
@@ -169,14 +169,14 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
                 .header("User-Agent", "Mozilla/5.0 (Linux; Android 15) Chrome/131.0 Mobile Safari/537.36").GET().build();
         var html = browser().send(phone, java.net.http.HttpResponse.BodyHandlers.ofString()).body();
         // 휴대폰 쪽에는 바닥글이 없고, 사이드바 메뉴 아래의 "사이트 정보"가 누를 때 내용을 받아 옴.
-        assertThat(html).doesNotContain("id=\"site-footer\"", "twocpu-footer-top", "/policies/privacy");
+        assertThat(html).doesNotContain("id=\"site-footer\"", "twocpu-footer-top", "/legal/privacy");
         var info = part(html, "site-info", "</section>");
         assertThat(info).contains("data-fold-toggle aria-controls=\"site-info-body\"", "data-fold-src=\"/site-footer\"",
                 "id=\"site-info-body\" class=\"hidden\"");
         // 누르면 받아 오는 내용(javaboard /site-footer)은 2cpu 바닥글의 content 조각.
         var content = get(browser(), "/site-footer").body();
-        assertThat(content).contains("twocpu-footer-top", "/policies/privacy", "current-visitors")
-                .doesNotContain("<html", "/policies/points", "id=\"site-footer\"");
+        assertThat(content).contains("twocpu-footer-top", "/legal/privacy", "current-visitors")
+                .doesNotContain("<html", "/legal/points", "id=\"site-footer\"");
     }
 
     @Test
