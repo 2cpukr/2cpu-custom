@@ -64,8 +64,16 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v6
+      - name: Headless Chromium and the libraries it needs (browser tests)
+        working-directory: 2cpu-custom
+        run: |
+          ./gradlew playwrightInstall
+          ./gradlew playwrightInstall -PplaywrightArgs='install-deps chromium'
       - name: Build with javaboard and test
         working-directory: 2cpu-custom
+        env:
+          # Also opens the site's screens in a browser (TwoCpuScreensBrowserTest): a console error fails the build.
+          JAVABOARD_BROWSER_TESTS: 'true'
         run: ./gradlew build
       - name: Javaboard commit
         if: always()
@@ -75,5 +83,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
-          path: 2cpu-custom/build/reports/tests/test
+          path: |
+            2cpu-custom/build/reports/tests/test
+            2cpu-custom/build/browser-screenshots
           retention-days: 7
