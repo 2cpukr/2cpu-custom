@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 옛 2cpu.co.kr 글 주소({@code /bbs/board.php?bo_table=..&wr_id=..})로 들어온 사람·검색엔진을 옮긴 글로 영구 이동(301)
- * 시킵니다. 옮기지 않은 글은 그 게시판 목록, 옮기지 않은 게시판은 404. 로그인하지 않은 방문자도 열 수 있게 javaboard {@link SitePublicPages}로 엽니다.
+ * 시킵니다. 게시판 주소는 그 게시판 목록, 옮기지 않은 글·게시판은 404. 로그인하지 않은 방문자도 열 수 있게 javaboard {@link SitePublicPages}로 엽니다.
  */
 @Controller
 public class LegacyUrlController {

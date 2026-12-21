@@ -146,7 +146,8 @@ class LegacyImportWebTest extends WebIntegrationTest {
         assertThat(oldAddress("/bbs/board.php?bo_table=free&wr_id=5"))
                 .isEqualTo("/boards/free/" + article + "#comment-" + comments.get(0).get("id"));
         assertThat(oldAddress("/bbs/board.php?bo_table=free")).isEqualTo("/boards/free");
-        assertThat(oldAddress("/bbs/board.php?bo_table=free&wr_id=4")).isEqualTo("/boards/free");
+        // 옮기지 않은 글은 목록으로 넘기지 않고 404(검색엔진이 지운 글로 봄).
+        assertThat(send(htmlRequest("/bbs/board.php?bo_table=free&wr_id=4")).statusCode()).isEqualTo(404);
         assertThat(send(htmlRequest("/bbs/board.php?bo_table=gone&wr_id=1")).statusCode()).isEqualTo(404);
 
         // 옛 MySQL 해시 회원은 옛 비밀번호로 로그인되고 그 뒤로 bcrypt
