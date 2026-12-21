@@ -75,6 +75,10 @@ jobs:
           # Also opens the site's screens in a browser (TwoCpuScreensBrowserTest): a console error fails the build.
           JAVABOARD_BROWSER_TESTS: 'true'
         run: ./gradlew build
+      - name: Results by kind (기능, 성능, 화면, 보안, 데이터)
+        if: always()
+        working-directory: 2cpu-custom
+        run: python3 ../javaboard/scripts/test-report.py --top 10 --groups gradle/test-groups.properties >> "$GITHUB_STEP_SUMMARY"
       - name: Javaboard commit
         if: always()
         run: echo "javaboard main $(git -C javaboard rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
