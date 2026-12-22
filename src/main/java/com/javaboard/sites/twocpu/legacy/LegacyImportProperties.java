@@ -17,11 +17,13 @@ import java.util.Map;
  * @param timeZone     옛 DB 시각의 시간대(옛 사이트는 한국 시각으로 저장).
  * @param boards       옛 게시판({@code bo_table}) → 새 게시판 코드. 없는 게시판은 같은 코드의 새 게시판으로 옮기고, 그것도
  *                     없으면 건너뜁니다.
+ * @param members      옛 아이디({@code mb_id}) → 새 사이트 아이디. 새 사이트에 이미 있는 아이디가 옛 회원 본인일 때만 적습니다.
+ *                     그 옛 회원의 글·댓글을 그 계정이 쓴 것으로 잇고, 계정의 정보는 바꾸지 않습니다.
  */
 @ConfigurationProperties("twocpu.legacy-import")
 public record LegacyImportProperties(boolean enabled, String mode, Boolean exitWhenDone, String url, String username,
                                      String password, String tablePrefix, String timeZone,
-                                     Map<String, String> boards) {
+                                     Map<String, String> boards, Map<String, String> members) {
 
     public LegacyImportProperties {
         mode = mode == null || mode.isBlank() ? "report" : mode.trim();
@@ -29,6 +31,7 @@ public record LegacyImportProperties(boolean enabled, String mode, Boolean exitW
         tablePrefix = tablePrefix == null || tablePrefix.isBlank() ? "g4_" : tablePrefix.trim();
         timeZone = timeZone == null || timeZone.isBlank() ? "Asia/Seoul" : timeZone.trim();
         boards = boards == null ? Map.of() : Map.copyOf(boards);
+        members = members == null ? Map.of() : Map.copyOf(members);
     }
 
     public boolean importing() {

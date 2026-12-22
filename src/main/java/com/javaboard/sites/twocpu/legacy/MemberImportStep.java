@@ -22,7 +22,8 @@ import java.util.Set;
  *       custom/application.yml {@code javaboard.password.migrated-charset}(옛 사이트 EUC-KR).</li>
  *   <li>탈퇴 회원({@code mb_leave_date})은 글의 닉네임이 남도록 탈퇴 상태로만 옮기고(이메일·비밀번호·자기소개 없음),
  *       javaboard가 기간 뒤 가명으로 바꿉니다. 차단 회원({@code mb_intercept_date})은 차단 상태.</li>
- *   <li>아이디가 이미 있으면(먼저 만든 관리자 등) 다른 사람일 수 있어 건너뛰고 안내합니다. 겹친 닉네임은 뒤에 번호를 붙이고,
+ *   <li>아이디가 이미 있으면(먼저 만든 관리자 등) 다른 사람일 수 있어 건너뛰고 안내합니다. 본인이라고
+ *       {@code twocpu.legacy-import.members}에 적었으면 그 계정에 잇기만 합니다(계정은 그대로). 겹친 닉네임은 뒤에 번호를 붙이고,
  *       겹친 이메일은 비웁니다.</li>
  * </ul>
  */
@@ -33,6 +34,7 @@ public class MemberImportStep implements LegacyImportStep {
     private static final List<String> COLUMNS = List.of("mb_id", "mb_password", "mb_nick", "mb_nick_date", "mb_email",
             "mb_email_certify", "mb_level", "mb_point", "mb_datetime", "mb_today_login", "mb_leave_date",
             "mb_intercept_date", "mb_signature", "mb_profile", "mb_open");
+    private static final String SAME_PERSON = "본인 계정이면 twocpu.legacy-import.members에 적으면 글을 그 계정에 잇습니다.";
     private static final int NICKNAME_MAX = 80;
     private static final int EMAIL_MAX = 120;
     private static final java.util.regex.Pattern MYSQL = java.util.regex.Pattern.compile("\\*[0-9A-Fa-f]{40}");
@@ -57,6 +59,15 @@ public class MemberImportStep implements LegacyImportStep {
             return;
         }
         context.report().add("옛 회원", context.source().count("select count(*) from " + table));
+        var usernames = LegacyWrites.values(context.target(), "select username from users");
+        context.source().each("select mb_id from " + table, rows -> {
+            var id = rows.getString(1) == null ? "" : rows.getString(1).trim();
+            if (usernames.contains(id) && !context.ids().has(LegacyKind.MEMBER, id)
+                    && !context.properties().members().containsKey(id)) {
+                context.report().add("새 DB에 이미 있는 아이디(글쓴이 없이 옮겨짐)", 1);
+                context.report().note("아이디 " + id + "가 새 DB에 이미 있습니다. " + SAME_PERSON);
+            }
+        });
         if (context.source().columns(table).contains("mb_password")) {
             context.report().add("옛 MySQL 방식 비밀번호(첫 로그인에 bcrypt로 바뀜)", context.source().count(
                     "select count(*) from " + table + " where mb_password not like '$2%' and mb_password <> ''"));
@@ -89,9 +100,14 @@ public class MemberImportStep implements LegacyImportStep {
                 if (member.username().isBlank() || context.ids().has(LegacyKind.MEMBER, member.username())) {
                     return;
                 }
+                var same = context.properties().members().get(member.username());
+                if (same != null) {
+                    link(context, member.username(), same);
+                    return;
+                }
                 if (taken.usernames().contains(member.username())) {
                     context.report().add("회원 건너뜀(아이디가 이미 있음)", 1);
-                    context.report().note("아이디 " + member.username() + "가 새 DB에 이미 있어 옮기지 않았습니다.");
+                    context.report().note("아이디 " + member.username() + "가 새 DB에 이미 있어 옮기지 않았습니다. " + SAME_PERSON);
                     return;
                 }
                 save(context, member, taken);
@@ -101,6 +117,20 @@ public class MemberImportStep implements LegacyImportStep {
                 context.report().note("회원 한 명을 옮기지 못했습니다: " + failed.getMessage());
             }
         });
+    }
+
+    /** 옛 회원을 새 사이트에 이미 있는 본인 계정에 잇습니다. 그 아이디가 없으면 옮기지 않고 안내합니다. */
+    private static void link(LegacyImportContext context, String oldId, String username) {
+        var users = context.target().queryForList("select id from users where username = ? and purged_at is null",
+                Long.class, username);
+        if (users.isEmpty()) {
+            context.report().add("회원 건너뜀(이을 아이디가 없음)", 1);
+            context.report().note("옛 아이디 " + oldId + "를 이을 새 아이디 " + username + "가 없습니다(twocpu.legacy-import.members).");
+            return;
+        }
+        context.transactions().executeWithoutResult(
+                status -> context.ids().remember(LegacyKind.MEMBER, oldId, users.getFirst()));
+        context.report().add("회원 이음(이미 있는 계정)", 1);
     }
 
     private Member read(LegacyRow row, LegacyClock clock, int topLevel) throws SQLException {
