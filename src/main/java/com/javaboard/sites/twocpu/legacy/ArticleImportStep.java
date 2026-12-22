@@ -21,6 +21,7 @@ import java.util.Set;
  *   <li>댓글: 옛 댓글의 답글({@code wr_comment_reply})은 javaboard처럼 한 단계로, 그 댓글 묶음의 첫 댓글 아래에 둡니다.</li>
  *   <li>비회원이 쓴 글·댓글({@code mb_id} 없음)은 옮기지 않습니다(사용자 결정: 비회원 글은 포기). 비회원 글에 달린 답글·
  *       댓글도 원글이 없어 함께 빠집니다.</li>
+ *   <li>글쓴이: {@link LegacyAuthors}. 다시 돌리면 앞서 글쓴이 없이 들어간 글·댓글의 글쓴이를 채웁니다.</li>
  * </ul>
  */
 @LegacyImportComponent
@@ -87,6 +88,7 @@ public class ArticleImportStep implements LegacyImportStep {
         var columns = source.columns(write);
         var select = String.join(", ", source.present(write, COLUMNS));
         Map<Long, Long> threadOf = new HashMap<>();
+        var authors = new LegacyAuthors(context, "articles", boardId);
         source.each("select " + select + " from " + write + " where wr_is_comment = 0 order by wr_num desc, wr_reply asc",
                 rows -> {
                     var row = new LegacyRow(rows, columns);
@@ -101,6 +103,7 @@ public class ArticleImportStep implements LegacyImportStep {
                                 threadOf.put(wrNum, context.target().queryForObject(
                                         "select thread_no from articles where id = ?", Long.class, existing.get()));
                             }
+                            authors.fill(existing.get(), row);
                             return;
                         }
                         if (row.text("mb_id").isBlank()) {
@@ -112,7 +115,7 @@ public class ArticleImportStep implements LegacyImportStep {
                             context.report().add("글 건너뜀(원글 없는 답글)", 1);
                             return;
                         }
-                        long id = savePost(context, board, boardId, row, key, thread);
+                        long id = savePost(context, board, boardId, row, key, thread, authors.of(row));
                         if (first) {
                             threadOf.put(wrNum, -id);
                         }
@@ -125,7 +128,7 @@ public class ArticleImportStep implements LegacyImportStep {
     }
 
     private long savePost(LegacyImportContext context, LegacyBoard board, long boardId, LegacyRow row, String key,
-                          Long thread) throws SQLException {
+                          Long thread, Long author) throws SQLException {
         var options = Set.of(row.text("wr_option").toLowerCase(Locale.ROOT).split(","));
         boolean html = options.contains("html1") || options.contains("html2");
         var category = LegacyText.line(row.text("ca_name"));
@@ -134,7 +137,6 @@ public class ArticleImportStep implements LegacyImportStep {
         var content = LegacyText.of(row.text("wr_content"), html);
         var created = written(context, row);
         var updated = context.clock().dateTime(row.text("wr_last"));
-        var author = author(context, row);
         long wrId = row.number("wr_id");
         var post = new Post(title, content, LegacyReplyPath.of(row.text("wr_reply")),
                 thread == null && board.notices().contains(wrId), options.contains("secret"), (int) row.number("wr_hit"),
@@ -162,6 +164,7 @@ public class ArticleImportStep implements LegacyImportStep {
         var columns = source.columns(write);
         var select = String.join(", ", source.present(write, COLUMNS));
         Map<String, Long> groupHead = new HashMap<>();
+        var authors = new LegacyAuthors(context, "article_comments", boardId);
         source.each("select " + select + " from " + write
                 + " where wr_is_comment = 1 order by wr_parent, wr_comment, wr_comment_reply, wr_id", rows -> {
             var row = new LegacyRow(rows, columns);
@@ -175,6 +178,7 @@ public class ArticleImportStep implements LegacyImportStep {
                     if (head) {
                         groupHead.put(group, existing.get());
                     }
+                    authors.fill(existing.get(), row);
                     return;
                 }
                 if (row.text("mb_id").isBlank()) {
@@ -190,7 +194,7 @@ public class ArticleImportStep implements LegacyImportStep {
                 var options = Set.of(row.text("wr_option").toLowerCase(Locale.ROOT).split(","));
                 var content = LegacyText.of(row.text("wr_content"), options.contains("html1") || options.contains("html2"));
                 var created = written(context, row);
-                var author = author(context, row);
+                var author = authors.of(row);
                 long id = context.transactions().execute(status -> {
                     long saved = LegacyWrites.insert(context.target(), """
                             insert into article_comments (article_id, board_id, parent_id, author_id, content, is_secret,
@@ -215,15 +219,6 @@ public class ArticleImportStep implements LegacyImportStep {
     private static LocalDateTime written(LegacyImportContext context, LegacyRow row) throws SQLException {
         var at = context.clock().dateTime(row.text("wr_datetime"));
         return at != null ? at : LocalDateTime.of(2000, 1, 1, 0, 0);
-    }
-
-    private static Long author(LegacyImportContext context, LegacyRow row) throws SQLException {
-        var mbId = row.text("mb_id").trim();
-        var id = context.ids().find(LegacyKind.MEMBER, mbId);
-        if (id.isEmpty()) {
-            context.report().add("글쓴이를 못 찾은 글·댓글", 1);
-        }
-        return id.orElse(null);
     }
 
     private List<LegacyBoard> boards(LegacyImportContext context) {

@@ -1,5 +1,6 @@
 package com.javaboard.sites.twocpu.legacy;
 
+import com.javaboard.config.StorageTimeZone;
 import com.javaboard.domain.board.Board;
 import com.javaboard.domain.board.BoardAttachments;
 import com.javaboard.domain.board.BoardEditor;
@@ -14,17 +15,26 @@ import com.javaboard.repository.board.BoardGroupRepository;
 import com.javaboard.repository.board.BoardRepository;
 import com.javaboard.repository.member.UserRepository;
 import com.javaboard.security.password.MysqlPasswordHash;
+import com.javaboard.service.audit.AuditRecorder;
 import com.javaboard.support.WebIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -55,6 +65,21 @@ class LegacyImportWebTest extends WebIntegrationTest {
     private BoardRepository boards;
     @Autowired
     private MysqlPasswordHash mysql;
+
+    @Autowired
+    private List<LegacyImportStep> steps;
+    @Autowired
+    private LegacySource source;
+    @Autowired
+    private LegacyIds ids;
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+    @Autowired
+    private StorageTimeZone storageTimeZone;
+    @Autowired
+    private LegacyImportProperties properties;
+    @Autowired
+    private AuditRecorder audit;
 
     private JdbcTemplate old;
 
@@ -153,6 +178,66 @@ class LegacyImportWebTest extends WebIntegrationTest {
         // 옛 MySQL 해시 회원은 옛 비밀번호로 로그인되고 그 뒤로 bcrypt
         loginMember(browser(), "bobby1", "bobby-pass1");
         assertThat(hash("bobby1")).startsWith("$2");
+
+        postsOfAMemberAlreadyThereGetTheirAuthorOnceSaid(boardId);
+    }
+
+    /** 아이디가 이미 있어 건너뛴 회원의 글: 글쓴이 없이 들어가고, 본인이라고 적어 다시 돌리면 채워짐(계정은 그대로). */
+    private void postsOfAMemberAlreadyThereGetTheirAuthorOnceSaid(long boardId) {
+        assertThat(importer.report().notes()).anyMatch(note -> note.contains("legacy-taken") && note.contains("members"));
+        post(8, -4, "", "legacy-taken", "", "", "먼저 있던 회원의 글", "본문", 0, 0);
+        comment(9, 8, 1, "", "legacy-taken", "먼저 있던 회원의 댓글");
+        assertThat(importer.importAll().count("글쓴이를 못 찾은 글·댓글")).isEqualTo(2);
+        assertThat(authors(boardId)).containsExactly(null, null);
+        assertThat(importer.importAll().count("글쓴이를 못 찾은 글·댓글")).as("다시 돌려도 그대로면 다시 알림").isEqualTo(2);
+
+        assertThat(importerWith(Map.of("legacy-taken", "legacy-nobody")).importAll().notes())
+                .anyMatch(note -> note.contains("legacy-nobody"));
+        assertThat(authors(boardId)).containsExactly(null, null);
+
+        long others = othersWithAuthor(boardId);
+        var linked = importerWith(Map.of("legacy-taken", "legacy-taken")).importAll();
+        long taken = users.findByUsername("legacy-taken").orElseThrow().getId();
+        assertThat(linked.count("글쓴이를 채운 글·댓글")).isEqualTo(2);
+        assertThat(authors(boardId)).containsExactly(taken, taken);
+        assertThat(othersWithAuthor(boardId)).isEqualTo(others);
+        assertThat(jdbcTemplate.queryForMap("select password_hash, points from users where id = ?", taken))
+                .containsEntry("password_hash", null).containsEntry("points", 0L);
+        assertThat(importer.importAll().count("글쓴이를 채운 글·댓글")).isZero();
+    }
+
+    /** 먼저 있던 회원의 글과 댓글의 글쓴이. */
+    private List<Long> authors(long boardId) {
+        return jdbcTemplate.queryForList("""
+                select author_id from articles where board_id = ? and title = '먼저 있던 회원의 글'
+                union all select author_id from article_comments where board_id = ? and content = '먼저 있던 회원의 댓글'""",
+                Long.class, boardId, boardId);
+    }
+
+    private long othersWithAuthor(long boardId) {
+        return jdbcTemplate.queryForObject("""
+                select count(*) from articles a join users u on u.id = a.author_id
+                where a.board_id = ? and u.username in ('alice1', 'bobby1')""", Long.class, boardId);
+    }
+
+    private LegacyImporter importerWith(Map<String, String> members) {
+        var with = new LegacyImportProperties(true, "import", false, properties.url(), properties.username(),
+                properties.password(), properties.tablePrefix(), properties.timeZone(), properties.boards(), members);
+        return new LegacyImporter(steps, source, ids, jdbcTemplate, transactionManager, storageTimeZone, with, audit);
+    }
+
+    @Test
+    void namesWithAnUnderscoreAreReadFromYamlInBrackets() {
+        var yaml = new YamlPropertiesFactoryBean();
+        yaml.setResources(new ByteArrayResource("""
+                twocpu.legacy-import:
+                  members:
+                    "[old_Id]": new_id
+                    plain1: other
+                """.getBytes(StandardCharsets.UTF_8)));
+        var read = new Binder(new MapConfigurationPropertySource(yaml.getObject()))
+                .bind("twocpu.legacy-import", LegacyImportProperties.class).get();
+        assertThat(read.members()).containsOnly(Map.entry("old_Id", "new_id"), Map.entry("plain1", "other"));
     }
 
     private String oldAddress(String path) throws Exception {
