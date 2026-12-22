@@ -59,7 +59,7 @@ DB와 이 폴더의 `.env`를 준비한 뒤(javaboard `INSTALL.md` "3", "4") `./
 ## 업데이트
 
 1. javaboard 폴더에서 업데이트 전 위치를 적고 `git pull`.
-2. 이 폴더에서 `git pull` 뒤 `./update-build.sh`(두 폴더의 코드를 GitHub와 견주어 보고, 사이트가 켜져 있는 동안 테스트, jar 빌드, 기동 캐시), 끝나면 `./update-switch.sh`(멈춤, DB 백업, 교체, 켜기). 서버 관리자가 `/opt/javaboard`에 올린 사이트면 같은 명령이 그쪽을 바꾸고, 처음 한 번 권한 설정이 필요합니다(javaboard `INSTALL.md` "10.1"). PR 없이 들어온 코드 같은 것이 있으면 빌드 전에 멈추고, 보고 나서 그대로 빌드하려면 `--anyway`를 붙입니다. 하는 일은 옆 폴더 javaboard의 같은 이름 스크립트에 있습니다. **테스트를 통과한 jar만 올립니다**(`bootJar`만 돌리면 javaboard와 맞지 않는 조합도 만들어짐). 테스트는 합친 화면을 끝까지 그려 보므로 javaboard 조각 이름이 바뀐 것도 잡습니다(javaboard docs/review 02 R02).
+2. 이 폴더에서 `git pull` 뒤 `./update-build.sh`(두 폴더의 코드를 GitHub와 견주어 보고, 사이트가 켜져 있는 동안 jar 빌드, 기동 캐시), 끝나면 `./update-switch.sh`(멈춤, DB 백업, 교체, 켜기). 서버 관리자가 `/opt/javaboard`에 올린 사이트면 같은 명령이 그쪽을 바꾸고, 처음 한 번 권한 설정이 필요합니다(javaboard `INSTALL.md` "10.1"). PR 없이 들어온 코드 같은 것이 있으면 빌드 전에 멈추고, 보고 나서 그대로 빌드하려면 `--anyway`를 붙입니다. 하는 일은 옆 폴더 javaboard의 같은 이름 스크립트에 있습니다. **GitHub 테스트를 통과한 코드만 올립니다**: 빌드할 때 테스트는 따로 돌리지 않고 GitHub의 결과를 보며, 실패한 코드면 멈춥니다. 두 저장소를 함께 최신 main으로 받아야 GitHub가 시험한 조합입니다(한쪽만 `git pull`하면 맞지 않을 수 있음). 이 테스트는 합친 화면을 끝까지 그려 보므로 javaboard 조각 이름이 바뀐 것도 잡습니다(javaboard docs/review 02 R02).
 3. 덮어쓴 화면의 원본이 바뀌었는지 javaboard 폴더에서 확인하고 옮깁니다.
 
 ```bash
