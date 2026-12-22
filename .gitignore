@@ -14,3 +14,7 @@ build/
 
 # Uploaded files of a local server
 /data/
+/member-ledger.tsv
+
+# The site running in this folder (update-switch.sh)
+/run/
