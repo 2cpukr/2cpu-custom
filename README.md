@@ -8,7 +8,7 @@
 
 ```text
 2cpu-custom/
-├── update-build.sh, update-switch.sh        ← 설치와 업데이트(아래 "처음 설치", "업데이트")
+├── update-build.sh, update-switch.sh        ← 켜기와 업데이트(아래 "켜기", "업데이트")
 ├── custom/
 │   ├── application.yml       ← 2cpu 설정 값(javaboard application.yml 위에 얹힘, 비밀값 금지)
 │   ├── templates/            ← 바꿀 화면만 javaboard src/main/resources/templates 와 같은 경로로
@@ -52,14 +52,14 @@ src/
 - 기동 로그의 `Custom screens from the jar (custom/)` 줄에 덮어쓴 화면이 나옵니다. 2cpu 운영 서버에는 외부 화면 폴더(`JAVABOARD_CUSTOM_DIR`)를 두지 않습니다: 그 폴더가 jar보다 먼저 읽혀 테스트한 화면과 달라집니다.
 - 테스트: `./gradlew test`(또는 `build`). javaboard와 합친 앱을 메모리 H2 DB로 띄워 머리글·사이드바·바닥글·게시판·로그인 화면과 관리자 화면 로고를 확인합니다. `.env`를 불러온 셸에서는 돌리지 않습니다(실제 DB를 가리키면 테스트가 멈춤). 테스트의 비밀번호 해시는 빠른 비용 4(javaboard `CheapPasswordHashing`)로, 운영과 같은 방식이지만 시간이 덜 듭니다. GitHub에서는 PR마다, main에 올릴 때, 그리고 매일 한 번 javaboard main을 옆에 받아 `./gradlew build`를 돌립니다(`.github/workflows/tests.yml`, 매일 돌리는 것은 javaboard 변경이 사이트를 깨는지 배포 전에 보려고). 실행 요약에 기능·성능·화면·보안·데이터 분류별 결과가 나옵니다(`gradle/test-groups.properties`). 문서(`*.md`)만 바꾼 PR은 테스트를 건너뜁니다(건너뛴 작업은 통과로 쳐서 필수 검사로 두어도 머지가 막히지 않음).
 
-## 처음 설치
+## 켜기
 
-DB와 이 폴더의 `.env`를 준비한 뒤(javaboard `INSTALL.md` "3", "4") `./update-build.sh`, `./update-switch.sh`를 차례로 실행합니다. 설치된 사이트가 없으면 `update-switch.sh`가 한 번 묻고 `/opt/javaboard` 폴더, `.env` 복사, systemd 서비스, 백업 스크립트까지 만들어 켭니다(javaboard `INSTALL.md` "8.0"). 켜 둔 `bootRun`은 먼저 끕니다. 인터넷에 공개하는 서버는 전용 계정으로 나눠 설치합니다("8.1"부터).
+DB와 이 폴더의 `.env`를 준비한 뒤(javaboard `INSTALL.md` "3", "4") `./update-build.sh`, `./update-switch.sh`를 차례로 실행합니다. `sudo` 없이 이 폴더에서 자기 계정으로 켜지고, 창을 닫아도 계속 켜져 있습니다. 끄기는 `./update-switch.sh --stop`, 다시 켜기는 `./update-switch.sh --start`입니다. 켜 둔 `bootRun`은 먼저 끕니다. 쓰는 jar·로그·DB 백업은 `run/`에 있습니다(git 제외). 자세한 것은 javaboard `INSTALL.md` "8.0".
 
 ## 업데이트
 
 1. javaboard 폴더에서 업데이트 전 위치를 적고 `git pull`.
-2. 이 폴더에서 `git pull` 뒤 `./update-build.sh`(사이트가 켜져 있는 동안 테스트, jar 빌드, 기동 캐시), 끝나면 `./update-switch.sh`(점검 화면, 멈춤, 백업, 교체, 켜기, 기동 확인). 둘 다 사이트를 설치한 계정으로 실행하고, `sudo`가 없는 전용 계정(`javaboard`)이면 처음 한 번 권한 설정이 필요합니다(javaboard `INSTALL.md` "10.1"). 하는 일은 옆 폴더 javaboard의 같은 이름 스크립트에 있습니다. **테스트를 통과한 jar만 올립니다**(`bootJar`만 돌리면 javaboard와 맞지 않는 조합도 만들어짐). 테스트는 합친 화면을 끝까지 그려 보므로 javaboard 조각 이름이 바뀐 것도 잡습니다(javaboard docs/review 02 R02).
+2. 이 폴더에서 `git pull` 뒤 `./update-build.sh`(사이트가 켜져 있는 동안 테스트, jar 빌드, 기동 캐시), 끝나면 `./update-switch.sh`(멈춤, DB 백업, 교체, 켜기). 서버 관리자가 `/opt/javaboard`에 올린 사이트면 같은 명령이 그쪽을 바꾸고, 처음 한 번 권한 설정이 필요합니다(javaboard `INSTALL.md` "10.1"). 하는 일은 옆 폴더 javaboard의 같은 이름 스크립트에 있습니다. **테스트를 통과한 jar만 올립니다**(`bootJar`만 돌리면 javaboard와 맞지 않는 조합도 만들어짐). 테스트는 합친 화면을 끝까지 그려 보므로 javaboard 조각 이름이 바뀐 것도 잡습니다(javaboard docs/review 02 R02).
 3. 덮어쓴 화면의 원본이 바뀌었는지 javaboard 폴더에서 확인하고 옮깁니다.
 
 ```bash
