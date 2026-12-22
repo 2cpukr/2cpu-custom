@@ -8,6 +8,7 @@
 
 ```text
 2cpu-custom/
+├── update-build.sh, update-switch.sh        ← 운영 업데이트(아래 "업데이트")
 ├── custom/
 │   ├── application.yml       ← 2cpu 설정 값(javaboard application.yml 위에 얹힘, 비밀값 금지)
 │   ├── templates/            ← 바꿀 화면만 javaboard src/main/resources/templates 와 같은 경로로
@@ -54,7 +55,7 @@ src/
 ## 업데이트
 
 1. javaboard 폴더에서 업데이트 전 위치를 적고 `git pull`.
-2. 이 폴더에서 `git pull`, `./gradlew test bootJar`(테스트가 통과해야 함), 새 jar 배포. **테스트를 통과한 jar만 올립니다**(`bootJar`만 돌리면 javaboard와 맞지 않는 조합도 만들어짐). 테스트는 합친 화면을 끝까지 그려 보므로 javaboard 조각 이름이 바뀐 것도 잡습니다(javaboard docs/review 02 R02).
+2. 이 폴더에서 `git pull` 뒤 `./update-build.sh`(사이트가 켜져 있는 동안 테스트, jar 빌드, 기동 캐시), 끝나면 `./update-switch.sh`(점검 화면, 멈춤, 백업, 교체, 켜기, 기동 확인). 둘 다 사이트 계정(`javaboard`)으로 실행하고, 처음 한 번 권한 설정이 필요합니다(javaboard `INSTALL.md` "10.1"). 하는 일은 옆 폴더 javaboard의 같은 이름 스크립트에 있습니다. **테스트를 통과한 jar만 올립니다**(`bootJar`만 돌리면 javaboard와 맞지 않는 조합도 만들어짐). 테스트는 합친 화면을 끝까지 그려 보므로 javaboard 조각 이름이 바뀐 것도 잡습니다(javaboard docs/review 02 R02).
 3. 덮어쓴 화면의 원본이 바뀌었는지 javaboard 폴더에서 확인하고 옮깁니다.
 
 ```bash
