@@ -7,7 +7,7 @@
 <header th:fragment="header" id="site-header" class="twocpu-header">
     <div class="twocpu-header-top mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-2 sm:px-6">
         <a th:href="@{/}" class="min-w-0" aria-label="2cpu 첫 화면">
-            <img th:src="@{/site-ui/2cpu-logo.jpg}" src="/site-ui/2cpu-logo.jpg" alt="2cpu.co.kr" class="twocpu-logo">
+            <img th:src="@{/site-ui/2cpu-logo.webp}" src="/site-ui/2cpu-logo.webp" alt="2cpu.co.kr" class="twocpu-logo">
         </a>
         <div class="twocpu-header-small hidden md:block"><th:block th:replace="~{fragments/banner :: slot('HEADER_SMALL')}"></th:block></div>
         <div class="twocpu-header-large ml-auto hidden lg:block"><th:block th:replace="~{fragments/banner :: slot('HEADER_LARGE')}"></th:block></div>

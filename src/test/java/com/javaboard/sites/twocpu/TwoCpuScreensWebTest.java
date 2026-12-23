@@ -88,6 +88,9 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         assertThat(html).satisfies(inOrder("id=\"site-header\"", "twocpu-header", "/site-ui/2cpu-logo",
                 "id=\"site-sidebar\"", "id=\"site-footer\"", "twocpu-footer"));
         assertThat(html).contains("/site-ui/custom-").containsOnlyOnce("id=\"site-sidebar\"");
+        var logo = get(browser(), "/site-ui/2cpu-logo.webp");
+        assertThat(logo.statusCode()).isEqualTo(200);
+        assertThat(logo.headers().firstValue("Content-Type")).contains("image/webp");
     }
 
     @Test

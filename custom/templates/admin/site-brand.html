@@ -5,7 +5,7 @@
        휴대폰의 머리글에는 2단계 인증 표시와 버튼이 함께 들어가야 해서 로고만 보입니다. */-->
 <th:block th:fragment="brand(dark)">
     <span class="flex items-center rounded" th:classappend="${dark} ? 'bg-white px-2 py-1'">
-        <img th:src="@{/site-ui/2cpu-logo.jpg}" src="/site-ui/2cpu-logo.jpg" alt="2cpu.co.kr" class="h-8 w-auto">
+        <img th:src="@{/site-ui/2cpu-logo.webp}" src="/site-ui/2cpu-logo.webp" alt="2cpu.co.kr" class="h-8 w-auto">
     </span>
     <span th:class="${dark} ? 'text-indigo-300' : 'hidden text-indigo-600 sm:inline'">Admin</span>
 </th:block>
