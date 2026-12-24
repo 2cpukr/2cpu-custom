@@ -1,5 +1,6 @@
 package com.javaboard.sites.twocpu.legacy;
 
+import com.javaboard.dto.board.PostLinks;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,14 +36,15 @@ public class LegacyUrls {
             var key = LegacyKind.post(boTable, wrId);
             var article = ids.findNewId(LegacyKind.ARTICLE, key);
             if (article.isPresent()) {
-                return first("select b.code, a.id from articles a join boards b on b.id = a.board_id where a.id = ?",
-                        article.get(), "");
+                return jdbc.query("select b.code, a.id from articles a join boards b on b.id = a.board_id where a.id = ?",
+                        (rows, n) -> PostLinks.post(rows.getString(1), rows.getLong(2)), article.get()).stream().findFirst();
             }
             var comment = ids.findNewId(LegacyKind.COMMENT, key);
             if (comment.isPresent()) {
-                return first("""
+                return jdbc.query("""
                         select b.code, c.article_id from article_comments c join boards b on b.id = c.board_id
-                        where c.id = ?""", comment.get(), "#comment-" + comment.get());
+                        where c.id = ?""", (rows, n) -> PostLinks.comment(rows.getString(1), rows.getLong(2), comment.get()),
+                        comment.get()).stream().findFirst();
             }
             return Optional.empty();
         }
@@ -50,10 +52,5 @@ public class LegacyUrls {
                 .flatMap(boardId -> jdbc.queryForList("select code from boards where id = ?", String.class, boardId)
                         .stream().findFirst())
                 .map(code -> "/boards/" + code);
-    }
-
-    private Optional<String> first(String sql, long id, String anchor) {
-        return jdbc.query(sql, (rows, n) -> "/boards/" + rows.getString(1) + "/" + rows.getLong(2) + anchor, id)
-                .stream().findFirst();
     }
 }

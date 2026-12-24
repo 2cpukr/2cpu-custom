@@ -11,6 +11,7 @@ import com.javaboard.domain.board.DeletedCommentDisplay;
 import com.javaboard.domain.board.ImagePosition;
 import com.javaboard.domain.board.NewMark;
 import com.javaboard.domain.member.User;
+import com.javaboard.dto.board.PostLinks;
 import com.javaboard.repository.board.BoardGroupRepository;
 import com.javaboard.repository.board.BoardRepository;
 import com.javaboard.repository.member.UserRepository;
@@ -169,7 +170,7 @@ class LegacyImportWebTest extends WebIntegrationTest {
                 Long.class, boardId);
         assertThat(oldAddress("/bbs/board.php?bo_table=free&wr_id=1")).isEqualTo("/boards/free/" + article);
         assertThat(oldAddress("/bbs/board.php?bo_table=free&wr_id=5"))
-                .isEqualTo("/boards/free/" + article + "#comment-" + comments.get(0).get("id"));
+                .isEqualTo(PostLinks.comment("free", article, ((Number) comments.get(0).get("id")).longValue()));
         assertThat(oldAddress("/bbs/board.php?bo_table=free")).isEqualTo("/boards/free");
         // 옮기지 않은 글은 목록으로 넘기지 않고 404(검색엔진이 지운 글로 봄).
         assertThat(send(htmlRequest("/bbs/board.php?bo_table=free&wr_id=4")).statusCode()).isEqualTo(404);
