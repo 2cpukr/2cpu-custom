@@ -124,7 +124,6 @@
 
 /* 버튼: 보조(흰 바탕·회색 테두리). 누르면 Flowbite처럼 옅은 링. 대표 색 버튼은 바로 아래. */
 [data-theme="flowbite-2cpu"] .rounded-lg.border.border-slate-300:not(input):not(select):not(textarea),
-[data-theme="flowbite-2cpu"] .share-button,
 [data-theme="flowbite-2cpu"] .scrap-button,
 [data-theme="flowbite-2cpu"] .report-link {
     background-color: #fff;
@@ -133,7 +132,6 @@
     font-weight: 500;
 }
 [data-theme="flowbite-2cpu"] .rounded-lg.border.border-slate-300:not(input):not(select):not(textarea):hover,
-[data-theme="flowbite-2cpu"] .share-button:hover,
 [data-theme="flowbite-2cpu"] .scrap-button:hover,
 [data-theme="flowbite-2cpu"] .report-link:hover { background-color: #f3f4f6; color: var(--brand-700); }
 /* 키보드 초점(Tab): 테두리 버튼도 머리글 아이콘처럼 대표 색 선으로 또렷하게(마우스로 누를 때는 보이지 않음). */
