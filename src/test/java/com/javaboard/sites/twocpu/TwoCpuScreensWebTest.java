@@ -96,6 +96,16 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         assertThat(logo.headers().firstValue("Content-Type")).contains("image/webp");
     }
 
+    /** 카카오톡 같은 링크 미리보기에는 배너가 아니라 2cpu 로고 그림이 나옵니다. */
+    @Test
+    void linkPreviewsShowTheLogo() throws Exception {
+        assertThat(get(browser(), "/").body()).containsPattern("property=\"og:image\" content=\"[^\"]+/site-ui/share-picture.png\"");
+        var served = get(browser(), "/site-ui/share-picture.png");
+        assertThat(served.statusCode()).isEqualTo(200);
+        long own = new org.springframework.core.io.ClassPathResource("custom/static/site-ui/share-picture.png").contentLength();
+        assertThat(served.headers().firstValueAsLong("Content-Length")).hasValue(own);
+    }
+
     /** 브라우저 탭 아이콘은 코어의 javaboard 아이콘입니다. */
     @Test
     void theTabIconsAreThoseOfJavaboard() throws Exception {

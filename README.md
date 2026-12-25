@@ -74,6 +74,6 @@ PR 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다. 2cpu만의 화�
 
 이 저장소의 코드(Java, 템플릿, CSS, 설정, 문서)는 [Apache License 2.0](LICENSE)으로 배포됩니다. 다른 사이트를 만들 때 예시로 복사·수정·재배포해도 됩니다. 재배포할 때는 라이선스 사본을 함께 두고, 고친 파일에는 고쳤다는 표시를 남깁니다.
 
-- **2cpu 로고·이름·브랜드는 라이선스에 들어가지 않습니다.** 로고 그림(`custom/static/site-ui/2cpu-logo.webp`)과 "2cpu"·"2cpu.co.kr" 이름은 2cpu의 것이라, 이 저장소를 바탕으로 다른 사이트를 만들면 자기 로고와 이름으로 바꿔 씁니다(Apache License 2.0 6조: 상표 사용 허락 없음).
+- **2cpu 로고·이름·브랜드는 라이선스에 들어가지 않습니다.** 로고 그림(`custom/static/site-ui/2cpu-logo.webp`, 링크 미리보기용 `share-picture.png`)과 "2cpu"·"2cpu.co.kr" 이름은 2cpu의 것이라, 이 저장소를 바탕으로 다른 사이트를 만들면 자기 로고와 이름으로 바꿔 씁니다(Apache License 2.0 6조: 상표 사용 허락 없음).
 - 함께 빌드하는 [javaboard](https://github.com/2cpukr/javaboard)도 Apache License 2.0이고, 합친 jar에 들어가는 라이브러리의 라이선스는 javaboard [docs/LICENSES.md](https://github.com/2cpukr/javaboard/blob/main/docs/LICENSES.md)에 있습니다. 이 저장소가 더하는 라이브러리는 옛 DB 변환기용 MariaDB Connector/J(LGPL-2.1)뿐입니다.
 - 보내 주신 기여는 같은 Apache License 2.0으로 배포됩니다(라이선스 5조).
