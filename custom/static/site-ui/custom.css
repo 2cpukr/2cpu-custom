@@ -79,7 +79,7 @@
 /* 좁은 사이드바의 프로필 카드: 여백을 줄이고 버튼 글자(쪽지, 알림 등)가 두 줄로 깨지지 않게. 카드 id에만 기댑니다. */
 #profile-card { padding: 0.75rem; }
 #profile-card a, #profile-card button {
-    padding-left: 0.25rem; padding-right: 0.25rem; white-space: nowrap; font-size: 0.8rem;
+    padding-left: 0.25rem; padding-right: 0.25rem; white-space: nowrap; font-size: var(--jb-text-size);
 }
 
 /* ===== 사이트 테마 "flowbite-2cpu": 2cpu 색의 Flowbite 모양 (https://flowbite.com, MIT) =====
@@ -201,7 +201,7 @@
 /* 지금 보고 있는 게시판(코어가 aria-current="page"를 붙임): 옅은 대표 색 바탕, 대표 색 굵은 글자. */
 [data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md[aria-current="page"] { background-color: var(--brand-100); color: var(--brand-700); font-weight: 600; }
 /* 메뉴의 묶음 제목("게시판", "부가기능")은 다른 상자 제목(코어 .box-title)과 같은 크기·굵기로. 흐린 회색은 코어 그대로. */
-[data-theme="flowbite-2cpu"] #board-menu p { font-size: 0.875rem; font-weight: 400; letter-spacing: 0; }
+[data-theme="flowbite-2cpu"] #board-menu p { font-size: var(--jb-text-size); font-weight: 400; letter-spacing: 0; }
 
 /* 같은 그룹 게시판 알약 줄(휴대폰): Flowbite pills, 모서리 8px. */
 [data-theme="flowbite-2cpu"] .board-tabs a,
