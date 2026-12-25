@@ -21,11 +21,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 import static com.javaboard.support.TextOrder.inOrder;
@@ -97,15 +96,16 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         assertThat(logo.headers().firstValue("Content-Type")).contains("image/webp");
     }
 
-    /** 브라우저 탭 아이콘은 코어의 javaboard 아이콘이 아니라 이 저장소의 2cpu 아이콘(custom/static/site-ui/icons)입니다. */
+    /** 브라우저 탭 아이콘은 코어의 javaboard 아이콘입니다. */
     @Test
-    void theTabIconsAreThoseOfTheSite() throws Exception {
+    void theTabIconsAreThoseOfJavaboard() throws Exception {
         assertThat(get(browser(), "/").body()).contains("/site-ui/icons/favicon-32", "/site-ui/icons/apple-touch-icon");
         for (var name : List.of("favicon.ico", "favicon-32.png", "favicon-192.png", "apple-touch-icon.png")) {
             var icon = get(browser(), "/site-ui/icons/" + name);
             assertThat(icon.statusCode()).as(name).isEqualTo(200);
+            assertThat(new ClassPathResource("custom/static/site-ui/icons/" + name).exists()).as(name).isFalse();
             assertThat(icon.headers().firstValueAsLong("Content-Length")).as(name)
-                    .hasValue(Files.size(Path.of("custom/static/site-ui/icons", name)));
+                    .hasValue(new ClassPathResource("static/site-ui/icons/" + name).contentLength());
         }
     }
 
