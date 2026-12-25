@@ -112,6 +112,8 @@ tasks.register('playwrightInstall', JavaExec) {
 // 남지 않고, .env를 고치면 다음 bootRun에 바로 반영됩니다.
 tasks.named('bootRun') {
     def envFile = file('.env')
+    // ./gradlew bootRun --args=--create-admin이 묻는 것에 답할 수 있게 키보드 입력을 넘깁니다(javaboard build.gradle과 같음).
+    standardInput = System.in
     doFirst {
         if (envFile.exists()) {
             envFile.eachLine { line ->
