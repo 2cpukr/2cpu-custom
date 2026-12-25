@@ -90,7 +90,7 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
     }
 
     /**
-     * 사이드바에서 혼자 튀는 글자가 없습니다: 닉네임은 목록의 글쓴이 이름과 똑같이(크기·색·굵기), 메뉴의 묶음 제목은 본문의
+     * 사이드바에서 혼자 튀는 글자가 없습니다: 닉네임과 메뉴의 묶음 제목은 레벨처럼 작고(12px), 색·굵기는 닉네임은 목록의 글쓴이 이름, 묶음 제목은 본문의
      * 상자 제목(코어 .box-title)과 같은 회색으로, 레벨은 옆의 아이콘(코어 .faint-icon)과 같은 흐린 톤으로 보입니다.
      */
     @ParameterizedTest
@@ -106,7 +106,10 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
         assertThat(menuTitle).isVisible();
         screenshot("2cpu-sidebar-" + width);
         var boxTitle = page.locator("#content .box-title").first();
-        for (var look : List.of("color", "fontSize", "fontWeight")) {
+        for (var small : List.of(nickname, menuTitle, page.locator("#profile-card .level-mark"))) {
+            assertThat(style(small, "fontSize")).as("small text of the sidebar").isEqualTo("12px");
+        }
+        for (var look : List.of("color", "fontWeight")) {
             assertThat(style(nickname, look)).as("nickname " + look).isEqualTo(style(page.locator(".article-author").first(), look));
             assertThat(style(menuTitle, look)).as("menu title " + look).isEqualTo(style(boxTitle, look));
         }

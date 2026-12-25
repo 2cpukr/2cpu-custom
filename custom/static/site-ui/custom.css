@@ -200,8 +200,8 @@
 [data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md:hover { background-color: #f3f4f6; color: var(--brand-700); }
 /* 지금 보고 있는 게시판(코어가 aria-current="page"를 붙임): 옅은 대표 색 바탕, 대표 색 굵은 글자. */
 [data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md[aria-current="page"] { background-color: var(--brand-100); color: var(--brand-700); font-weight: 600; }
-/* 메뉴의 묶음 제목("게시판", "부가기능")은 다른 상자 제목(코어 .box-title)과 같은 크기·굵기로. 흐린 회색은 코어 그대로. */
-[data-theme="flowbite-2cpu"] #board-menu p { font-size: var(--jb-text-size); font-weight: 400; letter-spacing: 0; }
+/* 메뉴의 묶음 제목(그룹 이름, "부가기능")은 작은 글자(12px)로, 굵기는 다른 상자 제목(코어 .box-title)과 같게. 흐린 회색은 코어 그대로. */
+[data-theme="flowbite-2cpu"] #board-menu p { font-size: var(--jb-mark-size); font-weight: 400; letter-spacing: 0; }
 
 /* 같은 그룹 게시판 알약 줄(휴대폰): Flowbite pills, 모서리 8px. */
 [data-theme="flowbite-2cpu"] .board-tabs a,
