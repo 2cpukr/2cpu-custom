@@ -164,7 +164,9 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         loginMember(client, "screens-member", PASSWORD);
         var html = get(client, "/").body();
         var profile = part(html, "profile-card", "id=\"board-menu\"");
-        assertThat(profile).contains("화면회원").doesNotContain("screens-member");
+        // 레벨은 흐린 "Lv 2"(코어 fragments/level :: own), 그 아래 닉네임. 읽어 주는 프로그램에는 "레벨 2".
+        assertThat(profile).satisfies(inOrder("aria-hidden=\"true\">Lv 2</span>", "레벨 2</span>", "profile-nickname", "화면회원"))
+                .doesNotContain("screens-member");
         assertThat(html).doesNotContain("id=\"login-card\"");
         assertThat(part(html, "board-menu", "</nav>")).contains("누구나 게시판", "회원 게시판");
         // 휴대폰에서는 프로필 카드가 메뉴 안에 접혀 있어, 머리글 오른쪽에 쪽지·알림 아이콘을 둠(로그인 아이콘 대신).
