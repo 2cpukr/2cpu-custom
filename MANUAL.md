@@ -64,7 +64,7 @@ market
 - 브라우저 탭 아이콘(파비콘, 2cpu.co.kr에서 쓰던 CPU 칩): `custom/static/site-ui/icons/`의 `favicon.ico`·`favicon-32.png`·`favicon-192.png`·`apple-touch-icon.png`. 관리자 > 사이트 설정 > 사이트 아이콘에서 올린 그림이 있으면 그것이 먼저 쓰입니다.
 - 색(로고 파란색 #2e66d0)과 Flowbite 모양(카드·표·배지·버튼·페이지 번호·입력칸·메뉴를 Flowbite 기본 컴포넌트 모양으로, flowbite.js는 안 씀. 대표 버튼도 흰 바탕·회색 테두리, 누른 입력칸은 옅은 파란 선 하나, 관리자 화면도 이 테마 색을 따름): 사이트 테마 "Flowbite 2cpu"(`flowbite-2cpu`, `custom.css`의 `[data-theme="flowbite-2cpu"]`). 관리자 > 사이트 설정 > 사이트 기본의 "사이트 테마"에서 javaboard 테마들과 함께 고를 수 있고, 처음 값은 이 테마(`custom/application.yml`의 `javaboard.site.default-theme`)
 - 글자 크기(넓은 화면만 15px, 휴대폰은 기본 크기)와 강조 없는 버튼·제목 크기는 javaboard 기본. 오른쪽 사이드바 폭(200px), 게시판 위 같은 그룹 게시판 버튼 줄 숨김(넓은 화면만, 휴대폰은 메뉴바가 접혀 있어 그대로 둠), 가위바위보 버튼 색: `custom/static/site-ui/custom.css`
-- 머리글·사이드바 배치(로그인 버튼 하나, 로그인 뒤 프로필 카드·출석체크 아이콘 줄·메뉴바. 휴대폰은 머리글 오른쪽 아이콘으로 메뉴·로그인을 엶)·바닥글 모양: `custom/templates/fragments/header.html`, `sidebar.html`(javaboard 사이드바 부품의 순서), `footer.html`(링크 목록은 javaboard `footer-links`). 프로필 카드 이름 줄(레벨 다음 줄에 닉네임, 로그인 아이디는 안 보임): `profile-name.html`. 로그인 상자의 흰 상자 없앰: `custom.css`
+- 머리글·사이드바 배치(로그인 버튼 하나, 로그인 뒤 프로필 카드·출석체크 아이콘 줄·메뉴바. 휴대폰은 머리글 오른쪽 아이콘으로 메뉴·로그인을 엶)·바닥글 모양: `custom/templates/fragments/header.html`, `sidebar.html`(javaboard 사이드바 부품의 순서), `footer.html`(링크 목록은 javaboard `footer-links`). 프로필 카드 이름 줄(흐린 "Lv 2", 다음 줄에 목록의 글쓴이 이름과 같은 크기·색의 닉네임, 로그인 아이디는 안 보임): `profile-name.html`. 메뉴의 묶음 제목(게시판, 부가기능)을 다른 상자 제목과 같은 흐린 회색으로, 로그인 상자의 흰 상자 없앰: `custom.css`
 
 ## 8. 옛 2cpu.co.kr 데이터 옮기기
 
