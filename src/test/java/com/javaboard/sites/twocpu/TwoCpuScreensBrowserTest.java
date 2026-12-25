@@ -65,6 +65,7 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
         page.navigate(path);
         screenshot("2cpu-desktop" + name(path));
         assertThat(page.locator("#site-header img.twocpu-logo")).isVisible();
+        assertThat(page.locator("#site-header img.twocpu-logo")).hasCSS("height", "56px");
         assertThat(page.locator("#site-footer")).isVisible();
         expectNoSidewaysScroll("desktop " + path);
         context.close();
@@ -74,6 +75,7 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
         openPhoneMenu();
         screenshot("2cpu-phone" + name(path));
         assertThat(page.locator("#site-header img.twocpu-logo")).isVisible();
+        assertThat(page.locator("#site-header img.twocpu-logo")).hasCSS("height", "32px");
         expectNoSidewaysScroll("phone " + path);
     }
 
