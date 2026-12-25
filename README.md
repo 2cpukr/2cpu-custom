@@ -47,7 +47,7 @@ src/
 ```
 
 - 결과물: `build/libs/2cpu-javaboard.jar` (javaboard + 2cpu-custom). 운영 서버에는 javaboard jar 대신 이것을 올립니다(javaboard `INSTALL.md` "8", "10").
-- 개발 중 실행: `./gradlew bootRun`(이 폴더의 `.env`만 읽음, PostgreSQL 필요). javaboard 폴더에 만든 `.env`가 있으면 이 폴더로 옮기고(`mv ../javaboard/.env .env && chmod 600 .env`) javaboard 폴더의 `.env`는 지웁니다(비밀번호 사본이 두 곳에 남지 않게). `.env`는 `.gitignore`에 있어 git에 올라가지 않습니다. 첫 관리자도 이 폴더에서 `./gradlew bootRun --args=--create-admin`으로 만듭니다(javaboard `INSTALL.md` "6").
+- 개발 중 실행: `./gradlew bootRun`(이 폴더의 `.env`만 읽음, PostgreSQL 필요). javaboard 폴더에 만든 `.env`가 있으면 이 폴더로 옮기고(`mv ../javaboard/.env .env && chmod 600 .env`) javaboard 폴더의 `.env`는 지웁니다(비밀번호 사본이 두 곳에 남지 않게). `.env`는 `.gitignore`에 있어 git에 올라가지 않습니다. 첫 관리자도 이 폴더에서 `./create-admin.sh`로 만듭니다(javaboard `INSTALL.md` "6").
 - Java 25가 필요하고, Spring Boot 버전은 javaboard의 `build.gradle`에서 읽어 맞춥니다.
 - 기동 로그의 `Custom screens from the jar (custom/)` 줄에 덮어쓴 화면이 나옵니다. 2cpu 운영 서버에는 외부 화면 폴더(`JAVABOARD_CUSTOM_DIR`)를 두지 않습니다: 그 폴더가 jar보다 먼저 읽혀 테스트한 화면과 달라집니다.
 - 테스트: `./gradlew test`(또는 `build`). javaboard와 합친 앱을 메모리 H2 DB로 띄워 머리글·사이드바·바닥글·게시판·로그인 화면과 관리자 화면 로고를 확인합니다. `.env`를 불러온 셸에서는 돌리지 않습니다(실제 DB를 가리키면 테스트가 멈춤). 테스트의 비밀번호 해시는 빠른 비용 4(javaboard `CheapPasswordHashing`)로, 운영과 같은 방식이지만 시간이 덜 듭니다. GitHub에서는 PR마다, main에 올릴 때, 그리고 매일 한 번 javaboard main을 옆에 받아 `./gradlew build`를 돌립니다(`.github/workflows/tests.yml`, 매일 돌리는 것은 javaboard 변경이 사이트를 깨는지 배포 전에 보려고). 실행 요약에 기능·성능·화면·보안·데이터 분류별 결과가 나옵니다(`gradle/test-groups.properties`). 문서(`*.md`)만 바꾼 PR은 테스트를 건너뜁니다(건너뛴 작업은 통과로 쳐서 필수 검사로 두어도 머지가 막히지 않음).
