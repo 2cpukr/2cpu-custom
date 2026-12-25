@@ -1,5 +1,6 @@
 package com.javaboard.sites.twocpu;
 
+import com.javaboard.domain.board.Article;
 import com.javaboard.domain.board.Board;
 import com.javaboard.domain.board.BoardGroup;
 import com.javaboard.domain.board.BoardSettings;
@@ -7,6 +8,7 @@ import com.javaboard.domain.board.DeletedCommentDisplay;
 import com.javaboard.domain.security.AclPermission;
 import com.javaboard.domain.security.AclPolicy;
 import com.javaboard.domain.security.AclSubjectType;
+import com.javaboard.repository.board.ArticleRepository;
 import com.javaboard.repository.board.BoardGroupRepository;
 import com.javaboard.repository.board.BoardRepository;
 import com.javaboard.support.BrowserTest;
@@ -42,12 +44,18 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
     @Autowired
     private BoardRepository boards;
 
+    @Autowired
+    private ArticleRepository articles;
+
     @BeforeAll
     void seed() {
-        members().member(MEMBER, PASSWORD, "사이드회원");
+        var member = members().member(MEMBER, PASSWORD, "사이드회원");
         var board = boards.save(new Board(boardGroups.save(new BoardGroup("side_group", "사이드 그룹", 0, true)), "side_board",
                 new BoardSettings("사이드 게시판", null, 15, DeletedCommentDisplay.SHOW_TEXT, 0, true)));
         aclPolicyRepository.save(AclPolicy.allow("BOARD", String.valueOf(board.getId()), AclPermission.LIST, AclSubjectType.LEVEL, "1"));
+        var post = articles.save(Article.post(board, member, "사이드바를 볼 글", "본문입니다.", false));
+        post.startThread();
+        articles.save(post);
     }
 
     @ParameterizedTest
@@ -80,27 +88,27 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
     }
 
     /**
-     * 사이드바에서는 닉네임과 메뉴가 먼저 읽힙니다: 닉네임은 메뉴 글자와 같은 크기이고, 레벨과 메뉴의 묶음 제목은 본문의
-     * 상자 제목(코어 .box-title)과 같은 흐린 회색입니다.
+     * 사이드바에서 혼자 튀는 글자가 없습니다: 닉네임은 목록의 글쓴이 이름과 똑같이(크기·색·굵기), 레벨과 메뉴의 묶음 제목은
+     * 본문의 상자 제목(코어 .box-title)과 같은 흐린 회색으로 보입니다.
      */
     @ParameterizedTest
     @ValueSource(ints = {1280, 390})
-    void theLevelAndTheMenuTitlesStayInTheBackground(int width) {
+    void theSidebarLooksLikeTheTextBesideIt(int width) {
         openPage(new Browser.NewContextOptions().setViewportSize(width, 800));
         signInAs(MEMBER, PASSWORD);
-        page.navigate("/my");
+        page.navigate("/boards/side_board");
         openPhoneMenu();
         var nickname = page.locator("#profile-card .profile-nickname");
         var menuTitle = page.locator("#board-menu p").first();
         assertThat(nickname).hasText("사이드회원");
         assertThat(menuTitle).isVisible();
         screenshot("2cpu-sidebar-" + width);
-        assertThat(style(nickname, "fontSize")).isEqualTo(style(page.locator("#board-menu a").first(), "fontSize"));
         var boxTitle = page.locator("#content .box-title").first();
-        assertThat(style(page.locator("#profile-card .level-mark"), "color")).isEqualTo(style(boxTitle, "color"));
         for (var look : List.of("color", "fontSize", "fontWeight")) {
+            assertThat(style(nickname, look)).as("nickname " + look).isEqualTo(style(page.locator(".article-author").first(), look));
             assertThat(style(menuTitle, look)).as("menu title " + look).isEqualTo(style(boxTitle, look));
         }
+        assertThat(style(page.locator("#profile-card .level-mark"), "color")).isEqualTo(style(boxTitle, "color"));
     }
 
     private static String name(String path) {
