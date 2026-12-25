@@ -134,8 +134,9 @@
 [data-theme="flowbite-2cpu"] .rounded-lg.border.border-slate-300:not(input):not(select):not(textarea):hover,
 [data-theme="flowbite-2cpu"] .scrap-button:hover,
 [data-theme="flowbite-2cpu"] .report-link:hover { background-color: #f3f4f6; color: var(--brand-700); }
-/* 키보드 초점(Tab): 테두리 버튼도 머리글 아이콘처럼 대표 색 선으로 또렷하게(마우스로 누를 때는 보이지 않음). */
-[data-theme="flowbite-2cpu"] .rounded-lg.border:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
+/* 키보드 초점(Tab): 테두리 버튼도 머리글 아이콘처럼 대표 색 선으로 또렷하게(마우스로 누를 때는 보이지 않음). 글자를 쓰는
+   칸(:read-write)과 고르는 칸(select)은 마우스로 눌러도 :focus-visible이라 빼고, 아래 "누른 입력칸"의 옅은 선 하나만 둡니다. */
+[data-theme="flowbite-2cpu"] .rounded-lg.border:not(:read-write, select):focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
 /* 대표 색 버튼(글쓰기, 댓글 등록, 로그인 등): 다른 버튼과 같은 모양은 javaboard 기본이 정하고, 여기서는 테두리만 이 테마의
    보조 버튼과 같은 옅은 회색으로 맞춥니다(고른 탭·눌린 버튼은 javaboard 기본의 옅은 대표 색 그대로). */
 [data-theme="flowbite-2cpu"] a.bg-indigo-600:not([aria-current]), [data-theme="flowbite-2cpu"] button.bg-indigo-600:not([aria-pressed="true"]) {
@@ -152,7 +153,7 @@
 [data-theme="flowbite-2cpu"] .vote-up,
 [data-theme="flowbite-2cpu"] .vote-down { border-radius: 0.5rem; }
 
-/* 입력칸: 회색 바탕, 테두리 회색, 누르면 대표 색 테두리(Flowbite input). field-box는 이름표를 함께 담는 칸(쪽지 받는 사람). */
+/* 입력칸: 회색 바탕, 테두리 회색(Flowbite input). field-box는 이름표를 함께 담는 칸(쪽지 받는 사람). */
 [data-theme="flowbite-2cpu"] input.border-slate-300,
 [data-theme="flowbite-2cpu"] select.border-slate-300,
 [data-theme="flowbite-2cpu"] textarea.border-slate-300,
@@ -161,15 +162,17 @@
     border-color: #d1d5db;
     color: #111827;
 }
-[data-theme="flowbite-2cpu"] input.border-slate-300:focus,
-[data-theme="flowbite-2cpu"] select.border-slate-300:focus,
-[data-theme="flowbite-2cpu"] textarea.border-slate-300:focus,
-[data-theme="flowbite-2cpu"] .field-box:focus-within {
-    border-color: var(--brand-500);
-    box-shadow: 0 0 0 1px var(--brand-500);
+/* 누른 입력칸: 굵기는 그대로 두고 선만 옅은 대표 색으로(링·바깥 선 없음, 쓰는 자리는 커서가 알려 줌). 테두리를 바깥 상자가
+   그리는 칸(받는 사람, 돋보기로 여는 검색, 본문 편집기)도 같습니다. */
+[data-theme="flowbite-2cpu"] :is(input, select, textarea).border:focus,
+[data-theme="flowbite-2cpu"] .field-box:focus-within,
+[data-theme="flowbite-2cpu"] #search-fold > .border:focus-within,
+[data-theme="flowbite-2cpu"] .rich-editor:focus-within,
+[data-theme="flowbite-2cpu"] .rich-ask-input:focus {
+    border-color: var(--brand-300);
+    box-shadow: none;
 }
-/* 쪽지 쓰기: 커서가 놓인 칸은 모두 그 선 하나로(위 키보드 초점 선을 겹치지 않음). */
-[data-theme="flowbite-2cpu"] .message-write :is(input, textarea).rounded-lg:focus-visible { outline-color: transparent; }
+[data-theme="flowbite-2cpu"] :is(.border, .rich-ask-input):read-write:focus { outline: 2px solid transparent; }
 
 /* 페이지 번호: 테두리로 이어 붙인 한 줄(Flowbite pagination). 지금 쪽은 옅은 대표 색. */
 [data-theme="flowbite-2cpu"] .board-pagination { gap: 0; }
