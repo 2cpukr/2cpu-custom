@@ -1,4 +1,5 @@
-/* 2cpu 화면: 글자 크기·머리글·사이드바 폭 같은 배치와, 사이트 테마 "flowbite-2cpu"(아래, 2cpu 로고의 파란색 #2e66d0).
+/* 2cpu 화면: 글자 크기·머리글·사이드바 폭 같은 배치(어느 테마에서나 같음)와, 2cpu의 사이트 테마 둘(아래): "2cpu-custom-01"
+   (처음 값, 로고의 남색 #22345f)과 "flowbite-2cpu"(로고 글자의 파란색 #2e66d0).
    javaboard 기본 화면(site.css)에 없는 모양만 여기에 둡니다. */
 
 /* 글자 크기(넓은 화면 15px)·한글 시스템 글꼴·제목 크기·버튼 높이·강조 없는 대표 버튼은 이제 javaboard 기본(site.css)에
@@ -82,17 +83,24 @@
     padding-left: 0.25rem; padding-right: 0.25rem; white-space: nowrap; font-size: var(--jb-text-size);
 }
 
-/* ===== 사이트 테마 "flowbite-2cpu": 2cpu 색의 Flowbite 모양 (https://flowbite.com, MIT) =====
+/* ===== 2cpu의 사이트 테마 "2cpu-custom-01"과 "flowbite-2cpu" =====
    관리자 > 사이트 설정 > 사이트 테마에서 고릅니다(custom/application.yml의 javaboard.site.themes, 처음 값 default-theme).
    다른 테마를 고르면 아래 색·모양은 쓰이지 않고 위의 배치만 남습니다.
-   화면 배치는 그대로 두고 부품 모양만 Flowbite 기본 컴포넌트처럼 바꿉니다: 회색(gray) 바탕, 모서리 8px 카드와 1px 테두리,
-   표 머리 줄, 사각 배지, 이어 붙은 페이지 번호, 회색 입력칸, 사이드바 메뉴. flowbite.js는 쓰지 않습니다(스크립트·CSP 영향 없음).
+   flowbite-2cpu는 2cpu 색의 Flowbite 모양(https://flowbite.com, MIT)입니다. 화면 배치는 그대로 두고 부품 모양만 Flowbite 기본
+   컴포넌트처럼 바꿉니다: 회색(gray) 바탕, 모서리 8px 카드와 1px 테두리, 표 머리 줄, 사각 배지, 이어 붙은 페이지 번호, 회색 입력칸,
+   사이드바 메뉴. 2cpu-custom-01은 그 부품들을 로고의 남색과 각진 모서리로 바꾸고, 상자 제목 줄·메뉴·바닥글에 자기 모양을 더합니다.
+   두 테마가 함께 쓰는 부품 모양은 [data-theme*="2cpu"](아이디에 "2cpu"가 든 테마)에 한 번만 적고, 테마마다 다른 값은 변수로 둡니다.
+   2cpu 테마를 또 더할 때도 아이디에 "2cpu"를 넣고, 변수와 그 테마에만 있는 모양만 더합니다.
+   flowbite.js는 쓰지 않습니다(스크립트·CSP 영향 없음).
    javaboard 기본 화면의 Tailwind 클래스 조합에 기대므로, 코어 화면 클래스가 바뀌면 여기도 확인합니다. */
 
-/* 색: 대표 색은 2cpu 로고 글자(2cpu.co.kr)의 파란색 한 가지(--brand-<단계>, 600이 기본 #2e66d0, 500은 마우스를 올렸을 때,
-   700은 진한 글자, 50~200은 옅은 바탕·테두리). 예전 #336699와 섞여 보이던 것을 로고 색으로 통일했습니다. 회색은 Tailwind
-   slate(푸른 회색) 대신 Flowbite의 중립 회색(gray). javaboard의 색 변수(javaboard DEVELOPMENT.md "4" 사이트 테마)만 바꾸면
-   기본 화면의 회색·대표 색 클래스가 모두 따라옵니다. */
+/* 변수: 앞의 것들은 javaboard의 색 변수(javaboard DEVELOPMENT.md "4" 사이트 테마)라 기본 화면의 회색·대표 색 클래스가 모두 따라오고,
+   관리자 화면도 이것만 받아 씁니다. --twocpu-로 시작하는 것은 이 파일에서만: back 바깥 바탕, line 상자 테두리, edge 버튼 테두리,
+   field 입력칸과 표 머리 줄의 바탕, hover 마우스를 올린 버튼·메뉴의 바탕, shadow 상자 그림자.
+
+   flowbite-2cpu의 색: 대표 색은 2cpu 로고 글자(2cpu.co.kr)의 파란색 한 가지(--brand-<단계>, 600이 기본 #2e66d0, 500은 마우스를
+   올렸을 때, 700은 진한 글자, 50~200은 옅은 바탕·테두리). 예전 #336699와 섞여 보이던 것을 로고 색으로 통일했습니다. 회색은 Tailwind
+   slate(푸른 회색) 대신 Flowbite의 중립 회색(gray). */
 [data-theme="flowbite-2cpu"] {
     --brand-50: #eff4fd; --brand-100: #dfe9fb; --brand-200: #c3d5f7; --brand-300: #98b6f0;
     --brand-400: #6a93e6; --brand-500: #4479dc; --brand-600: #2e66d0; --brand-700: #2552ad;
@@ -102,114 +110,236 @@
     --jb-slate-400: #9ca3af; --jb-slate-500: #6b7280; --jb-slate-600: #4b5563; --jb-slate-700: #374151;
     --jb-slate-800: #1f2937; --jb-slate-900: #111827; --jb-slate-950: #030712;
     --rounded-box: 0.5rem; --rounded-btn: 0.5rem;
+    --twocpu-back: #f9fafb; --twocpu-line: #e5e7eb; --twocpu-edge: #e5e7eb; --twocpu-field: #f9fafb; --twocpu-hover: #f3f4f6;
+    --twocpu-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
-[data-theme="flowbite-2cpu"] body.bg-slate-100 { background-color: #f9fafb; }
-
-/* 카드: rounded-lg + 테두리 + 아주 옅은 그림자(Flowbite card). */
-[data-theme="flowbite-2cpu"] .rounded-2xl.ring-1,
-[data-theme="flowbite-2cpu"] .rounded-xl.ring-1 {
-    border-radius: 0.5rem;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+/* 2cpu-custom-01의 색: 로고의 남색(--twocpu-bar) 한 가지를 머리글 줄·바닥글·상자 제목·프로필 칸에, 누르는 글자와 고른 것은 같은
+   계열의 파랑(--brand-<단계>, 600이 링크 #2459b8, 700은 진한 글자, 50~200은 옅은 바탕·테두리). 회색도 남색이 조금 섞인 회색
+   (--jb-slate-<단계>: 100 가는 선, 200 줄·칸, 300 버튼·입력칸 테두리, 400 흐린 글자, 500 보조 글자, 900 본문). --jb-faint는
+   아이콘의 흐린 색, --twocpu-strip은 상자 제목 줄의 띠, --twocpu-bar-ink는 남색 위의 글자. */
+[data-theme="2cpu-custom-01"] {
+    --brand-50: #eef3fb; --brand-100: #dfe8f6; --brand-200: #c2d1ec; --brand-300: #7a9bdb;
+    --brand-400: #4a72c0; --brand-500: #3767c2; --brand-600: #2459b8; --brand-700: #1e4791;
+    --brand-800: #22345f; --brand-900: #1b2a4d; --brand-950: #131e38;
+    --jb-page: #ffffff; --jb-text: #1a2333; --jb-faint: #818ca1; --jb-error: #c9252c;
+    --jb-slate-50: #f4f7fb; --jb-slate-100: #e6ebf2; --jb-slate-200: #d5dce7; --jb-slate-300: #b9c3d2;
+    --jb-slate-400: #67748b; --jb-slate-500: #5a667a; --jb-slate-600: #465166; --jb-slate-700: #273248;
+    --jb-slate-800: #1f293b; --jb-slate-900: #1a2333; --jb-slate-950: #0f1624;
+    --rounded-box: 4px; --rounded-btn: 3px;
+    --twocpu-back: #e9edf3; --twocpu-line: #c9d1de; --twocpu-edge: #b9c3d2; --twocpu-field: #ffffff; --twocpu-hover: #f4f7fb;
+    --twocpu-shadow: none;
+    --twocpu-strip: #e1e8f3; --twocpu-bar: #22345f; --twocpu-bar-ink: #c9d4ec;
 }
-[data-theme="flowbite-2cpu"] .board-widget .font-semibold { letter-spacing: -0.01em; color: #111827; }
 
-/* 게시판 목록: 표 머리 줄은 회색 바탕. 글자는 코어 그대로 보통 굵기의 회색이라 글 제목이 먼저 보임. */
-[data-theme="flowbite-2cpu"] .md\:grid.bg-slate-50.border-b { background-color: #f9fafb; letter-spacing: 0.02em; }
-[data-theme="flowbite-2cpu"] .article-row > .grid:hover { background-color: #f9fafb; }
+/* --- 두 테마가 함께 쓰는 부품 모양 --- */
+
+[data-theme*="2cpu"] body.bg-slate-100 { background-color: var(--twocpu-back); }
+
+/* 카드: 둥근 정도와 테두리·그림자(Flowbite card)는 변수로. */
+[data-theme*="2cpu"] .rounded-2xl.ring-1,
+[data-theme*="2cpu"] .rounded-xl.ring-1 {
+    border-radius: var(--rounded-box);
+    border: 1px solid var(--twocpu-line);
+    box-shadow: var(--twocpu-shadow);
+}
+
+/* 게시판 목록의 표 머리 줄: 글자는 코어 그대로 보통 굵기의 회색이라 글 제목이 먼저 보임. */
+[data-theme*="2cpu"] .md\:grid.bg-slate-50.border-b { background-color: var(--twocpu-field); letter-spacing: 0.02em; }
+[data-theme*="2cpu"] .article-row > .grid:hover { background-color: var(--jb-slate-50); }
 
 /* 배지: 모서리 4px의 사각 배지(Flowbite badge), 레벨은 회색. */
-[data-theme="flowbite-2cpu"] .rounded.bg-slate-100.px-1 { border-radius: 0.25rem; background-color: #f3f4f6; color: #1f2937; }
+[data-theme*="2cpu"] .rounded.bg-slate-100.px-1 { border-radius: 0.25rem; background-color: var(--jb-slate-100); color: var(--jb-slate-800); }
 
-/* 버튼: 보조(흰 바탕·회색 테두리). 누르면 Flowbite처럼 옅은 링. 대표 색 버튼은 바로 아래. */
-[data-theme="flowbite-2cpu"] .rounded-lg.border.border-slate-300:not(input):not(select):not(textarea),
-[data-theme="flowbite-2cpu"] .scrap-button,
-[data-theme="flowbite-2cpu"] .report-link {
-    background-color: #fff;
-    border-color: #e5e7eb;
-    color: #111827;
+/* 버튼: 보조(흰 바탕·회색 테두리). 대표 색 버튼은 바로 아래. */
+[data-theme*="2cpu"] .rounded-lg.border.border-slate-300:not(input):not(select):not(textarea),
+[data-theme*="2cpu"] .scrap-button,
+[data-theme*="2cpu"] .report-link {
+    background-color: var(--jb-page);
+    border-color: var(--twocpu-edge);
+    color: var(--jb-slate-900);
     font-weight: 500;
 }
-[data-theme="flowbite-2cpu"] .rounded-lg.border.border-slate-300:not(input):not(select):not(textarea):hover,
-[data-theme="flowbite-2cpu"] .scrap-button:hover,
-[data-theme="flowbite-2cpu"] .report-link:hover { background-color: #f3f4f6; color: var(--brand-700); }
+[data-theme*="2cpu"] .rounded-lg.border.border-slate-300:not(input):not(select):not(textarea):hover,
+[data-theme*="2cpu"] .scrap-button:hover,
+[data-theme*="2cpu"] .report-link:hover { background-color: var(--twocpu-hover); color: var(--brand-700); }
 /* 키보드 초점(Tab): 테두리 버튼도 머리글 아이콘처럼 대표 색 선으로 또렷하게(마우스로 누를 때는 보이지 않음). 글자를 쓰는
    칸(:read-write)과 고르는 칸(select)은 마우스로 눌러도 :focus-visible이라 빼고, 아래 "누른 입력칸"의 옅은 선 하나만 둡니다. */
-[data-theme="flowbite-2cpu"] .rounded-lg.border:not(:read-write, select):focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
+[data-theme*="2cpu"] .rounded-lg.border:not(:read-write, select):focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
 /* 대표 색 버튼(글쓰기, 댓글 등록, 로그인 등): 다른 버튼과 같은 모양은 javaboard 기본이 정하고, 여기서는 테두리만 이 테마의
-   보조 버튼과 같은 옅은 회색으로 맞춥니다(고른 탭·눌린 버튼은 javaboard 기본의 옅은 대표 색 그대로). */
-[data-theme="flowbite-2cpu"] a.bg-indigo-600:not([aria-current]), [data-theme="flowbite-2cpu"] button.bg-indigo-600:not([aria-pressed="true"]) {
-    box-shadow: inset 0 0 0 1px var(--jb-slate-200);
+   보조 버튼과 같은 회색으로 맞춥니다(고른 탭·눌린 버튼은 javaboard 기본의 옅은 대표 색 그대로). */
+[data-theme*="2cpu"] a.bg-indigo-600:not([aria-current]), [data-theme*="2cpu"] button.bg-indigo-600:not([aria-pressed="true"]) {
+    box-shadow: inset 0 0 0 1px var(--twocpu-edge);
 }
 
 /* 목록 아래 검색 버튼: 검은 버튼 대신 옆 입력칸과 어울리는 보조 버튼(쪽의 주 버튼은 글쓰기 하나). */
-[data-theme="flowbite-2cpu"] .list-search button[type="submit"] {
-    background-color: #fff;
-    border: 1px solid #d1d5db;
-    color: #374151;
+[data-theme*="2cpu"] .list-search button[type="submit"] {
+    background-color: var(--jb-page);
+    border: 1px solid var(--jb-slate-300);
+    color: var(--jb-slate-700);
 }
-[data-theme="flowbite-2cpu"] .list-search button[type="submit"]:hover { background-color: #f3f4f6; color: var(--brand-700); }
-[data-theme="flowbite-2cpu"] .vote-up,
-[data-theme="flowbite-2cpu"] .vote-down { border-radius: 0.5rem; }
+[data-theme*="2cpu"] .list-search button[type="submit"]:hover { background-color: var(--twocpu-hover); color: var(--brand-700); }
+[data-theme*="2cpu"] .vote-up,
+[data-theme*="2cpu"] .vote-down { border-radius: var(--rounded-btn); }
 
-/* 입력칸: 회색 바탕, 테두리 회색(Flowbite input). field-box는 이름표를 함께 담는 칸(쪽지 받는 사람). */
-[data-theme="flowbite-2cpu"] input.border-slate-300,
-[data-theme="flowbite-2cpu"] select.border-slate-300,
-[data-theme="flowbite-2cpu"] textarea.border-slate-300,
-[data-theme="flowbite-2cpu"] .field-box {
-    background-color: #f9fafb;
-    border-color: #d1d5db;
-    color: #111827;
+/* 입력칸(Flowbite input). field-box는 이름표를 함께 담는 칸(쪽지 받는 사람). */
+[data-theme*="2cpu"] input.border-slate-300,
+[data-theme*="2cpu"] select.border-slate-300,
+[data-theme*="2cpu"] textarea.border-slate-300,
+[data-theme*="2cpu"] .field-box {
+    background-color: var(--twocpu-field);
+    border-color: var(--jb-slate-300);
+    color: var(--jb-slate-900);
 }
 /* 누른 입력칸: 굵기는 그대로 두고 선만 옅은 대표 색으로(링·바깥 선 없음, 쓰는 자리는 커서가 알려 줌). 테두리를 바깥 상자가
    그리는 칸(받는 사람, 돋보기로 여는 검색, 본문 편집기)도 같습니다. */
-[data-theme="flowbite-2cpu"] :is(input, select, textarea).border:focus,
-[data-theme="flowbite-2cpu"] .field-box:focus-within,
-[data-theme="flowbite-2cpu"] #search-fold > .border:focus-within,
-[data-theme="flowbite-2cpu"] .rich-editor:focus-within,
-[data-theme="flowbite-2cpu"] .rich-ask-input:focus {
+[data-theme*="2cpu"] :is(input, select, textarea).border:focus,
+[data-theme*="2cpu"] .field-box:focus-within,
+[data-theme*="2cpu"] #search-fold > .border:focus-within,
+[data-theme*="2cpu"] .rich-editor:focus-within,
+[data-theme*="2cpu"] .rich-ask-input:focus {
     border-color: var(--brand-300);
     box-shadow: none;
 }
-[data-theme="flowbite-2cpu"] :is(.border, .rich-ask-input):read-write:focus { outline: 2px solid transparent; }
+[data-theme*="2cpu"] :is(.border, .rich-ask-input):read-write:focus { outline: 2px solid transparent; }
 
 /* 페이지 번호: 테두리로 이어 붙인 한 줄(Flowbite pagination). 지금 쪽은 옅은 대표 색. */
-[data-theme="flowbite-2cpu"] .board-pagination { gap: 0; }
-[data-theme="flowbite-2cpu"] .board-pagination > a,
-[data-theme="flowbite-2cpu"] .board-pagination > span {
-    border: 1px solid #d1d5db;
+[data-theme*="2cpu"] .board-pagination { gap: 0; }
+[data-theme*="2cpu"] .board-pagination > a,
+[data-theme*="2cpu"] .board-pagination > span {
+    border: 1px solid var(--jb-slate-300);
     border-radius: 0;
     margin-left: -1px;
-    background-color: #fff;
-    color: #6b7280;
+    background-color: var(--jb-page);
+    color: var(--jb-slate-500);
     font-weight: 500;
 }
-[data-theme="flowbite-2cpu"] .board-pagination > :first-child { border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem; margin-left: 0; }
-[data-theme="flowbite-2cpu"] .board-pagination > :last-child { border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem; }
-[data-theme="flowbite-2cpu"] .board-pagination > a:hover { background-color: #f3f4f6; color: #374151; }
-[data-theme="flowbite-2cpu"] .board-pagination > [aria-current="page"] {
+[data-theme*="2cpu"] .board-pagination > :first-child { border-top-left-radius: var(--rounded-btn); border-bottom-left-radius: var(--rounded-btn); margin-left: 0; }
+[data-theme*="2cpu"] .board-pagination > :last-child { border-top-right-radius: var(--rounded-btn); border-bottom-right-radius: var(--rounded-btn); }
+[data-theme*="2cpu"] .board-pagination > a:hover { background-color: var(--twocpu-hover); color: var(--jb-slate-700); }
+[data-theme*="2cpu"] .board-pagination > [aria-current="page"] {
     background-color: var(--brand-50);
     color: var(--brand-600);
     position: relative;
     z-index: 1;
-    border-color: #d1d5db;
+    border-color: var(--jb-slate-300);
 }
 
-/* 오른쪽 메뉴: Flowbite sidebar 항목(모서리 8px, 마우스를 올리면 회색 바탕). */
-[data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md { border-radius: 0.5rem; padding: 0.375rem 0.5rem; color: #111827; }
-[data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md:hover { background-color: #f3f4f6; color: var(--brand-700); }
+/* 오른쪽 메뉴: Flowbite sidebar 항목(마우스를 올리면 옅은 바탕). */
+[data-theme*="2cpu"] #board-menu a.block.rounded-md { border-radius: var(--rounded-btn); color: var(--jb-slate-900); }
+[data-theme*="2cpu"] #board-menu a.block.rounded-md:hover { background-color: var(--twocpu-hover); color: var(--brand-700); }
 /* 지금 보고 있는 게시판(코어가 aria-current="page"를 붙임): 옅은 대표 색 바탕, 대표 색 굵은 글자. */
-[data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md[aria-current="page"] { background-color: var(--brand-100); color: var(--brand-700); font-weight: 600; }
-/* 메뉴의 묶음 제목(그룹 이름, "부가기능")은 작은 글자(12px)로, 굵기는 다른 상자 제목(코어 .box-title)과 같게. 흐린 회색은 코어 그대로. */
-[data-theme="flowbite-2cpu"] #board-menu p { font-size: var(--jb-mark-size); font-weight: 400; letter-spacing: 0; }
+[data-theme*="2cpu"] #board-menu a.block.rounded-md[aria-current="page"] { background-color: var(--brand-100); color: var(--brand-700); font-weight: 600; }
+/* 메뉴의 묶음 제목(그룹 이름, "부가기능")은 작은 글자(12px)에 보통 굵기로. 흐린 회색은 코어 그대로. */
+[data-theme*="2cpu"] #board-menu p { font-size: var(--jb-mark-size); font-weight: 400; letter-spacing: 0; }
 
-/* 같은 그룹 게시판 알약 줄(휴대폰): Flowbite pills, 모서리 8px. */
-[data-theme="flowbite-2cpu"] .board-tabs a,
-[data-theme="flowbite-2cpu"] .board-tabs span { border-radius: 0.5rem; }
+/* 같은 그룹 게시판 줄(휴대폰): Flowbite pills. */
+[data-theme*="2cpu"] .board-tabs a,
+[data-theme*="2cpu"] .board-tabs span { border-radius: var(--rounded-btn); }
 
-/* 바로가기 아이콘: 카드와 같은 모양, 마우스를 올리면 회색 바탕. */
-[data-theme="flowbite-2cpu"] .quick-icon:hover { background-color: #f3f4f6; }
+/* 바로가기 아이콘: 마우스를 올리면 옅은 바탕. */
+[data-theme*="2cpu"] .quick-icon:hover { background-color: var(--twocpu-hover); }
 
+/* --- flowbite-2cpu에만 있는 모양 --- */
+
+[data-theme="flowbite-2cpu"] .board-widget .font-semibold { letter-spacing: -0.01em; color: #111827; }
+[data-theme="flowbite-2cpu"] #board-menu a.block.rounded-md { padding: 0.375rem 0.5rem; }
 /* 머리글·바닥글: Flowbite navbar/footer처럼 흰 바탕에 회색 줄. */
 [data-theme="flowbite-2cpu"] .twocpu-header { border-bottom-color: #e5e7eb; }
 [data-theme="flowbite-2cpu"] .twocpu-footer { border-top-color: #e5e7eb; }
+
+/* --- 2cpu-custom-01에만 있는 모양 --- */
+
+/* 머리글은 흰 바탕 아래 남색 줄, 바닥글은 남색 바탕에 옅은 글자(휴대폰 메뉴 안의 "사이트 정보"는 흰 바탕 그대로). */
+[data-theme="2cpu-custom-01"] .twocpu-header { border-bottom: 3px solid var(--twocpu-bar); }
+[data-theme="2cpu-custom-01"] .twocpu-footer { border-top: 0; background-color: var(--twocpu-bar); }
+[data-theme="2cpu-custom-01"] .twocpu-footer :is(div, p, a, li, span) { color: var(--twocpu-bar-ink); }
+[data-theme="2cpu-custom-01"] .twocpu-footer a:hover { color: #fff; }
+
+/* 상자 제목은 남색으로 굵게. */
+[data-theme="2cpu-custom-01"] .box-title { font-weight: 700; color: var(--twocpu-bar); }
+
+/* 상자의 제목 줄: 상자 맨 위에 옅은 바탕의 띠(첫 화면 상자, 마이페이지, 출석체크·회원순위, 댓글). 코어가 상자의 첫 줄에 두는 제목
+   (.box-title이 밑줄 있는 줄이거나 그 줄 안에 있음, 댓글 수가 든 제목)에 기대므로, 새 상자도 같은 모양이면 저절로 띠가 됩니다. */
+[data-theme="2cpu-custom-01"] .ring-1 > :is(.box-title.border-b, .border-b:has(> .box-title), .box-title:has(> .comment-count)) {
+    display: flex; align-items: center; column-gap: 0.25rem; min-height: 2.4rem; padding: 0 1rem;
+    border-bottom: 1px solid var(--twocpu-line); background: var(--twocpu-strip);
+    border-radius: calc(var(--rounded-box) - 1px) calc(var(--rounded-box) - 1px) 0 0;
+}
+[data-theme="2cpu-custom-01"] .my-info > .box-title.border-b { margin: 0 0 0.5rem; }
+@media (min-width: 640px) {
+    /* 아래 내용의 왼쪽 여백(sm:px-5)과 같게 */
+    [data-theme="2cpu-custom-01"] .ring-1 > :is(.box-title.border-b, .border-b:has(> .box-title), .box-title:has(> .comment-count)) { padding: 0 1.25rem; }
+}
+
+/* 첫 화면 상자(최근 게시글·인기글, 게시판마다의 새 글)와 마이페이지 상자: 띠 아래에 30px 줄의 글 목록. */
+[data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) { padding: 0; }
+[data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) > .border-b { padding: 0 14px; }
+[data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) > :not(.border-b) { margin: 0; padding: 7px 14px 8px; }
+@media (min-width: 1024px) {
+    [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) > ul > li { margin: 0; }
+    [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) > ul > li > a { min-height: 2rem; padding-top: 0; padding-bottom: 0; }
+}
+@media (min-width: 768px) {
+    /* 글쓴이(폭은 글 목록과 같음)와 시각은 세로줄이 맞게, 게시판 이름은 제목 바로 뒤에. 지난해 글의 날짜(2025-12-25)는 길어서 그만큼 넓어짐. */
+    [data-theme="2cpu-custom-01"] .recent-board { margin-right: auto; }
+    [data-theme="2cpu-custom-01"] .recent-board + span { width: 7rem; margin-left: 1rem; }
+    [data-theme="2cpu-custom-01"] :is(.recent-board + span + span, .board-widget > ul > li > a > :last-child) { min-width: 2.8rem; text-align: right; white-space: nowrap; }
+}
+
+/* 넓은 화면의 글 목록·글 보기·글쓰기 등: 상자 위에 있는 게시판 이름 줄도 첫 화면 상자와 같은 띠로, 아래 상자에 붙임. 띠의 높이가 같아
+   목록과 글 사이를 오갈 때 상자 자리가 그대로임. 코어 board/list-box.html의 머리와 상자, 그 밖의 쪽은 상자 바로 앞의 제목에 기댑니다. */
+@media (min-width: 1024px) {
+    [data-theme="2cpu-custom-01"] :is(.board-list-box > header, #content > .box-title.w-fit) {
+        margin: 0; min-height: 2.4rem; padding: 0 14px 0 1.25rem; border: 1px solid var(--twocpu-line); border-bottom: 0;
+        border-radius: var(--rounded-box) var(--rounded-box) 0 0; background: var(--twocpu-strip);
+    }
+    [data-theme="2cpu-custom-01"] #content > .box-title.w-fit { display: flex; align-items: center; width: auto; }
+    [data-theme="2cpu-custom-01"] .board-list-box > header .board-total { color: var(--jb-slate-500); }
+    [data-theme="2cpu-custom-01"] #content .board-list-box > .board-list-paper,
+    [data-theme="2cpu-custom-01"] #content > .box-title.w-fit + * { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+}
+
+/* 사이드바: 로그인 버튼(방문자)이나 프로필 카드(회원)와 바로 아래 바로가기(출석체크·회원순위·미니 게임)를 한 상자로 붙임. */
+[data-theme="2cpu-custom-01"] #login-card { padding: 14px; border: 1px solid var(--twocpu-line); border-radius: var(--rounded-box); background: var(--jb-page); }
+[data-theme="2cpu-custom-01"] #profile-card { padding: 12px 14px 8px; }
+[data-theme="2cpu-custom-01"] #site-sidebar > :is(#login-card, #profile-card):has(+ #quick-icons) { margin-bottom: 0; border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+/* 로그인 버튼: 남색 테두리에 굵은 글자(채우지 않음). */
+[data-theme="2cpu-custom-01"] #login-card > a.bg-indigo-600:not([aria-current]) { box-shadow: inset 0 0 0 1px var(--twocpu-bar); font-weight: 700; }
+/* 프로필 칸: 아이콘이 없는 회원의 첫 글자를 남색 네모에(사이드바, 마이페이지). */
+[data-theme="2cpu-custom-01"] :is(#profile-card span.rounded-xl, .my-face-letter.font-bold) { border-radius: var(--rounded-btn); background-color: var(--twocpu-bar); color: #fff; }
+[data-theme="2cpu-custom-01"] #profile-card span.rounded-xl { width: 40px; height: 40px; font-size: var(--jb-text-size); }
+/* 바로가기: 칸 나눈 띠. 셋이면(미니 게임) 그림 아래에 이름. 띠 위에서는 흐린 아이콘을 띠의 바탕만큼 조금 진하게. */
+[data-theme="2cpu-custom-01"] #site-sidebar > #quick-icons {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0;
+    border: 1px solid var(--twocpu-line); border-radius: var(--rounded-box); background: var(--twocpu-strip);
+}
+[data-theme="2cpu-custom-01"] #site-sidebar > :is(#login-card, #profile-card) + #quick-icons { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon {
+    flex-direction: row; justify-content: center; gap: 5px; width: auto; min-height: 2.4rem; padding: 0.25rem 0;
+    border: 0; border-radius: 0; box-shadow: none; background: none;
+}
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:is(:hover, :focus-visible) { background: var(--jb-page); }
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon + .quick-icon { border-left: 1px solid var(--twocpu-line); }
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon > svg { width: 1.2rem; height: 1.2rem; }
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:not(:hover, :focus-visible) > svg { color: #717d94; }
+[data-theme="2cpu-custom-01"] #quick-icons:has(> :nth-child(3)) > .quick-icon { flex-direction: column; gap: 2px; padding: 0.4rem 0; }
+@media (max-width: 1023.98px) {
+    /* 휴대폰의 방문자: 로그인 버튼은 머리글에 있어 바로가기만 남으므로 온전한 흰 상자로. */
+    [data-theme="2cpu-custom-01"] #site-sidebar > #login-card + #quick-icons { border-radius: var(--rounded-box); background: var(--jb-page); }
+}
+
+/* 좁은 사이드바의 메뉴: 한 줄에 게시판 둘(이름이 길면 한 줄을 다 씀), 묶음 사이에 옅은 선. */
+@media (min-width: 1024px) {
+    [data-theme="2cpu-custom-01"] #board-menu { padding: 4px 14px 6px; }
+    [data-theme="2cpu-custom-01"] #board-menu > div { margin: 0; padding: 7px 0 6px; }
+    [data-theme="2cpu-custom-01"] #board-menu > div + div { border-top: 1px solid var(--jb-slate-100); }
+    [data-theme="2cpu-custom-01"] #board-menu ul { display: flex; flex-wrap: wrap; margin: 0; }
+    [data-theme="2cpu-custom-01"] #board-menu li { flex: 0 0 auto; min-width: 50%; margin: 0; }
+    [data-theme="2cpu-custom-01"] #board-menu a.block { margin: 0 6px 0 -6px; padding: 0.2rem 6px; }
+}
+
+/* 배지는 더 각지게, 검색 버튼은 테두리 하나만, 코어가 모서리를 숫자로 적은 곳(이름 넣는 칸, 되묻는 상자)도 이 테마의 모서리로. */
+[data-theme="2cpu-custom-01"] .rounded.bg-slate-100.px-1 { border-radius: 2px; color: var(--jb-slate-700); }
+[data-theme="2cpu-custom-01"] .list-search button[type="submit"] { box-shadow: none; }
+[data-theme="2cpu-custom-01"] .name-box { border-radius: var(--rounded-btn); }
+[data-theme="2cpu-custom-01"] :is(.ask-box, .rich-ask) { border-radius: var(--rounded-box); }
