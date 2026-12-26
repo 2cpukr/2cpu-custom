@@ -39,8 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 2cpu-custom-01 테마의 상자가 반듯합니다(custom.css): 상자마다 제목이 같은 높이의 옅은 띠에 있고, 최근 게시글의 글쓴이와 시각은 세로줄이
- * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 로그인과 바로가기가 한 상자이고, 어느 화면에도 눈부신 흰 면이
- * 없습니다. 코어 화면의 클래스에 기대는 모양이라 코어가 바뀌면 여기서 실패합니다. 먼저 있던 테마 flowbite-2cpu는 자기 모양 그대로입니다. 아이디는 "browser-box-", 게시판 코드는 "box_"로 시작.
+ * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 글 목록의 줄이 낮고, 로그인과 바로가기가 한 상자이고, 어느
+ * 화면에도 눈부신 흰 면이 없습니다. 코어 화면의 클래스에 기대는 모양이라 코어가 바뀌면 여기서 실패합니다. 먼저 있던 테마 flowbite-2cpu는 자기 모양 그대로입니다. 아이디는 "browser-box-", 게시판 코드는 "box_"로 시작.
  */
 @BrowserTest
 class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
@@ -286,6 +286,26 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                     const paper = document.querySelector(box).getBoundingClientRect();
                     return `${at(words.getBoundingClientRect())} ${at(paper)} ${Math.round(paper.width)}`;
                 }""", List.of(name, box));
+    }
+
+    /** 글 목록의 한 줄은 34px이고 제목이 길어도 같습니다. 먼저 있던 테마는 코어의 줄(41px) 그대로입니다. */
+    @Test
+    void aLineOfAListIsLowAndTheEarlierThemeKeepsItsOwn() {
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
+        for (var list : List.of(LIST, "/boards/box_two", "/recent")) {
+            page.navigate(list);
+            assertThat(lineHeights()).as(list).allSatisfy(height -> assertThat(height).isBetween(32, 35));
+        }
+        page.evaluate("document.documentElement.dataset.theme = 'flowbite-2cpu'");
+        assertThat(lineHeights()).allSatisfy(height -> assertThat(height).isBetween(39, 43));
+    }
+
+    /** 목록에 있는 줄마다의 높이(1px 미만은 버림). */
+    @SuppressWarnings("unchecked")
+    private List<Integer> lineHeights() {
+        var heights = (List<Integer>) page.locator(".article-row").evaluateAll("rows => rows.map(row => Math.floor(row.getBoundingClientRect().height))");
+        assertThat(heights).isNotEmpty();
+        return heights;
     }
 
     /** 지난해 글의 긴 날짜(2025-12-25)가 섞여도 두 줄로 꺾이지 않고 오른쪽 끝이 맞습니다. */
