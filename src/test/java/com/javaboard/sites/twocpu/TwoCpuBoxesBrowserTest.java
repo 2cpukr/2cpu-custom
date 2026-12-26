@@ -9,15 +9,29 @@ import com.javaboard.domain.member.User;
 import com.javaboard.domain.security.AclPermission;
 import com.javaboard.domain.security.AclPolicy;
 import com.javaboard.domain.security.AclSubjectType;
+import com.javaboard.service.member.icon.MemberIconSettings;
 import com.javaboard.support.BrowserTest;
 import com.javaboard.support.BrowserTestSupport;
+import com.javaboard.support.SiteAddresses;
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.options.FilePayload;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -25,8 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 2cpu-custom-01 테마의 상자가 반듯합니다(custom.css): 상자마다 제목이 같은 높이의 옅은 띠에 있고, 최근 게시글의 글쓴이와 시각은 세로줄이
- * 맞고, 글 목록과 글 보기는 상자가 같은 자리에 있고, 글 목록의 줄이 낮고, 로그인과 바로가기가 한 상자입니다. 코어 화면의 클래스에 기대는
- * 모양이라 코어가 바뀌면 여기서 실패합니다. 먼저 있던 테마 flowbite-2cpu는 자기 모양 그대로입니다. 아이디는 "browser-box-", 게시판 코드는 "box_"로 시작.
+ * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 글 목록의 줄이 낮고, 로그인과 바로가기가 한 상자이고, 어느
+ * 화면에도 눈부신 흰 면이 없습니다. 코어 화면의 클래스에 기대는 모양이라 코어가 바뀌면 여기서 실패합니다. 먼저 있던 테마 flowbite-2cpu는 자기 모양 그대로입니다. 아이디는 "browser-box-", 게시판 코드는 "box_"로 시작.
  */
 @BrowserTest
 class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
@@ -35,12 +49,17 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
     private static final String MEMBER = "browser-box-member";
     private static final String PASSWORD = "Br0wser!box";
     private static final String LIST = "/boards/box_one";
+    /** 테마의 바탕색(--jb-page #f5f7fa). */
+    private static final Color GROUND = new Color(245, 247, 250);
 
     @Autowired
     private TransactionTemplate transactions;
 
     @Autowired
     private EntityManager entityManager;
+
+    @Autowired
+    private ApplicationContext application;
 
     private String post;
 
@@ -106,6 +125,155 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         var list = place("#board-title a", ".board-list-paper");
         page.navigate(post);
         assertThat(place("#content > .board-name-link", "#content > article")).isEqualTo(list);
+    }
+
+    /** 상자 제목과 그 아래 글이 어느 쪽에서나 같은 자리에서 시작해, 첫 화면과 글 사이를 오갈 때 글자가 옆으로 움직이지 않습니다. */
+    @ParameterizedTest
+    @ValueSource(ints = {1280, 390})
+    void theWordsOfEveryPageBeginOnOneLine(int width) {
+        openPage(new Browser.NewContextOptions().setViewportSize(width, 800));
+        signInAs(MEMBER, PASSWORD);
+        var begins = begin("#recent-posts-title");
+        assertThat(begin("#recent-posts .post-title")).as("a newest post").isEqualTo(begins);
+        assertThat(begin("[data-board=box_one] .post-title")).as("a board's post").isEqualTo(begins);
+        page.navigate(post);
+        assertThat(begin("#content > article h1")).as("post").isEqualTo(begins);
+        assertThat(begin("#comments-title")).as("comments").isEqualTo(begins);
+        page.navigate("/my");
+        assertThat(begin("#content .box-title")).as("my page").isEqualTo(begins);
+        page.navigate("/search?q=box");
+        assertThat(begin("#search-title")).as("search").isEqualTo(begins);
+        if (width == 1280) {
+            page.navigate(LIST);
+            assertThat(begin("#board-title a")).as("list").isEqualTo(begins);
+        }
+    }
+
+    /** 글자가 시작하는 자리(왼쪽 끝에서 몇 px). */
+    private Object begin(String selector) {
+        return page.locator(selector).first().evaluate("""
+                part => {
+                    const words = document.createRange();
+                    words.selectNodeContents(part);
+                    return String(Math.round(words.getBoundingClientRect().left * 10) / 10);
+                }""");
+    }
+
+    /** 짧은 쪽에도 스크롤 막대의 자리가 바탕색으로 있어 창의 오른쪽 끝이 그대로이고, 약관을 여는 동안에는 뒤 화면이 멈춥니다. */
+    @Test
+    void theRightEdgeOfTheWindowIsTheSameOnAShortPage() {
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 2000));
+        page.navigate("/register");
+        var window = page.locator("html");
+        assertThat(window).hasCSS("overflow-y", "scroll");
+        assertThat(window).hasCSS("background-color", "rgb(245, 247, 250)");
+        page.locator("[data-policy-dialog]").first().click();
+        // 창에 스크롤을 두면 body의 overflow: hidden이 뒤 화면을 멈추지 못합니다.
+        assertThat(window).hasCSS("overflow-y", "visible");
+        page.locator(".policy-dialog [data-close]").first().click();
+        assertThat(window).hasCSS("overflow-y", "scroll");
+    }
+
+    /** 제목 아래에 검색칸이 이어지는 검색 화면은 제목만 띠에 있고, 검색칸은 띠 아래에 온전한 너비로 있습니다. */
+    @ParameterizedTest
+    @ValueSource(ints = {1280, 390})
+    void theSearchScreenHasOnlyItsTitleOnTheStrip(int width) {
+        openPage(new Browser.NewContextOptions().setViewportSize(width, 800));
+        page.navigate("/");
+        var strip = strip("#recent-posts > :first-child");
+        page.navigate("/search?q=box");
+        assertThat(strip("#search-title")).isEqualTo(strip);
+        assertThat((Boolean) page.evaluate("""
+                () => {
+                    const [title, form, box] = ["#search-title", "#search-title + form", "#content section"]
+                        .map(part => document.querySelector(part).getBoundingClientRect());
+                    return form.top >= title.bottom + 8 && form.width > box.width - 60 && Math.abs(title.width - box.width) < 3;
+                }""")).isTrue();
+    }
+
+    /** 어느 화면에도 흰 면이 없습니다(닫혀 있는 창 포함): 상자, 머리글, 버튼, 입력칸이 모두 바깥 바탕과 같은 옅은 색. 새 화면은 저절로 들어감. */
+    @ParameterizedTest
+    @ValueSource(strings = {"visitor", "member"})
+    void noScreenHasAWhiteSurface(String who) {
+        for (var feature : List.of("point.enabled", "point.gift_enabled", "minigame.snail.enabled", "member.collection_enabled",
+                "site.collection_enabled")) {
+            siteSettings().put(feature, "true");
+        }
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
+        if (who.equals("member")) {
+            signInAs(MEMBER, PASSWORD);
+        }
+        // 없는 것을 찾는 주소는 404로 답하는 사이트의 안내 화면입니다.
+        expectStatus(404);
+        expectStatus(406);
+        var addresses = new ArrayList<>(SiteAddresses.screens(application, false));
+        addresses.addAll(List.of(LIST, post, "/search?q=box"));
+        var white = new ArrayList<String>();
+        for (var address : addresses) {
+            var answer = page.navigate(address);
+            if (answer != null && answer.headers().getOrDefault("content-type", "").startsWith("text/html")) {
+                for (var surface : (List<?>) page.evaluate(WHITE)) {
+                    white.add(address + ": " + surface);
+                }
+            }
+        }
+        assertThat(white).isEmpty();
+    }
+
+    /** 바탕이 흰 부분. 화면에 없는 입력칸과 다른 테마의 색을 보이는 견본(글 모음 꾸미기)은 뺍니다. */
+    private static final String WHITE = """
+            () => {
+                const paint = document.createElement("canvas").getContext("2d", {willReadFrequently: true});
+                return [...document.querySelectorAll("*")].filter(part => {
+                    paint.clearRect(0, 0, 1, 1);
+                    paint.fillStyle = getComputedStyle(part).backgroundColor;
+                    paint.fillRect(0, 0, 1, 1);
+                    const [red, green, blue, seen] = paint.getImageData(0, 0, 1, 1).data;
+                    return seen > 100 && Math.min(red, green, blue) > 250
+                        && !part.matches("[hidden], input[type=file], body [data-theme] *");
+                }).map(part => part.outerHTML.slice(0, 120));
+            }""";
+
+    /** 바탕이 흰 닉네임 아이콘은 흰 네모로 뜨지 않고 상자의 바탕색으로 비칩니다. */
+    @Test
+    void aWhiteIconTakesTheGroundOfItsBox() throws IOException {
+        siteSettings().put(MemberIconSettings.ENABLED_KEY, "true");
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
+        signInAs(MEMBER, PASSWORD);
+        page.navigate("/my/profile?edit=icon");
+        page.locator("#icon-file").setInputFiles(new FilePayload("icon.png", "image/png", whitePicture()));
+        page.locator("#save-icon").click();
+        page.waitForURL("**/my/profile?saved");
+        assertThat(middle(page.locator("#profile-card .profile-icon"))).as("own card").isEqualTo(GROUND);
+        assertThat(middle(page.locator(".my-face:visible > img"))).as("own page").isEqualTo(GROUND);
+        page.navigate(post);
+        assertThat(middle(page.locator("article .member-icon").first())).as("a post's author").isEqualTo(GROUND);
+    }
+
+    private static byte[] whitePicture() throws IOException {
+        var picture = new BufferedImage(160, 40, BufferedImage.TYPE_INT_RGB);
+        var pen = picture.createGraphics();
+        pen.setColor(Color.WHITE);
+        pen.fillRect(0, 0, picture.getWidth(), picture.getHeight());
+        pen.dispose();
+        var out = new ByteArrayOutputStream();
+        ImageIO.write(picture, "png", out);
+        return out.toByteArray();
+    }
+
+    /** 화면에 보이는 그림 한가운데의 색. */
+    private static Color middle(Locator picture) throws IOException {
+        var seen = ImageIO.read(new ByteArrayInputStream(picture.screenshot()));
+        return new Color(seen.getRGB(seen.getWidth() / 2, seen.getHeight() / 2));
+    }
+
+    /** 휴대폰에서 옆으로 미는 같은 그룹의 게시판 버튼은 윗선이 잘리지 않습니다(선이 버튼 안쪽에 있음). */
+    @Test
+    void theBoardButtonsOnAPhoneHaveTheirWholeLine() {
+        openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
+        page.navigate(LIST);
+        assertThat(page.locator(".board-tabs a:not([aria-current])").first())
+                .hasCSS("box-shadow", "rgb(180, 191, 207) 0px 0px 0px 1px inset");
     }
 
     /** 게시판 이름의 글자와 그 아래 상자가 있는 자리. */
