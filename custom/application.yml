@@ -15,10 +15,10 @@ javaboard:
     # 옛 2cpu.co.kr에서 옮긴 아주 오래된 회원의 MySQL PASSWORD() 해시는 EUC-KR 연결로 만들어졌습니다(한글 비밀번호의 바이트).
     migrated-charset: EUC-KR
   site:
-    # 사이트 테마(관리자 > 사이트 설정 > 사이트 테마) 목록에 더하는 2cpu 테마: "아이디|이름". 색과 모양은 custom.css의
-    # [data-theme="flowbite-2cpu"]. 처음 시작할 때는 이 테마를 쓰고, 그 뒤로는 관리자 설정 값이 정합니다.
-    themes: "flowbite-2cpu|Flowbite 2cpu"
-    default-theme: flowbite-2cpu
+    # 사이트 테마(관리자 > 사이트 설정 > 사이트 테마) 목록에 더하는 2cpu 테마: "아이디|이름", 여럿이면 쉼표. 색과 모양은
+    # custom.css의 [data-theme="아이디"]. 처음 시작할 때는 default-theme을 쓰고, 그 뒤로는 관리자 설정 값이 정합니다.
+    themes: "2cpu-custom-01|2cpu-custom-01, flowbite-2cpu|Flowbite 2cpu"
+    default-theme: 2cpu-custom-01
 
 twocpu:
   # 옛 2cpu.co.kr(그누보드4) DB를 옮기는 변환기(MANUAL.md "옛 2cpu.co.kr 데이터 옮기기"). 평소에는 꺼져 있고, 켜고 기동하면

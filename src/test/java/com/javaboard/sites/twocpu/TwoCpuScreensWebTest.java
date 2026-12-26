@@ -1,5 +1,6 @@
 package com.javaboard.sites.twocpu;
 
+import com.javaboard.domain.board.Article;
 import com.javaboard.domain.board.Board;
 import com.javaboard.domain.board.BoardGroup;
 import com.javaboard.domain.board.BoardSettings;
@@ -16,6 +17,7 @@ import com.javaboard.repository.board.BoardRepository;
 import com.javaboard.repository.member.UserRepository;
 import com.javaboard.repository.security.AdminUserRepository;
 import com.javaboard.support.WebIntegrationTest;
+import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -65,11 +67,12 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         if (users.findByUsername("screens-member").isPresent()) {
             return;
         }
-        transactions.executeWithoutResult(status -> {
+        var writer = transactions.execute(status -> {
             var member = users.save(new User("screens-member", passwordEncoder.encode(PASSWORD)));
             entityManager.persist(new UserProfile(member, "화면회원"));
             adminUsers.save(new AdminUser(users.save(new User("screens-admin", passwordEncoder.encode(PASSWORD))),
                     AdminRole.SUPER_ADMIN));
+            return member;
         });
         var group = boardGroups.save(new BoardGroup("screens_group", "화면 그룹", 0, true));
         var open = boards.save(new Board(group, "screens_open",
@@ -81,6 +84,11 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
             aclPolicyRepository.save(AclPolicy.allow("BOARD", String.valueOf(open.getId()), permission, AclSubjectType.LEVEL, "1"));
             aclPolicyRepository.save(AclPolicy.allow("BOARD", String.valueOf(members.getId()), permission, AclSubjectType.LEVEL, "2"));
         }
+        transactions.executeWithoutResult(status -> {
+            var article = Article.post(open, writer, "화면을 볼 글", "본문입니다.", false);
+            entityManager.persist(article);
+            article.startThread();
+        });
     }
 
     @Test
@@ -91,9 +99,31 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         assertThat(html).satisfies(inOrder("id=\"site-header\"", "twocpu-header", "/site-ui/2cpu-logo",
                 "id=\"site-sidebar\"", "id=\"site-footer\"", "twocpu-footer"));
         assertThat(html).contains("/site-ui/custom-").containsOnlyOnce("id=\"site-sidebar\"");
-        var logo = get(browser(), "/site-ui/2cpu-logo.webp");
+        var logo = get(browser(), "/site-ui/2cpu-logo.svg");
         assertThat(logo.statusCode()).isEqualTo(200);
-        assertThat(logo.headers().firstValue("Content-Type")).contains("image/webp");
+        assertThat(logo.headers().firstValue("Content-Type")).contains("image/svg+xml");
+        // 그림 주소를 바로 열면 브라우저가 문서로 읽으므로 선과 색만 있음(스크립트·링크·글꼴 없음).
+        assertThat(logo.body()).startsWith("<svg ").doesNotContain("<script", "href", "<style", "<text", "<image");
+    }
+
+    /**
+     * custom.css의 상자 제목 띠와 세로줄은 코어 화면이 상자 첫 줄에 두는 제목(.box-title), 최근 게시글의 게시판 이름·글쓴이·시각 순서,
+     * 상자 바로 위의 게시판 이름에 기댑니다. 그려진 모양은 TwoCpuBoxesBrowserTest가 보고, 여기서는 코어의 PR 검사(브라우저 없이 돎)에서도
+     * 바뀐 것을 잡습니다.
+     */
+    @Test
+    void theCoreScreensKeepWhatTheBoxesLeanOn() throws Exception {
+        var newest = part(get(browser(), "/").body(), "recent-posts", "</section>");
+        assertThat(newest).containsPattern("border-b[^\"]*\">\\s*<h2 id=\"recent-posts-title\" class=\"box-title\"")
+                .containsPattern("class=\"recent-board [^>]*>[^<]*</span>\\s*<span class=\"(?s:.*?)</span></span>\\s*<span class=\"[^>]*>[0-9:-]+</span>\\s*</a>");
+        var list = get(browser(), "/boards/screens_open").body();
+        assertThat(list).containsPattern("class=\"board-list-box [^>]*>\\s*<header [^>]*>\\s*<h1 id=\"board-title\" class=\"[^\"]*box-title")
+                .contains("class=\"board-list-paper ");
+        var post = java.util.regex.Pattern.compile("/boards/screens_open/\\d+").matcher(list);
+        assertThat(post.find()).isTrue();
+        var view = get(browser(), post.group()).body();
+        assertThat(view).containsPattern("class=\"board-name-link box-title [^\"]*w-fit[^>]*>[^<]*</a>\\s*<article class=\"rounded-2xl")
+                .containsPattern("id=\"comments-title\" class=\"box-title[^>]*>[^<]*<span class=\"comment-count");
     }
 
     /** 카카오톡 같은 링크 미리보기에는 배너가 아니라 2cpu 로고 그림이 나옵니다. */
@@ -152,16 +182,17 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         var site = java.util.regex.Pattern.compile("href=\"(/site-ui/site-[^\"]+\\.css)\"").matcher(html);
         assertThat(custom.find()).isTrue();
         assertThat(site.find()).isTrue();
-        // 코어 화면이 대표 색 변수를 읽어야 2cpu 파란색이 버튼·링크에 함께 적용됨(코어 클래스 이름에 기대지 않음).
+        // 코어 화면이 대표 색 변수를 읽어야 2cpu 색이 버튼·링크에 함께 적용됨(코어 클래스 이름에 기대지 않음).
         assertThat(get(browser(), site.group(1)).body()).contains("var(--brand-600)");
         var css = get(browser(), custom.group(1)).body();
-        assertThat(css).contains("[data-theme=\"flowbite-2cpu\"] {", "--brand-600: #2e66d0;");
+        assertThat(css).contains("[data-theme=\"2cpu-custom-01\"] {", "--brand-600: #2459b8;",
+                "[data-theme=\"flowbite-2cpu\"] {", "--brand-600: #2e66d0;");
         // 대표 색 버튼(글쓰기 등)은 다른 버튼과 같은 모양(흰 바탕·회색 테두리·검정 글자). 대표 색 값은 변수로만 쓰고,
         // indigo는 그 버튼을 고르는 코어 클래스 이름(bg-indigo-600)으로만 나옴.
         assertThat(get(browser(), site.group(1)).body()).contains("button.bg-indigo-600{background-color:var(--jb-page)");
         assertThat(css.replace("bg-indigo-600", "")).doesNotContain("indigo");
-        // 2cpu 테마가 사이트 테마 목록에 있고, 처음 값이라 화면이 그 테마로 그려짐.
-        assertThat(html).contains("data-theme=\"flowbite-2cpu\"");
+        // 처음 값(custom/application.yml의 default-theme)이라 화면이 이 테마로 그려짐.
+        assertThat(html).contains("data-theme=\"2cpu-custom-01\"");
         // 넓은 화면 15px은 javaboard 기본(site.css)에 있음.
         assertThat(get(browser(), site.group(1)).body()).contains("html{font-size:15px}");
         // 본문 쪽 닉네임 앞의 회원 레벨 표시는 모두 숨김(사이드바 프로필 카드만 남김).
@@ -244,9 +275,26 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
     void theAdminPagesFollowThe2cpuThemesColours() throws Exception {
         // 관리자 화면은 custom.css를 읽지 않고, javaboard가 테마 규칙의 변수만 골라 보낸 것을 읽음.
         var login = get(browser(), "/admin/login").body();
-        assertThat(login).contains("data-theme=\"flowbite-2cpu\"", "/site-ui/admin-theme.css").doesNotContain("/site-ui/custom");
+        assertThat(login).contains("data-theme=\"2cpu-custom-01\"", "/site-ui/admin-theme.css").doesNotContain("/site-ui/custom");
         var css = get(browser(), "/site-ui/admin-theme.css").body();
-        assertThat(css).contains("[data-theme=\"flowbite-2cpu\"]{", "--brand-600:#2e66d0;").doesNotContain("font-size", "display");
+        assertThat(css).contains("[data-theme=\"2cpu-custom-01\"]{", "--brand-600:#2459b8;", "--rounded-box:4px;",
+                "[data-theme=\"flowbite-2cpu\"]{", "--brand-600:#2e66d0;").doesNotContain("font-size", "display");
+    }
+
+    /** 관리자 > 사이트 설정의 사이트 테마에 2cpu 테마 둘이 이름으로 있고, 고르면 회원 화면과 관리자 화면이 그 테마로 그려집니다. */
+    @Test
+    void theSettingsOfferBoth2cpuThemesAndTheChosenOneIsDrawn() throws Exception {
+        var settings = send(request("/api/admin/settings", "screens-admin", PASSWORD));
+        assertThat(JsonPath.<List<String>>read(settings.body(), "$[?(@.settingKey == 'site.theme')].choices[*].label"))
+                .contains("2cpu-custom-01 (사이트 테마)", "Flowbite 2cpu (사이트 테마)");
+        siteSettings().set("site.theme", "flowbite-2cpu");
+        try {
+            for (var path : List.of("/", "/admin/login")) {
+                assertThat(get(browser(), path).body()).as(path).contains("data-theme=\"flowbite-2cpu\"");
+            }
+        } finally {
+            siteSettings().restore();
+        }
     }
 
     /** html에서 id가 {@code id}인 요소가 시작하는 곳부터 {@code end}(처음 나오는 닫는 태그)까지. */

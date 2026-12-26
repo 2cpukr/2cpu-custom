@@ -138,8 +138,9 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
     }
 
     /**
-     * 사이드바에서 혼자 튀는 글자가 없습니다: 닉네임과 메뉴의 묶음 제목은 레벨처럼 작고(12px), 색·굵기는 닉네임은 목록의 글쓴이 이름, 묶음 제목은 본문의
-     * 상자 제목(코어 .box-title)과 같은 회색으로, 레벨은 옆의 아이콘(코어 .faint-icon)과 같은 흐린 톤으로 보입니다.
+     * 사이드바에서 혼자 튀는 글자가 없습니다: 닉네임과 메뉴의 묶음 제목은 레벨처럼 작고(12px), 색·굵기는 닉네임은 목록의 글쓴이 이름과 같게,
+     * 묶음 제목은 본문의 상자 제목(남색 굵은 글자)과 달리 보통 굵기의 회색으로, 레벨은 옆의 아이콘(코어 .faint-icon)과 같은 흐린 톤으로 보입니다.
+     * 먼저 있던 테마(flowbite-2cpu)에서는 본문의 상자 제목도 묶음 제목과 같은 흐린 글자입니다.
      */
     @ParameterizedTest
     @ValueSource(ints = {1280, 390})
@@ -159,10 +160,15 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
         }
         for (var look : List.of("color", "fontWeight")) {
             assertThat(style(nickname, look)).as("nickname " + look).isEqualTo(style(page.locator(".article-author").first(), look));
-            assertThat(style(menuTitle, look)).as("menu title " + look).isEqualTo(style(boxTitle, look));
+            assertThat(style(menuTitle, look)).as("menu title " + look).isNotEqualTo(style(boxTitle, look));
         }
+        assertThat(style(menuTitle, "fontWeight")).isEqualTo(style(nickname, "fontWeight"));
         assertThat(style(page.locator("#profile-card .level-mark"), "color")).as("level")
                 .isEqualTo(style(page.locator("#profile-card .faint-icon").first(), "color"));
+        page.evaluate("document.documentElement.dataset.theme = 'flowbite-2cpu'");
+        for (var look : List.of("color", "fontWeight")) {
+            assertThat(style(menuTitle, look)).as("menu title of the earlier theme " + look).isEqualTo(style(boxTitle, look));
+        }
     }
 
     private static String name(String path) {

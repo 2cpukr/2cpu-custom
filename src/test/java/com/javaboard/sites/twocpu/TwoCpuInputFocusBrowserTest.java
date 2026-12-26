@@ -37,7 +37,7 @@ class TwoCpuInputFocusBrowserTest extends BrowserTestSupport {
     private static final String PASSWORD = "Br0wser!focus";
     private static final String BOARD = "/boards/focus_talk";
     /** 테마의 --brand-300. */
-    private static final String ONE_PALE_LINE = "1px rgb(152, 182, 240)";
+    private static final String ONE_PALE_LINE = "1px rgb(122, 155, 219)";
     /** 지금 보이는 선: 테두리, 링(그림자), 바깥 선. */
     private static final String LINES = """
             box => {
@@ -126,7 +126,7 @@ class TwoCpuInputFocusBrowserTest extends BrowserTestSupport {
         page.keyboard().press("Tab");
         var cancel = "#content a.rounded-lg.border[href='" + BOARD + "']";
         page.locator(cancel).focus();
-        assertThat(lines(cancel)).endsWith("outline 2px rgb(46, 102, 208)");
+        assertThat(lines(cancel)).endsWith("outline 2px rgb(36, 89, 184)");
     }
 
     private void press(String box) {
