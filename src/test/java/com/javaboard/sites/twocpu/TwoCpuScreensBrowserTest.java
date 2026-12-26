@@ -15,11 +15,13 @@ import com.javaboard.support.BrowserTest;
 import com.javaboard.support.BrowserTestSupport;
 import com.microsoft.playwright.Browser;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
+import java.util.Map;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,6 +79,23 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
         assertThat(page.locator("#site-header img.twocpu-logo")).isVisible();
         assertThat(page.locator("#site-header img.twocpu-logo")).hasCSS("height", "32px");
         expectNoSidewaysScroll("phone " + path);
+    }
+
+    /** 머리글 작은 배너는 큰 배너 바로 왼쪽, 큰 배너가 없으면 오른쪽 끝입니다(빈 자리도 그리는 관리자 미리보기 화면으로 봄). */
+    @Test
+    void theSmallHeaderBannerIsBesideTheLargeOne() {
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
+        page.setExtraHTTPHeaders(Map.of("X-Javaboard-Preview", "pc"));
+        page.navigate("/");
+        assertThat((String) page.locator(".twocpu-header-top").evaluate("""
+                row => {
+                    const [small, large] = ["small", "large"].map(size => row.querySelector(`.twocpu-header-${size}`));
+                    const edge = box => Math.round(box.getBoundingClientRect().right);
+                    const gap = Math.round(large.getBoundingClientRect().left) - edge(small);
+                    const end = edge(large);
+                    large.firstElementChild.remove();
+                    return `${gap > 0 && gap <= 20} ${Math.abs(edge(small) - end) <= 1}`;
+                }""")).isEqualTo("true true");
     }
 
     @ParameterizedTest
