@@ -13,7 +13,11 @@ import com.javaboard.repository.board.BoardGroupRepository;
 import com.javaboard.repository.board.BoardRepository;
 import com.javaboard.support.BrowserTest;
 import com.javaboard.support.BrowserTestSupport;
+import com.javaboard.support.TestPictures;
+import com.jayway.jsonpath.JsonPath;
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.WaitUntilState;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,6 +42,7 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
     private static final String PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
             + "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
     private static final String MEMBER = "browser-side-member";
+    private static final String ADMIN = "browser-side-admin";
     private static final String PASSWORD = "Br0wser!side";
 
     @Autowired
@@ -96,6 +101,30 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
                     large.firstElementChild.remove();
                     return `${gap > 0 && gap <= 20} ${Math.abs(edge(small) - end) <= 1}`;
                 }""")).isEqualTo("true true");
+    }
+
+    /** 머리글 배너의 그림이 아직 오지 않았어도 그림만큼 자리가 비어 있습니다: 그림이 온 뒤에 아래가 밀리지 않습니다. */
+    @Test
+    void theHeaderKeepsRoomForABannerStillOnItsWay() throws Exception {
+        menuAdmin(ADMIN, PASSWORD);
+        var image = uploadFile("/api/admin/banners/images", ADMIN, PASSWORD, "header.png", "image/png", TestPictures.png(936, 120));
+        var group = sendJson("POST", "/api/admin/banner-groups", ADMIN, PASSWORD, """
+                {"code":"side_header","name":"머리글","slots":["HEADER_LARGE"],"active":true}""");
+        var banner = sendJson("POST", "/api/admin/banners", ADMIN, PASSWORD, """
+                {"groupId":%d,"name":"머리글 배너","type":"IMAGE","imageFile":"%s","sortOrder":0,"active":true}""".formatted(
+                JsonPath.parse(group.body()).read("$.id", Long.class), JsonPath.parse(image.body()).read("$.imageFile", String.class)));
+        assertThat(banner.statusCode()).as(banner.body()).isEqualTo(201);
+        try {
+            openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
+            page.route("**/site-images/**", held -> { }); // 그림을 끝까지 보내지 않음
+            page.navigate("/", new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
+            assertThat((String) page.locator("[data-slot=HEADER_LARGE] img").evaluate(
+                    "picture => `${picture.naturalWidth} ${picture.clientWidth}x${picture.clientHeight}`")).isEqualTo("0 466x60");
+        } finally {
+            for (var table : List.of("banners", "banner_group_slots", "banner_groups")) {
+                jdbcTemplate.update("DELETE FROM " + table);
+            }
+        }
     }
 
     @ParameterizedTest
