@@ -15,6 +15,8 @@ import com.javaboard.support.BrowserTestSupport;
 import com.javaboard.support.SiteAddresses;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FilePayload;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeAll;
@@ -36,10 +38,11 @@ import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /**
  * 2cpu-custom-01 테마의 상자가 반듯합니다(custom.css): 상자마다 제목이 같은 높이의 옅은 띠에 있고, 최근 게시글의 글쓴이와 시각은 세로줄이
- * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 글 목록의 줄이 낮고, 로그인과 바로가기가 한 상자이고, 머리글
+ * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 글 목록의 줄이 낮고, 바로가기가 프로필 카드의 아이콘과 줄이 맞고, 머리글
  * 아래에 선이 없고, 바닥글은 옅고 작은 글자이고, 어느 화면에도 눈부신 흰 면이 없습니다. 코어 화면의 클래스에 기대는 모양이라 코어가 바뀌면 여기서 실패합니다. 먼저 있던 테마 flowbite-2cpu는 자기 모양 그대로입니다. 아이디는 "browser-box-", 게시판 코드는 "box_"로 시작.
  */
 @BrowserTest
@@ -356,49 +359,88 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
     }
 
     /**
-     * 방문자의 로그인은 상자 없이 상자만큼 넓은 버튼 하나이고, 바로가기와 메뉴가 그 아래 같은 간격으로 있습니다. 회원의 내 정보와 바로가기는
-     * 한 상자입니다(바탕이 같고 얇은 선으로만 나뉨). 휴대폰에서는 메뉴를 열었을 때만 보이고 빈 상자가 남지 않습니다.
+     * 방문자의 로그인은 상자 없이 상자만큼 넓은 버튼 하나이고, 그 아래에 출석체크와 메뉴가 있습니다. 휴대폰에서는 로그인이 머리글에 있어
+     * 메뉴를 열면 출석체크부터 보입니다.
      */
     @Test
-    void signingInIsOneWideButtonAndTheProfileSharesItsBoxWithTheShortcuts() {
+    void signingInIsOneWideButton() {
         openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
         page.navigate("/");
         assertThat((String) page.evaluate("""
                 () => {
-                    const parts = ["#login-card", "#login-card > a", "#quick-icons", "#board-menu"].map(part => document.querySelector(part));
-                    const [card, button, row, menu] = parts.map(part => part.getBoundingClientRect());
-                    return [getComputedStyle(parts[0]).borderTopWidth, card.height, button.height, menu.width - button.width]
-                        .concat([row.top - button.bottom, menu.top - row.bottom].map(Math.round)).join(" ");
-                }""")).isEqualTo("0px 52 52 0 15 15");
-        assertThat(page.locator("#quick-icons")).hasCSS("border-radius", "4px");
-        signInAs(MEMBER, PASSWORD);
-        assertThat(joined("#profile-card")).isEqualTo("0 0 0 0px 0px 0px 1px true");
+                    const parts = ["#login-card", "#login-card > a", "#board-menu"].map(part => document.querySelector(part));
+                    const [card, button, menu] = parts.map(part => part.getBoundingClientRect());
+                    return [getComputedStyle(parts[0]).borderTopWidth, card.height, button.height, menu.width - button.width].join(" ");
+                }""")).isEqualTo("0px 52 52 0");
+        assertThat(gaps("#login-card", "#quick-icons", "#board-menu")).isEqualTo("4 4");
         context.close();
 
         openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
         page.navigate("/");
         assertThat(page.locator("#quick-icons")).isHidden();
         openPhoneMenu();
-        assertThat(page.locator("#quick-icons")).isVisible();
-        // 방문자의 로그인 버튼은 머리글에 있으므로 바로가기만 온전한 상자로.
         assertThat(page.locator("#login-card")).isHidden();
-        assertThat(page.locator("#quick-icons")).hasCSS("border-radius", "4px");
+        assertThat(page.locator("#attendance-link > span")).isVisible();
+        assertThat(gaps("#quick-icons", "#board-menu")).isEqualTo("4");
     }
 
     /**
-     * 카드와 그 아래 바로가기 줄이 맞닿은 곳: 사이의 틈, 왼쪽 끝과 오른쪽 끝의 차이, 카드의 아래 테두리와 맞닿은 두 모서리의 둥근 정도,
-     * 둘을 나누는 선(바로가기의 윗선), 같은 바탕인지.
+     * 바로가기(출석체크·회원순위)는 테두리 없이 프로필 카드의 아이콘과 같은 네 칸에 왼쪽부터 놓이고, 넷이 넘으면 다음 줄로 갑니다. 카드의 아이콘이
+     * 둘뿐인 관리자도 같습니다. 컴퓨터에서는 그림만 보이고 이름은 마우스를 올리면 나오며, 로그인 전의 출석체크도 같은 자리입니다. 휴대폰에서는 이름도 보입니다.
      */
-    private String joined(String card) {
+    @Test
+    void theShortcutsStandUnderTheIconsOfTheProfileCard() {
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
+        page.navigate("/");
+        var visitors = page.locator("#attendance-link > svg").boundingBox();
+        signInAs(MEMBER, PASSWORD);
+        var members = page.locator("#attendance-link > svg").boundingBox();
+        assertThat(members.x).isCloseTo(visitors.x, within(0.5));
+        assertThat(members.width).isEqualTo(visitors.width);
+        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0");
+        assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("4 4");
+        assertThat(page.locator("#quick-icons")).hasCSS("border-top-width", "0px");
+        var ranking = page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("회원순위").setExact(true));
+        assertThat(ranking).hasAttribute("title", "회원순위");
+        assertThat(ranking.locator("span").boundingBox().width).as("only the picture").isEqualTo(1);
+        page.evaluate("""
+                () => {
+                    document.querySelectorAll(".member-actions > :is(.message-link, .notification-link)").forEach(link => link.remove());
+                    const row = document.querySelector("#quick-icons");
+                    for (let more = 0; more < 3; more++) row.append(row.firstElementChild.cloneNode(true));
+                }""");
+        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0 3-0 0-1");
+        context.close();
+
+        openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
+        signInAs(MEMBER, PASSWORD);
+        openPhoneMenu();
+        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0");
+        assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("4 4");
+        assertThat(page.locator("#ranking-link > span").boundingBox().width).as("the name as well").isGreaterThan(40);
+    }
+
+    /** 바로가기마다 놓인 칸과 줄("칸-줄"). 칸은 프로필 카드의 왼쪽 두 아이콘으로 셉니다. */
+    private String shortcutPlaces() {
         return (String) page.evaluate("""
-                card => {
-                    const parts = [card, "#quick-icons"].map(part => document.querySelector(part));
-                    const [above, below] = parts.map(part => part.getBoundingClientRect());
-                    const [look, row] = parts.map(part => getComputedStyle(part));
-                    return [below.top - above.bottom, below.left - above.left, below.right - above.right].map(Math.round)
-                        .concat(look.borderBottomWidth, look.borderBottomLeftRadius, row.borderTopLeftRadius, row.borderTopWidth,
-                            look.backgroundColor === row.backgroundColor).join(" ");
-                }""", card);
+                () => {
+                    const [above, below] = [".member-actions svg", "#quick-icons svg"].map(icons => [...document.querySelectorAll(icons)]
+                        .map(icon => icon.getBoundingClientRect()).filter(icon => icon.width));
+                    const step = above[1].left - above[0].left, lines = [...new Set(below.map(icon => icon.top))];
+                    return below.map(icon => {
+                        const column = (icon.left - above[0].left) / step;
+                        return `${Math.abs(column - Math.round(column)) < 0.02 ? Math.round(column) : column}-${lines.indexOf(icon.top)}`;
+                    }).join(" ");
+                }""");
+    }
+
+    /** 위아래로 놓인 것들 사이의 간격(px). */
+    private String gaps(String... parts) {
+        return (String) page.evaluate("""
+                parts => {
+                    const places = parts.map(part => document.querySelector(part).getBoundingClientRect());
+                    return places.slice(1).map((below, i) => Math.round(below.top - places[i].bottom)).join(" ");
+                }""", List.of(parts));
     }
 
     /** 머리글은 선 없이 이어지고, 컴퓨터에서는 그 위아래 간격이 상자 사이와 같습니다. 휴대폰에서 읽는 곳으로 되돌아온 머리글에만 얇은 선이 있습니다. */
@@ -458,6 +500,6 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(page.locator("#site-footer")).hasCSS("border-top", "1px solid rgb(229, 231, 235)");
         assertThat(page.locator("#current-visitors")).hasCSS("font-size", "14px");
         assertThat(page.locator("#recent-posts")).hasCSS("border-radius", "7.5px");
-        assertThat(joined("#login-card")).startsWith("15 0 ");
+        assertThat(gaps("#login-card", "#quick-icons", "#board-menu")).isEqualTo("15 15");
     }
 }
