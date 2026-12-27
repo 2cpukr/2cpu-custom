@@ -304,17 +304,18 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(lineHeights()).allSatisfy(height -> assertThat(height).isBetween(39, 43));
     }
 
-    /** 휴대폰의 글 목록 한 줄은 78px이고(코어는 90px) 제목이 길어도 같습니다. 먼저 있던 테마는 코어의 줄 그대로입니다. */
+    /** 휴대폰의 글 목록은 첫 화면 "최근 게시글"처럼 제목이 한 줄이면 56px, 두 줄이면 77px입니다(코어의 줄 그대로, 두 테마 모두). */
     @ParameterizedTest
     @ValueSource(ints = {320, 360, 412})
-    void aLineOfAListOnAPhoneIsLowAndTheEarlierThemeKeepsItsOwn(int width) {
+    void aLineOfAListOnAPhoneIsAsHighAsInTheNewestPosts(int width) {
         openPage(new Browser.NewContextOptions().setViewportSize(width, 740).setUserAgent(PHONE));
         for (var list : List.of(LIST, "/boards/box_two")) {
             page.navigate(list);
-            assertThat(lineHeights()).as(list).allSatisfy(height -> assertThat(height).isBetween(76, 78));
+            for (var theme : List.of("2cpu-custom-01", "flowbite-2cpu")) {
+                page.evaluate("theme => document.documentElement.dataset.theme = theme", theme);
+                assertThat(lineHeights()).as(list + " " + theme).isSubsetOf(55, 56, 57, 75, 76, 77);
+            }
         }
-        page.evaluate("document.documentElement.dataset.theme = 'flowbite-2cpu'");
-        assertThat(lineHeights()).allSatisfy(height -> assertThat(height).isBetween(88, 90));
     }
 
     /** 목록에 있는 줄마다의 높이(1px 미만은 버림). */

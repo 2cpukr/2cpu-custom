@@ -138,7 +138,7 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
     }
 
     /**
-     * 사이드바에서 혼자 튀는 글자가 없습니다: 닉네임과 메뉴의 묶음 제목은 레벨처럼 작고(12px), 색·굵기는 닉네임은 목록의 글쓴이 이름과 같게,
+     * 사이드바에서 혼자 튀는 글자가 없습니다: 닉네임과 메뉴의 묶음 제목은 레벨처럼 작고(12px), 색·굵기는 닉네임은 넓은 화면 목록의 글쓴이 이름과 같게,
      * 묶음 제목은 본문의 상자 제목(남색 굵은 글자)과 달리 보통 굵기의 회색으로, 레벨은 옆의 아이콘(코어 .faint-icon)과 같은 흐린 톤으로 보입니다.
      * 먼저 있던 테마(flowbite-2cpu)에서는 본문의 상자 제목도 묶음 제목과 같은 흐린 글자입니다.
      */
@@ -159,7 +159,10 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
             assertThat(style(small, "fontSize")).as("small text of the sidebar").isEqualTo("12px");
         }
         for (var look : List.of("color", "fontWeight")) {
-            assertThat(style(nickname, look)).as("nickname " + look).isEqualTo(style(page.locator(".article-author").first(), look));
+            // 휴대폰의 목록은 글쓴이 줄이 작고 더 흐려서(첫 화면 "최근 게시글"처럼) 색은 넓은 화면에서만 견줍니다.
+            if (width == 1280 || !look.equals("color")) {
+                assertThat(style(nickname, look)).as("nickname " + look).isEqualTo(style(page.locator(".article-author").first(), look));
+            }
             assertThat(style(menuTitle, look)).as("menu title " + look).isNotEqualTo(style(boxTitle, look));
         }
         assertThat(style(menuTitle, "fontWeight")).isEqualTo(style(nickname, "fontWeight"));
