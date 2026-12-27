@@ -42,7 +42,7 @@ import static org.assertj.core.api.Assertions.within;
 
 /**
  * 2cpu-custom-01 테마의 상자가 반듯합니다(custom.css): 상자마다 제목이 같은 높이의 옅은 띠에 있고, 최근 게시글의 글쓴이와 시각은 세로줄이
- * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 글 목록의 줄이 낮고, 바로가기가 프로필 카드의 아이콘과 줄이 맞고, 머리글
+ * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 글 목록의 줄이 낮고, 메뉴 맨 위의 바로가기가 프로필 카드의 아이콘과 줄이 맞고, 머리글
  * 아래에 선이 없고, 바닥글은 옅고 작은 글자이고, 어느 화면에도 눈부신 흰 면이 없습니다. 코어 화면의 클래스에 기대는 모양이라 코어가 바뀌면 여기서 실패합니다. 먼저 있던 테마 flowbite-2cpu는 자기 모양 그대로입니다. 아이디는 "browser-box-", 게시판 코드는 "box_"로 시작.
  */
 @BrowserTest
@@ -359,8 +359,8 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
     }
 
     /**
-     * 방문자의 로그인은 상자 없이 상자만큼 넓은 버튼 하나이고, 그 아래에 출석체크와 메뉴가 있습니다. 휴대폰에서는 로그인이 머리글에 있어
-     * 메뉴를 열면 출석체크부터 보입니다.
+     * 방문자의 로그인은 상자 없이 상자만큼 넓은 버튼 하나이고, 그 아래에 출석체크로 시작하는 메뉴 상자가 있습니다. 휴대폰에서는 로그인이
+     * 머리글에 있어 메뉴를 열면 출석체크부터 보입니다.
      */
     @Test
     void signingInIsOneWideButton() {
@@ -372,7 +372,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                     const [card, button, menu] = parts.map(part => part.getBoundingClientRect());
                     return [getComputedStyle(parts[0]).borderTopWidth, card.height, button.height, menu.width - button.width].join(" ");
                 }""")).isEqualTo("0px 52 52 0");
-        assertThat(gaps("#login-card", "#quick-icons", "#board-menu")).isEqualTo("4 4");
+        assertThat(gaps("#login-card", "#quick-icons", "#board-menu")).isEqualTo("15 0");
         context.close();
 
         openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
@@ -381,43 +381,61 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         openPhoneMenu();
         assertThat(page.locator("#login-card")).isHidden();
         assertThat(page.locator("#attendance-link > span")).isVisible();
-        assertThat(gaps("#quick-icons", "#board-menu")).isEqualTo("4");
+        assertThat(gaps("#quick-icons", "#board-menu")).isEqualTo("0");
     }
 
     /**
-     * 바로가기(출석체크·회원순위)는 테두리 없이 프로필 카드의 아이콘과 같은 네 칸에 왼쪽부터 놓이고, 넷이 넘으면 다음 줄로 갑니다. 카드의 아이콘이
-     * 둘뿐인 관리자도 같습니다. 컴퓨터에서는 그림만 보이고 이름은 마우스를 올리면 나오며, 로그인 전의 출석체크도 같은 자리입니다. 휴대폰에서는 이름도 보입니다.
+     * 바로가기(출석체크·게임·회원순위)는 메뉴 상자의 맨 위 칸이고 그 아래에 상자의 테두리와 같은 얇은 선이 있습니다. 프로필 카드의 아이콘과 같은
+     * 네 칸에 왼쪽부터 놓이고, 넷이 넘으면 다음 줄로 갑니다. 카드의 아이콘이 둘뿐인 관리자도 같습니다. 컴퓨터에서는 로그인하기 전에도 그림만
+     * 보이고 이름은 마우스를 올리면 나옵니다. 휴대폰에서는 이름도 보입니다.
      */
     @Test
-    void theShortcutsStandUnderTheIconsOfTheProfileCard() {
+    void theShortcutsStandOnTopOfTheMenuUnderTheIconsOfTheProfileCard() {
+        siteSettings().put("minigame.snail.enabled", "true");
         openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
         page.navigate("/");
         var visitors = page.locator("#attendance-link > svg").boundingBox();
+        assertThat(page.locator("#attendance-link > span").boundingBox().width).as("only the picture").isEqualTo(1);
         signInAs(MEMBER, PASSWORD);
         var members = page.locator("#attendance-link > svg").boundingBox();
         assertThat(members.x).isCloseTo(visitors.x, within(0.5));
         assertThat(members.width).isEqualTo(visitors.width);
-        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0");
-        assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("4 4");
-        assertThat(page.locator("#quick-icons")).hasCSS("border-top-width", "0px");
+        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0");
+        assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("15 0");
+        assertThat(borders("#quick-icons")).as("the top of the box").isEqualTo("1px 1px 0px, 4px 4px 0px 0px");
+        assertThat(borders("#board-menu")).as("one line under the shortcuts").isEqualTo("1px 1px 1px, 0px 0px 4px 4px");
         var ranking = page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("회원순위").setExact(true));
-        assertThat(ranking).hasAttribute("title", "회원순위");
         assertThat(ranking.locator("span").boundingBox().width).as("only the picture").isEqualTo(1);
+        page.evaluate("document.documentElement.dataset.theme = 'flowbite-2cpu'");
+        assertThat(page.evaluate("new Set([...document.querySelectorAll('.quick-icon')].map(icon => icon.offsetTop)).size"))
+                .as("one row in the earlier theme as well").isEqualTo(1);
         page.evaluate("""
                 () => {
+                    document.documentElement.dataset.theme = "2cpu-custom-01";
                     document.querySelectorAll(".member-actions > :is(.message-link, .notification-link)").forEach(link => link.remove());
                     const row = document.querySelector("#quick-icons");
-                    for (let more = 0; more < 3; more++) row.append(row.firstElementChild.cloneNode(true));
+                    for (let more = 0; more < 2; more++) row.append(row.firstElementChild.cloneNode(true));
                 }""");
         assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0 3-0 0-1");
+        page.evaluate("document.querySelector('#board-menu').remove()");
+        assertThat(borders("#quick-icons")).as("without a menu a box of their own").isEqualTo("1px 1px 1px, 4px");
         context.close();
 
         openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
         signInAs(MEMBER, PASSWORD);
         openPhoneMenu();
-        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0");
-        assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("4 4");
+        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 0-1");
+        assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("16 0");
         assertThat(page.locator("#ranking-link > span").boundingBox().width).as("the name as well").isGreaterThan(40);
+    }
+
+    /** 상자의 위·왼쪽·아래 테두리와 모서리. */
+    private String borders(String box) {
+        return (String) page.locator(box).evaluate("""
+                box => {
+                    const look = getComputedStyle(box);
+                    return `${look.borderTopWidth} ${look.borderLeftWidth} ${look.borderBottomWidth}, ${look.borderRadius}`;
+                }""");
     }
 
     /** 바로가기마다 놓인 칸과 줄("칸-줄"). 칸은 프로필 카드의 왼쪽 두 아이콘으로 셉니다. */
