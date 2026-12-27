@@ -326,7 +326,7 @@
     [data-theme="2cpu-custom-01"] #content > .site-slot + .box-title.w-fit { margin-top: 15px; }
     [data-theme="2cpu-custom-01"] .board-list-box > header .board-total { color: var(--jb-slate-500); }
     /* 글 목록의 한 줄은 34px(코어는 41px): 한 화면에 글이 세 개쯤 더 보이게. 첫 화면 상자의 줄(30px)에 가깝습니다. */
-    [data-theme="2cpu-custom-01"] .article-row > a.grid { padding-top: 6px; padding-bottom: 6px; }
+    [data-theme="2cpu-custom-01"] :is(.article-row > a.grid, .line-row) { padding-top: 6px; padding-bottom: 6px; }
     [data-theme="2cpu-custom-01"] #content .board-list-box > .board-list-paper,
     [data-theme="2cpu-custom-01"] #content > .box-title.w-fit + * { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 }
@@ -366,12 +366,12 @@
     [data-theme="2cpu-custom-01"] #site-sidebar :is(#profile-card > .member-actions :is(a, button), #quick-icons > .quick-icon) { height: 2.75rem; padding: 0; }
 }
 
-/* 좁은 사이드바의 메뉴: 한 줄에 게시판 둘(이름이 길면 한 줄을 다 씀), 묶음은 선 없이 띄워서 나눔. */
+/* 좁은 사이드바의 메뉴: 한 줄에 게시판 둘(이름이 길면 한 줄을 다 쓰고, 그보다 길면 줄을 바꿈), 묶음은 선 없이 띄워서 나눔. */
 @media (min-width: 1024px) {
     [data-theme="2cpu-custom-01"] #board-menu { padding: 11px 14px 12px; }
     [data-theme="2cpu-custom-01"] #board-menu > div + div { margin-top: 18px; }
     [data-theme="2cpu-custom-01"] #board-menu ul { display: flex; flex-wrap: wrap; margin: 0; }
-    [data-theme="2cpu-custom-01"] #board-menu li { flex: 0 0 auto; min-width: 50%; margin: 0; }
+    [data-theme="2cpu-custom-01"] #board-menu li { flex: 0 0 auto; min-width: 50%; max-width: 100%; margin: 0; }
     [data-theme="2cpu-custom-01"] #board-menu a.block { margin: 0 6px 0 -6px; padding: 0.2rem 6px; }
 }
 

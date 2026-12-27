@@ -344,7 +344,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                 }""")).isEqualTo("true 1 1 1 true true");
     }
 
-    /** 메뉴는 한 줄에 게시판 둘이고 긴 이름은 한 줄을 다 씁니다. 묶음 사이에는 선이 없고, 묶음 안의 줄보다 넓게 띄웁니다. */
+    /** 메뉴는 한 줄에 게시판 둘이고 긴 이름은 한 줄을 다 쓰고 그보다 길면 줄을 바꿉니다. 묶음 사이에는 선이 없고, 묶음 안의 줄보다 넓게 띄웁니다. */
     @Test
     void theMenuHasTwoBoardsOnALineAndNoLineBetweenItsGroups() {
         openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
@@ -353,10 +353,13 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                 menu => {
                     const [one, two, long] = ["one", "two", "long"].map(code => menu.querySelector(`a[href="/boards/box_${code}"]`));
                     const before = `${one.offsetTop === two.offsetTop} ${long.offsetTop > one.offsetTop} ${long.scrollWidth <= long.clientWidth}`;
+                    const height = long.offsetHeight;
+                    long.textContent = "중고 서버와 워크스테이션 부품 공동구매 이야기방";
+                    const wrapped = `${long.offsetHeight > height} ${long.getBoundingClientRect().right <= menu.getBoundingClientRect().right}`;
                     const last = menu.lastElementChild, next = menu.appendChild(last.cloneNode(true));
                     const gap = next.getBoundingClientRect().top - last.getBoundingClientRect().bottom;
-                    return `${before} ${gap} ${getComputedStyle(next).borderTopWidth}`;
-                }""")).isEqualTo("true true true 18 0px");
+                    return `${before} ${wrapped} ${gap} ${getComputedStyle(next).borderTopWidth}`;
+                }""")).isEqualTo("true true true true true 18 0px");
     }
 
     /**
