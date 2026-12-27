@@ -351,15 +351,18 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                 }""")).isEqualTo("true true true");
     }
 
-    /** 로그인 버튼이나 내 정보와 바로가기가 한 상자입니다. 휴대폰에서는 메뉴를 열었을 때만 보이고 빈 상자가 남지 않습니다. */
+    /**
+     * 로그인 버튼이나 내 정보와 바로가기가 한 상자입니다(바탕이 같고 얇은 선으로만 나뉨). 휴대폰에서는 메뉴를 열었을 때만 보이고 빈 상자가
+     * 남지 않습니다.
+     */
     @Test
     void signingInAndTheShortcutsShareOneBox() {
         openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
         page.navigate("/");
         assertThat(page.locator("#login-card > a")).isVisible();
-        assertThat(joined("#login-card")).isEqualTo("0 0 0 0px 0px 0px");
+        assertThat(joined("#login-card")).isEqualTo("0 0 0 0px 0px 0px 1px true");
         signInAs(MEMBER, PASSWORD);
-        assertThat(joined("#profile-card")).isEqualTo("0 0 0 0px 0px 0px");
+        assertThat(joined("#profile-card")).isEqualTo("0 0 0 0px 0px 0px 1px true");
         context.close();
 
         openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
@@ -372,7 +375,10 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(page.locator("#quick-icons")).hasCSS("border-radius", "4px");
     }
 
-    /** 카드와 그 아래 바로가기 줄이 맞닿은 곳: 사이의 틈, 왼쪽 끝과 오른쪽 끝의 차이, 카드의 아래 테두리와 맞닿은 두 모서리의 둥근 정도. */
+    /**
+     * 카드와 그 아래 바로가기 줄이 맞닿은 곳: 사이의 틈, 왼쪽 끝과 오른쪽 끝의 차이, 카드의 아래 테두리와 맞닿은 두 모서리의 둥근 정도,
+     * 둘을 나누는 선(바로가기의 윗선), 같은 바탕인지.
+     */
     private String joined(String card) {
         return (String) page.evaluate("""
                 card => {
@@ -380,7 +386,8 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                     const [above, below] = parts.map(part => part.getBoundingClientRect());
                     const [look, row] = parts.map(part => getComputedStyle(part));
                     return [below.top - above.bottom, below.left - above.left, below.right - above.right].map(Math.round)
-                        .concat(look.borderBottomWidth, look.borderBottomLeftRadius, row.borderTopLeftRadius).join(" ");
+                        .concat(look.borderBottomWidth, look.borderBottomLeftRadius, row.borderTopLeftRadius, row.borderTopWidth,
+                            look.backgroundColor === row.backgroundColor).join(" ");
                 }""", card);
     }
 
