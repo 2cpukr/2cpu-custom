@@ -88,10 +88,10 @@ class TwoCpuInputFocusBrowserTest extends BrowserTestSupport {
 
         signInAs(MEMBER, PASSWORD);
         page.navigate(BOARD);
-        for (var box : List.of("#search-query", "#search-field")) {
-            press(box);
-            expectOnePaleLine(box);
-        }
+        page.locator(".search-open").click();
+        press("#search-query");
+        expectOnePaleLine("#search-fold > .border");
+        assertThat(lines("#search-query")).isEmpty();
 
         page.navigate(BOARD + "/write");
         press("#title");
