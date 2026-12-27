@@ -291,6 +291,9 @@
 [data-theme="2cpu-custom-01"] .ring-1 > .border-b:has(> form) > .box-title { display: block; margin: -1rem calc(var(--twocpu-inset) * -1) 0; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 [data-theme="2cpu-custom-01"] .my-info > .box-title.border-b { margin: 0 0 0.5rem; }
 
+/* 휴대폰의 댓글 띠 오른쪽 "댓글 쓰기"(코어, 높이 2.75rem)는 띠의 가운데에. */
+[data-theme="2cpu-custom-01"] .to-comment-box { top: calc((2.4rem - 2.75rem) / 2); }
+
 /* 첫 화면 상자(최근 게시글·인기글, 게시판마다의 새 글)와 마이페이지 상자: 띠 아래에 30px 줄의 글 목록. */
 [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) { padding: 0; }
 [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) > :not(.border-b) { margin: 0; padding: 7px var(--twocpu-inset) 8px; }
@@ -320,6 +323,12 @@
     [data-theme="2cpu-custom-01"] .article-row > a.grid { padding-top: 6px; padding-bottom: 6px; }
     [data-theme="2cpu-custom-01"] #content .board-list-box > .board-list-paper,
     [data-theme="2cpu-custom-01"] #content > .box-title.w-fit + * { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+}
+
+/* 휴대폰의 글 목록 한 줄은 78px(코어는 90px): 줄 높이는 코어처럼 공지까지 모두 같고(제목 두 줄과 글쓴이 줄), 위아래 여백만 6px씩 줄임. */
+@media (max-width: 767px) {
+    [data-theme="2cpu-custom-01"] .article-row > a.article-columns { min-height: calc(2.9em + 2.25rem); padding-top: 6px; padding-bottom: 6px; }
+    [data-theme="2cpu-custom-01"] .article-row > a.with-state { min-height: calc(2.9em + 3.75rem); }
 }
 
 /* 사이드바: 로그인 버튼(방문자)이나 프로필 카드(회원)와 바로 아래 바로가기(출석체크·회원순위·미니 게임)를 한 상자로 붙임. */
