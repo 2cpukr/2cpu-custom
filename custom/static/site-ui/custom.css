@@ -279,9 +279,9 @@
 /* 상자 제목은 남색으로 굵게. */
 [data-theme="2cpu-custom-01"] .box-title { font-weight: 700; color: var(--twocpu-navy); }
 
-/* 상자의 제목 줄: 상자 맨 위에 옅은 바탕의 띠(첫 화면 상자, 마이페이지, 출석체크·회원순위, 댓글). 코어가 상자의 첫 줄에 두는 제목
-   (.box-title이 밑줄 있는 줄이거나 그 줄 안에 있음, 댓글 수가 든 제목)에 기대므로, 새 상자도 같은 모양이면 저절로 띠가 됩니다. */
-[data-theme="2cpu-custom-01"] .ring-1 > :is(.box-title.border-b, .border-b:not(:has(> form)):has(> .box-title), .box-title:has(> .comment-count)),
+/* 상자의 제목 줄: 상자 맨 위에 옅은 바탕의 띠(첫 화면 상자, 마이페이지, 출석체크·회원순위). 코어가 상자의 첫 줄에 두는 제목
+   (.box-title이 밑줄 있는 줄이거나 그 줄 안에 있음)에 기대므로, 새 상자도 같은 모양이면 저절로 띠가 됩니다. */
+[data-theme="2cpu-custom-01"] .ring-1 > :is(.box-title.border-b, .border-b:not(:has(> form)):has(> .box-title)),
 [data-theme="2cpu-custom-01"] .ring-1 > .border-b:has(> form) > .box-title {
     display: flex; align-items: center; column-gap: 0.25rem; min-height: 2.4rem; padding: 0 var(--twocpu-inset);
     border-bottom: 1px solid var(--twocpu-line); background: var(--twocpu-strip);
@@ -290,9 +290,6 @@
 /* 제목 아래에 입력칸이 이어지는 머리(검색 화면)는 제목만 띠로: 머리의 안쪽 여백(코어 px-4 py-4, 640px부터 px-5)만큼 바깥으로 넓힘. */
 [data-theme="2cpu-custom-01"] .ring-1 > .border-b:has(> form) > .box-title { display: block; margin: -1rem calc(var(--twocpu-inset) * -1) 0; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 [data-theme="2cpu-custom-01"] .my-info > .box-title.border-b { margin: 0 0 0.5rem; }
-
-/* 휴대폰의 댓글 띠 오른쪽 "댓글 쓰기"(코어, 높이 2.75rem)는 띠의 가운데에. */
-[data-theme="2cpu-custom-01"] .to-comment-box { top: calc((2.4rem - 2.75rem) / 2); }
 
 /* 첫 화면 상자(최근 게시글·인기글, 게시판마다의 새 글)와 마이페이지 상자: 띠 아래에 30px 줄의 글 목록. */
 [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) { padding: 0; }
@@ -345,24 +342,25 @@
 [data-theme="2cpu-custom-01"] #profile-card span.rounded-xl { width: 40px; height: 40px; font-size: var(--jb-text-size); }
 /* 회원이 올린 닉네임 아이콘은 흰 바탕인 그림이 많아, 흰색은 상자의 바탕색으로 비치게(흰 네모가 뜨지 않음). */
 [data-theme="2cpu-custom-01"] :is(.profile-icon, .member-icon, .my-face > img) { mix-blend-mode: multiply; }
-/* 바로가기: 칸 나눈 띠. 셋이면(미니 게임) 그림 아래에 이름. 띠 위에서는 흐린 아이콘을 띠의 바탕만큼 조금 진하게. */
+/* 바로가기: 상자와 같은 바탕에 얇은 선으로 칸만 나눔. 양 끝 칸은 상자의 둥근 모서리에 맞춤. 셋이면(미니 게임) 그림 아래에 이름. */
 [data-theme="2cpu-custom-01"] #site-sidebar > #quick-icons {
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0;
-    border: 1px solid var(--twocpu-line); border-radius: var(--rounded-box); background: var(--twocpu-strip);
+    border: 1px solid var(--twocpu-line); border-radius: var(--rounded-box); background: var(--jb-page);
 }
 [data-theme="2cpu-custom-01"] #site-sidebar > :is(#login-card, #profile-card) + #quick-icons { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 [data-theme="2cpu-custom-01"] #quick-icons > .quick-icon {
     flex-direction: row; justify-content: center; gap: 5px; width: auto; min-height: 2.4rem; padding: 0.25rem 0;
     border: 0; border-radius: 0; box-shadow: none; background: none;
 }
-[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:is(:hover, :focus-visible) { background: var(--jb-page); }
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:is(:hover, :focus-visible) { background: var(--jb-slate-100); }
 [data-theme="2cpu-custom-01"] #quick-icons > .quick-icon + .quick-icon { border-left: 1px solid var(--twocpu-line); }
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:first-child { border-bottom-left-radius: var(--rounded-btn); }
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:last-child { border-bottom-right-radius: var(--rounded-btn); }
 [data-theme="2cpu-custom-01"] #quick-icons > .quick-icon > svg { width: 1.2rem; height: 1.2rem; }
-[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:not(:hover, :focus-visible) > svg { color: #717d94; }
 [data-theme="2cpu-custom-01"] #quick-icons:has(> :nth-child(3)) > .quick-icon { flex-direction: column; gap: 2px; padding: 0.4rem 0; }
 @media (max-width: 1023.98px) {
     /* 휴대폰의 방문자: 로그인 버튼은 머리글에 있어 바로가기만 남으므로 온전한 상자로. */
-    [data-theme="2cpu-custom-01"] #site-sidebar > #login-card + #quick-icons { border-radius: var(--rounded-box); background: var(--jb-page); }
+    [data-theme="2cpu-custom-01"] #site-sidebar > #login-card + #quick-icons { border-radius: var(--rounded-box); }
 }
 
 /* 좁은 사이드바의 메뉴: 한 줄에 게시판 둘(이름이 길면 한 줄을 다 씀), 묶음 사이에 옅은 선. */

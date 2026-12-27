@@ -108,13 +108,13 @@ class TwoCpuInputFocusBrowserTest extends BrowserTestSupport {
         page.navigate(post);
         var comment = "#comment-form textarea";
         press(comment);
-        expectOnePaleLine(comment);
+        expectOnePaleLine(".comment-box:has(> #comment-form-content)");
         // 너무 짧아 거절된 칸도 바탕만 분홍이고 선은 같습니다.
         page.keyboard().type("네");
         page.locator("#comment-form button[type=submit]").click();
         assertThat(page.locator(comment)).hasAttribute("aria-invalid", "true");
         press(comment);
-        expectOnePaleLine(comment);
+        expectOnePaleLine(".comment-box:has(> #comment-form-content)");
         screenshot("2cpu-pressed-comment-box");
     }
 
