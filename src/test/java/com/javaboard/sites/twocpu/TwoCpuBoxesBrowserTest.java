@@ -38,7 +38,6 @@ import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
 
 /**
  * 2cpu-custom-01 테마의 상자가 반듯합니다(custom.css): 상자마다 제목이 같은 높이의 옅은 띠에 있고, 최근 게시글의 글쓴이와 시각은 세로줄이
@@ -385,20 +384,18 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
 
     /**
      * 바로가기(출석체크·게임·회원순위)는 메뉴 상자의 맨 위 칸이고 그 아래에 상자의 테두리와 같은 얇은 선이 있습니다. 프로필 카드의 아이콘과 같은
-     * 칸에 왼쪽부터 놓이고, 넷이 넘으면 다음 줄로 갑니다. 카드의 아이콘이 둘뿐인 관리자도 같습니다. 로그인하기 전에도 그림만 보이고 이름은
-     * 마우스를 올리면 나옵니다. 휴대폰도 두 줄 모두 그림만이고(이름은 낭독기가 읽음) 칸은 손끝으로 누르기 넉넉합니다.
+     * 칸에 왼쪽부터 놓이고, 넷이 넘으면 다음 줄로 갑니다. 카드의 아이콘이 둘뿐인 관리자도 같습니다. 로그인하기 전에도 같은 아이콘이(회원순위도)
+     * 같은 자리에 그림만 보이고 이름은 마우스를 올리면 나옵니다. 휴대폰도 두 줄 모두 그림만이고(이름은 낭독기가 읽음) 칸은 손끝으로 누르기 넉넉합니다.
      */
     @Test
     void theShortcutsStandOnTopOfTheMenuUnderTheIconsOfTheProfileCard() {
         siteSettings().put("minigame.snail.enabled", "true");
         openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
         page.navigate("/");
-        var visitors = page.locator("#attendance-link > svg").boundingBox();
+        var visitors = shortcuts();
         assertThat(page.locator("#attendance-link > span").boundingBox().width).as("only the picture").isEqualTo(1);
         signInAs(MEMBER, PASSWORD);
-        var members = page.locator("#attendance-link > svg").boundingBox();
-        assertThat(members.x).isCloseTo(visitors.x, within(0.5));
-        assertThat(members.width).isEqualTo(visitors.width);
+        assertThat(shortcuts()).as("the same before signing in").isEqualTo(visitors);
         assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0");
         assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("15 0");
         assertThat(borders("#quick-icons")).as("the top of the box").isEqualTo("1px 1px 0px, 4px 4px 0px 0px");
@@ -421,8 +418,12 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         context.close();
 
         openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
+        page.navigate("/");
+        openPhoneMenu();
+        visitors = shortcuts();
         signInAs(MEMBER, PASSWORD);
         openPhoneMenu();
+        assertThat(shortcuts()).as("the same before signing in").isEqualTo(visitors);
         assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0");
         assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("16 0");
         assertThat((String) page.evaluate("""
@@ -440,6 +441,15 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                     const look = getComputedStyle(box);
                     return `${look.borderTopWidth} ${look.borderLeftWidth} ${look.borderBottomWidth}, ${look.borderRadius}`;
                 }""");
+    }
+
+    /** 바로가기마다 이름, 그림의 왼쪽 자리와 너비. */
+    private String shortcuts() {
+        return (String) page.evaluate("""
+                () => [...document.querySelectorAll("#quick-icons > a")].map(link => {
+                    const icon = link.querySelector("svg").getBoundingClientRect();
+                    return `${link.title} ${Math.round(icon.left)} ${icon.width}`;
+                }).join(", ")""");
     }
 
     /** 바로가기마다 놓인 칸과 줄("칸-줄"). 칸은 프로필 카드의 왼쪽 두 아이콘으로 셉니다. */
