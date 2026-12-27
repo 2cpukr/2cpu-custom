@@ -114,7 +114,7 @@
     --twocpu-back: #f9fafb; --twocpu-line: #e5e7eb; --twocpu-edge: #e5e7eb; --twocpu-field: #f9fafb; --twocpu-hover: #f3f4f6;
     --twocpu-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
-/* 2cpu-custom-01의 색: 로고의 남색(--twocpu-bar) 한 가지를 머리글 줄·상자 제목·프로필 칸에, 누르는 글자와 고른 것은 같은
+/* 2cpu-custom-01의 색: 로고의 남색(--twocpu-navy) 한 가지를 상자 제목·프로필 칸에, 누르는 글자와 고른 것은 같은
    계열의 파랑(--brand-<단계>, 600이 링크 #2459b8, 700은 진한 글자, 50~200은 옅은 바탕·테두리). 회색도 남색이 조금 섞인 회색
    (--jb-slate-<단계>: 100 가는 선, 200 줄·칸, 300 버튼·입력칸 테두리, 400 흐린 글자, 500 보조 글자, 900 본문). --jb-faint는
    아이콘의 흐린 색, --twocpu-strip은 상자 제목 줄의 띠, --twocpu-inset은 상자 안 글자의 양옆 여백.
@@ -131,7 +131,7 @@
     --rounded-box: 4px; --rounded-btn: 3px; --twocpu-inset: 1rem;
     --twocpu-back: var(--jb-page); --twocpu-line: #c3ccd9; --twocpu-edge: #b4bfcf; --twocpu-field: var(--jb-page); --twocpu-hover: #e5ebf4;
     --twocpu-shadow: none;
-    --twocpu-strip: #dfe6f1; --twocpu-bar: #22345f;
+    --twocpu-strip: #dfe6f1; --twocpu-navy: #22345f;
     background-color: var(--twocpu-back);
 }
 /* 100은 관리자 화면에서 바깥 바탕이라 위에서는 옅게 두고, 사이트의 가는 선만 상자 바탕 위에서 보이게 조금 진하게. */
@@ -265,8 +265,15 @@
 @media (min-width: 1024px) {
     :where(html[data-theme="2cpu-custom-01"]:not(:has(> :is(.message-window, .overflow-hidden)))) { overflow-y: scroll; }
 }
-/* 머리글 아래에 남색 줄. */
-[data-theme="2cpu-custom-01"] .twocpu-header { border-bottom: 3px solid var(--twocpu-bar); background-color: var(--jb-page); }
+/* 머리글은 선 없이 화면의 바탕에 이어지고, 넓은 화면에서는 로고·배너의 위아래가 상자 사이와 같은 간격(1rem)입니다. 휴대폰에서 읽는
+   곳으로 되돌아온 머리글(코어 is-back)은 글 위에 떠 있으므로 그때만 얇은 선으로 나눕니다. */
+[data-theme="2cpu-custom-01"] .twocpu-header { border-bottom: 0; background-color: var(--jb-page); }
+@media (min-width: 1024px) {
+    [data-theme="2cpu-custom-01"] .twocpu-header-top { padding-top: 1rem; padding-bottom: 0; }
+}
+@media (max-width: 1023px) {
+    [data-theme="2cpu-custom-01"] .twocpu-header.is-back { box-shadow: 0 1px 0 var(--twocpu-line); }
+}
 
 /* 바닥글은 눈에 띄지 않게: 화면의 바탕 그대로에 선 없이, 작은 표시 크기의 보조 글자로 좁게(휴대폰 메뉴 안의 "사이트 정보"는 보통
    크기 그대로). */
@@ -277,7 +284,7 @@
 :where([data-theme="2cpu-custom-01"]) dialog { background-color: var(--jb-page); }
 
 /* 상자 제목은 남색으로 굵게. */
-[data-theme="2cpu-custom-01"] .box-title { font-weight: 700; color: var(--twocpu-bar); }
+[data-theme="2cpu-custom-01"] .box-title { font-weight: 700; color: var(--twocpu-navy); }
 
 /* 상자의 제목 줄: 상자 맨 위에 옅은 바탕의 띠(첫 화면 상자, 마이페이지, 출석체크·회원순위, 댓글). 코어가 상자의 첫 줄에 두는 제목
    (.box-title이 밑줄 있는 줄이거나 그 줄 안에 있음, 댓글 수가 든 제목)에 기대므로, 새 상자도 같은 모양이면 저절로 띠가 됩니다. */
@@ -336,12 +343,12 @@
 [data-theme="2cpu-custom-01"] #profile-card { padding: 12px 14px 8px; }
 [data-theme="2cpu-custom-01"] #site-sidebar > :is(#login-card, #profile-card):has(+ #quick-icons) { margin-bottom: 0; border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 /* 로그인 버튼: 남색 테두리에 굵은 글자(채우지 않음). */
-[data-theme="2cpu-custom-01"] #login-card > a.bg-indigo-600:not([aria-current]) { box-shadow: inset 0 0 0 1px var(--twocpu-bar); font-weight: 700; }
+[data-theme="2cpu-custom-01"] #login-card > a.bg-indigo-600:not([aria-current]) { box-shadow: inset 0 0 0 1px var(--twocpu-navy); font-weight: 700; }
 /* 같은 그룹 게시판 줄(휴대폰): 선을 안쪽에 그려 윗선이 잘리지 않게(코어의 바깥 선은 옆으로 밀리는 칸에 가림). */
 [data-theme="2cpu-custom-01"] .board-tabs a:not([aria-current]) { box-shadow: inset 0 0 0 1px var(--twocpu-edge); }
 
 /* 프로필 칸: 아이콘이 없는 회원의 첫 글자를 남색 네모에(사이드바, 마이페이지). */
-[data-theme="2cpu-custom-01"] :is(#profile-card span.rounded-xl, .my-face-letter.font-bold) { border-radius: var(--rounded-btn); background-color: var(--twocpu-bar); color: #fff; }
+[data-theme="2cpu-custom-01"] :is(#profile-card span.rounded-xl, .my-face-letter.font-bold) { border-radius: var(--rounded-btn); background-color: var(--twocpu-navy); color: #fff; }
 [data-theme="2cpu-custom-01"] #profile-card span.rounded-xl { width: 40px; height: 40px; font-size: var(--jb-text-size); }
 /* 회원이 올린 닉네임 아이콘은 흰 바탕인 그림이 많아, 흰색은 상자의 바탕색으로 비치게(흰 네모가 뜨지 않음). */
 [data-theme="2cpu-custom-01"] :is(.profile-icon, .member-icon, .my-face > img) { mix-blend-mode: multiply; }

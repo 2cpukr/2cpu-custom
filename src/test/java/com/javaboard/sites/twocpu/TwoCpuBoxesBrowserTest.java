@@ -39,8 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 2cpu-custom-01 테마의 상자가 반듯합니다(custom.css): 상자마다 제목이 같은 높이의 옅은 띠에 있고, 최근 게시글의 글쓴이와 시각은 세로줄이
- * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 글 목록의 줄이 낮고, 로그인과 바로가기가 한 상자이고, 바닥글은
- * 옅고 작은 글자이고, 어느 화면에도 눈부신 흰 면이 없습니다. 코어 화면의 클래스에 기대는 모양이라 코어가 바뀌면 여기서 실패합니다. 먼저 있던 테마 flowbite-2cpu는 자기 모양 그대로입니다. 아이디는 "browser-box-", 게시판 코드는 "box_"로 시작.
+ * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 글 목록의 줄이 낮고, 로그인과 바로가기가 한 상자이고, 머리글
+ * 아래에 선이 없고, 바닥글은 옅고 작은 글자이고, 어느 화면에도 눈부신 흰 면이 없습니다. 코어 화면의 클래스에 기대는 모양이라 코어가 바뀌면 여기서 실패합니다. 먼저 있던 테마 flowbite-2cpu는 자기 모양 그대로입니다. 아이디는 "browser-box-", 게시판 코드는 "box_"로 시작.
  */
 @BrowserTest
 class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
@@ -380,6 +380,32 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                     return [below.top - above.bottom, below.left - above.left, below.right - above.right].map(Math.round)
                         .concat(look.borderBottomWidth, look.borderBottomLeftRadius, row.borderTopLeftRadius).join(" ");
                 }""", card);
+    }
+
+    /** 머리글은 선 없이 이어지고, 컴퓨터에서는 그 위아래 간격이 상자 사이와 같습니다. 휴대폰에서 읽는 곳으로 되돌아온 머리글에만 얇은 선이 있습니다. */
+    @Test
+    void theHeaderHasNoLineUnlessItStandsOverThePage() {
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
+        page.navigate("/");
+        assertThat(page.locator("#site-header")).hasCSS("border-bottom-width", "0px");
+        assertThat((String) page.evaluate("""
+                () => {
+                    const place = part => part.getBoundingClientRect();
+                    const row = [...document.querySelector(".twocpu-header-top").children].map(place).filter(part => part.height);
+                    const [main, side] = ["#site-main-column", "#site-sidebar-column"].map(part => place(document.querySelector(part)));
+                    return [Math.min(...row.map(part => part.top)), main.top - Math.max(...row.map(part => part.bottom)), side.left - main.right]
+                        .map(Math.round).join(" ");
+                }""")).isEqualTo("15 15 15");
+        context.close();
+
+        openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
+        page.navigate("/");
+        var header = page.locator("#site-header");
+        assertThat(header).hasCSS("border-bottom-width", "0px");
+        assertThat(header).hasCSS("box-shadow", "none");
+        header.evaluate("header => header.classList.add('is-back')");
+        assertThat(header).hasCSS("position", "sticky");
+        assertThat(header).hasCSS("box-shadow", "rgb(195, 204, 217) 0px 1px 0px 0px");
     }
 
     /** 바닥글은 화면과 같은 바탕에 선도 없이 12px 글자 두 줄입니다: 접속자 수와 약관이 상자의 왼쪽 끝에 맞고, 개인정보처리방침만 굵습니다. */
