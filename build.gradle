@@ -72,6 +72,12 @@ tasks.named('processResources') {
     dependsOn 'checkSiteLayout'
 }
 
+// 방문자가 받는 custom/static/site-ui의 스크립트·CSS는 설명글과 들여쓰기를 빼고 jar에 넣습니다(javaboard gradle/slim-assets.gradle).
+apply from: "${gradle.includedBuild('javaboard').projectDir}/gradle/slim-assets.gradle"
+tasks.named('processResources') {
+    slimAssets(it, 'static/site-ui/**')
+}
+
 // Screens must go through custom/, never src/main/resources/templates or static: files there would sit beside
 // javaboard's own and could replace an admin screen.
 tasks.register('checkSiteLayout') {
