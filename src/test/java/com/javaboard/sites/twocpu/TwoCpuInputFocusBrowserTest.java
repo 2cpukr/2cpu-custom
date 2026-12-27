@@ -37,7 +37,8 @@ class TwoCpuInputFocusBrowserTest extends BrowserTestSupport {
     private static final String PASSWORD = "Br0wser!focus";
     private static final String BOARD = "/boards/focus_talk";
     /** 테마의 --brand-300. */
-    private static final String ONE_PALE_LINE = "1px rgb(122, 155, 219)";
+    private static final String PALE = "rgb(122, 155, 219)";
+    private static final String ONE_PALE_LINE = "1px " + PALE;
     /** 지금 보이는 선: 테두리, 링(그림자), 바깥 선. */
     private static final String LINES = """
             box => {
@@ -94,11 +95,14 @@ class TwoCpuInputFocusBrowserTest extends BrowserTestSupport {
         assertThat(lines("#search-query")).isEmpty();
 
         page.navigate(BOARD + "/write");
+        // 글쓰기 화면은 상자가 하나라 칸에는 테두리가 없고, 쓰는 칸 아래의 선만 옅은 대표 색입니다.
         press("#title");
-        expectOnePaleLine("#title");
+        assertThat(lines("#title")).isEmpty();
+        assertThat(page.locator(".title-row")).hasCSS("border-bottom-color", PALE);
         press(".ProseMirror");
-        expectOnePaleLine(".rich-editor");
+        assertThat(lines(".rich-editor")).isEmpty();
         assertThat(lines(".ProseMirror")).isEmpty();
+        assertThat(page.locator(".post-foot")).hasCSS("border-top-color", PALE);
 
         page.navigate("/messages/write");
         press("#recipient-input");
