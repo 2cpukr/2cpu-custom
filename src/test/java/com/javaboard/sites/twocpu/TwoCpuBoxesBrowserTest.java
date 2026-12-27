@@ -487,10 +487,14 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(header).hasCSS("box-shadow", "rgb(195, 204, 217) 0px 1px 0px 0px");
     }
 
-    /** 바닥글은 화면과 같은 바탕에 선도 없이 12px 글자 두 줄입니다: 접속자 수와 약관이 상자의 왼쪽 끝에 맞고, 개인정보처리방침만 굵습니다. */
+    /**
+     * 바닥글은 화면과 같은 바탕에 선도 없이 12px 글자 두 줄입니다: 접속자 수와 약관이 상자의 왼쪽 끝에 맞고, 개인정보처리방침만 굵습니다.
+     * 선이 없는 대신 본문과 상자 사이(15px)보다 훨씬 넓게 떨어져 있습니다.
+     */
     @Test
-    void theFooterIsQuiet() {
-        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
+    void theFooterIsQuietAndStandsApart() {
+        // 본문이 창보다 긴 쪽에서 봄(짧은 쪽의 바닥글은 창의 맨 아래에 있음).
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 300));
         page.navigate("/");
         var footer = page.locator("#site-footer");
         assertThat(footer).hasCSS("background-color", "rgb(245, 247, 250)");
@@ -498,11 +502,13 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat((String) footer.evaluate("""
                 footer => {
                     const [visitors, ...links] = footer.querySelectorAll("#current-visitors, .footer-links a");
-                    const left = part => Math.round(part.getBoundingClientRect().left - document.querySelector("#recent-posts").getBoundingClientRect().left);
+                    const box = part => part.getBoundingClientRect();
+                    const left = part => Math.round(box(part).left - box(document.querySelector("#recent-posts")).left);
                     const sizes = new Set([visitors, ...links].map(word => getComputedStyle(word).fontSize));
                     const bold = links.filter(link => getComputedStyle(link).fontWeight > 400).map(link => link.getAttribute("href"));
-                    return [[...sizes], left(visitors), left(links[0]), bold, footer.offsetHeight < 80].join(" ");
-                }""")).isEqualTo("12px 0 0 /legal/privacy true");
+                    const above = Math.round(box(footer.querySelector("p")).top - box(document.querySelector("#site-columns")).bottom);
+                    return [[...sizes], left(visitors), left(links[0]), bold, box(links[0]).bottom - box(visitors).top < 50, above].join(" ");
+                }""")).isEqualTo("12px 0 0 /legal/privacy true 56");
     }
 
     /** 먼저 있던 테마를 고르면 새 테마의 모양이 섞이지 않습니다: 띠 없이 보통 굵기인 상자 제목, 흰 바닥글과 회색 줄, 카드와 떨어진 바로가기. */
