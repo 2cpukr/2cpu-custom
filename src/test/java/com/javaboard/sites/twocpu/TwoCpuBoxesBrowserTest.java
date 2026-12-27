@@ -380,14 +380,13 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(page.locator("#quick-icons")).isHidden();
         openPhoneMenu();
         assertThat(page.locator("#login-card")).isHidden();
-        assertThat(page.locator("#attendance-link > span")).isVisible();
-        assertThat(gaps("#quick-icons", "#board-menu")).isEqualTo("0");
+        assertThat(gaps("#site-header", "#quick-icons", "#board-menu")).as("no room is left for the hidden button").isEqualTo("0 0");
     }
 
     /**
      * 바로가기(출석체크·게임·회원순위)는 메뉴 상자의 맨 위 칸이고 그 아래에 상자의 테두리와 같은 얇은 선이 있습니다. 프로필 카드의 아이콘과 같은
-     * 네 칸에 왼쪽부터 놓이고, 넷이 넘으면 다음 줄로 갑니다. 카드의 아이콘이 둘뿐인 관리자도 같습니다. 컴퓨터에서는 로그인하기 전에도 그림만
-     * 보이고 이름은 마우스를 올리면 나옵니다. 휴대폰에서는 이름도 보입니다.
+     * 칸에 왼쪽부터 놓이고, 넷이 넘으면 다음 줄로 갑니다. 카드의 아이콘이 둘뿐인 관리자도 같습니다. 로그인하기 전에도 그림만 보이고 이름은
+     * 마우스를 올리면 나옵니다. 휴대폰도 두 줄 모두 그림만이고(이름은 낭독기가 읽음) 칸은 손끝으로 누르기 넉넉합니다.
      */
     @Test
     void theShortcutsStandOnTopOfTheMenuUnderTheIconsOfTheProfileCard() {
@@ -424,9 +423,14 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
         signInAs(MEMBER, PASSWORD);
         openPhoneMenu();
-        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 0-1");
+        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0");
         assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("16 0");
-        assertThat(page.locator("#ranking-link > span").boundingBox().width).as("the name as well").isGreaterThan(40);
+        assertThat((String) page.evaluate("""
+                () => [...new Set([...document.querySelectorAll("#site-sidebar :is(.member-actions, #quick-icons) :is(a, button)")]
+                    .filter(icon => icon.offsetWidth)
+                    .map(icon => `${icon.offsetWidth}x${icon.offsetHeight} ${icon.querySelector("span").offsetWidth}`))].join()"""))
+                .as("a fingertip's room for each picture, none for its name").isEqualTo("48x44 1");
+        assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("로그아웃").setExact(true))).isVisible();
     }
 
     /** 상자의 위·왼쪽·아래 테두리와 모서리. */
@@ -461,7 +465,10 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                 }""", List.of(parts));
     }
 
-    /** 머리글은 선 없이 이어지고, 컴퓨터에서는 그 위아래 간격이 상자 사이와 같습니다. 휴대폰에서 읽는 곳으로 되돌아온 머리글에만 얇은 선이 있습니다. */
+    /**
+     * 머리글은 선 없이 이어지고, 컴퓨터에서는 그 위아래 간격이 상자 사이와 같습니다. 휴대폰에서는 어느 화면이든 로고의 위와 아래가 같은 간격이고
+     * (태블릿은 머리글 아래에 여백이 더 있음), 읽는 곳으로 되돌아온 머리글에만 얇은 선이 있습니다.
+     */
     @Test
     void theHeaderHasNoLineUnlessItStandsOverThePage() {
         openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
@@ -478,7 +485,18 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         context.close();
 
         openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
-        page.navigate("/");
+        for (var address : List.of("/login", "/")) {
+            page.navigate(address);
+            assertThat((String) page.evaluate("""
+                    () => {
+                        const [logo, ...parts] = [document.querySelector(".twocpu-logo"), ...document.querySelector("#content").children];
+                        const place = logo.getBoundingClientRect(), first = parts.find(part => part.offsetHeight).getBoundingClientRect();
+                        return `${place.top} ${first.top - place.bottom}`;
+                    }""")).as(address).isEqualTo("14 14");
+        }
+        page.setViewportSize(800, 1000);
+        assertThat(page.locator("#site-header + div")).hasCSS("padding-top", "16px");
+        page.setViewportSize(390, 800);
         var header = page.locator("#site-header");
         assertThat(header).hasCSS("border-bottom-width", "0px");
         assertThat(header).hasCSS("box-shadow", "none");

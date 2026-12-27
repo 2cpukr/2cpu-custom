@@ -38,6 +38,9 @@ javaboard:
     default-rate-limits: false
   mcp:
     default-rate-limits: false
+  # 방금 만든 회원으로 글·댓글·쪽지를 써 보므로 새 회원 제한과 가입 뒤 기다리는 시간도 끕니다(javaboard 테스트 설정과 같음).
+  posting:
+    default-limits: false
   security:
     audit:
       max-failures-per-ip-per-minute: 100000
