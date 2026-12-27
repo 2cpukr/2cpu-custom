@@ -108,9 +108,10 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(strip(".board-list-box > header")).as("list").isEqualTo(strip);
         page.navigate(post);
         assertThat(strip("#content > .board-name-link")).as("post").isEqualTo(strip);
-        // 댓글은 글과 한 상자라 띠가 없고, 제목의 색과 굵기만 같음.
+        // 댓글은 글과 한 상자라 띠가 없고, 제목도 남색이 아니라 흐리고 보통 굵기.
         assertThat(page.locator("#content > article > #comments")).hasCount(1);
-        assertThat(strip("#comments-title")).as("comments").contains("rgba(0, 0, 0, 0)").endsWith(strip.substring(strip.lastIndexOf("rgb")));
+        assertThat(strip("#comments-title")).as("comments").contains("rgba(0, 0, 0, 0)").doesNotContain(strip.substring(strip.lastIndexOf("rgb")));
+        assertThat(page.locator("#comments-title")).hasCSS("font-weight", "400");
     }
 
     /** 띠의 높이와 바탕, 제목의 색과 굵기. */
