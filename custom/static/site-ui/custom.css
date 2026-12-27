@@ -359,8 +359,8 @@
     flex-direction: row; gap: 7px; width: auto; height: 40px; padding: 0 8.6px;
     border: 0; border-radius: var(--rounded-btn); box-shadow: none; background: none;
 }
-[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:is(:hover, :focus-visible) { background: var(--jb-slate-100); }
-[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:focus-visible { outline-offset: -2px; }
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:hover { background: var(--jb-slate-100); }
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -2px; }
 @media (min-width: 1024px) {
     [data-theme="2cpu-custom-01"] #site-sidebar :is(#profile-card > .member-actions, #profile-card + #quick-icons) { display: grid; grid: auto-flow / repeat(4, minmax(0, 1fr)); }
     [data-theme="2cpu-custom-01"] #profile-card + #quick-icons > .quick-icon { justify-content: center; padding: 0; }
