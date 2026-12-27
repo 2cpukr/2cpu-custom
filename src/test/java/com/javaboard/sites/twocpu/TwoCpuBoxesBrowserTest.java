@@ -340,27 +340,37 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                 }""")).isEqualTo("true 1 1 1 true true");
     }
 
+    /** 메뉴는 한 줄에 게시판 둘이고 긴 이름은 한 줄을 다 씁니다. 묶음 사이에는 선이 없고, 묶음 안의 줄보다 넓게 띄웁니다. */
     @Test
-    void theMenuHasTwoBoardsOnALineAndALongNameWhole() {
+    void theMenuHasTwoBoardsOnALineAndNoLineBetweenItsGroups() {
         openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
         page.navigate("/");
         assertThat((String) page.locator("#board-menu").evaluate("""
                 menu => {
                     const [one, two, long] = ["one", "two", "long"].map(code => menu.querySelector(`a[href="/boards/box_${code}"]`));
-                    return `${one.offsetTop === two.offsetTop} ${long.offsetTop > one.offsetTop} ${long.scrollWidth <= long.clientWidth}`;
-                }""")).isEqualTo("true true true");
+                    const before = `${one.offsetTop === two.offsetTop} ${long.offsetTop > one.offsetTop} ${long.scrollWidth <= long.clientWidth}`;
+                    const last = menu.lastElementChild, next = menu.appendChild(last.cloneNode(true));
+                    const gap = next.getBoundingClientRect().top - last.getBoundingClientRect().bottom;
+                    return `${before} ${gap} ${getComputedStyle(next).borderTopWidth}`;
+                }""")).isEqualTo("true true true 18 0px");
     }
 
     /**
-     * 로그인 버튼이나 내 정보와 바로가기가 한 상자입니다(바탕이 같고 얇은 선으로만 나뉨). 휴대폰에서는 메뉴를 열었을 때만 보이고 빈 상자가
-     * 남지 않습니다.
+     * 방문자의 로그인은 상자 없이 상자만큼 넓은 버튼 하나이고, 바로가기와 메뉴가 그 아래 같은 간격으로 있습니다. 회원의 내 정보와 바로가기는
+     * 한 상자입니다(바탕이 같고 얇은 선으로만 나뉨). 휴대폰에서는 메뉴를 열었을 때만 보이고 빈 상자가 남지 않습니다.
      */
     @Test
-    void signingInAndTheShortcutsShareOneBox() {
+    void signingInIsOneWideButtonAndTheProfileSharesItsBoxWithTheShortcuts() {
         openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
         page.navigate("/");
-        assertThat(page.locator("#login-card > a")).isVisible();
-        assertThat(joined("#login-card")).isEqualTo("0 0 0 0px 0px 0px 1px true");
+        assertThat((String) page.evaluate("""
+                () => {
+                    const parts = ["#login-card", "#login-card > a", "#quick-icons", "#board-menu"].map(part => document.querySelector(part));
+                    const [card, button, row, menu] = parts.map(part => part.getBoundingClientRect());
+                    return [getComputedStyle(parts[0]).borderTopWidth, card.height, button.height, menu.width - button.width]
+                        .concat([row.top - button.bottom, menu.top - row.bottom].map(Math.round)).join(" ");
+                }""")).isEqualTo("0px 52 52 0 15 15");
+        assertThat(page.locator("#quick-icons")).hasCSS("border-radius", "4px");
         signInAs(MEMBER, PASSWORD);
         assertThat(joined("#profile-card")).isEqualTo("0 0 0 0px 0px 0px 1px true");
         context.close();
