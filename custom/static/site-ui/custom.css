@@ -271,10 +271,10 @@
     [data-theme="2cpu-custom-01"] .twocpu-header.is-back { box-shadow: 0 1px 0 var(--twocpu-line); }
 }
 
-/* 바닥글은 눈에 띄지 않게: 화면의 바탕 그대로에 선 없이, 작은 표시 크기의 보조 글자로 좁게(휴대폰 메뉴 안의 "사이트 정보"는 보통
-   크기 그대로). */
+/* 바닥글은 눈에 띄지 않게: 화면의 바탕 그대로에 선 없이, 작은 표시 크기의 보조 글자로(휴대폰 메뉴 안의 "사이트 정보"는 보통 크기
+   그대로). 선이 없는 대신 본문과 넉넉히(본문 아래 여백 1rem까지 3.75rem) 띄워 나눕니다. */
 [data-theme="2cpu-custom-01"] .twocpu-footer { --jb-slate-600: var(--jb-slate-500); border-top: 0; }
-[data-theme="2cpu-custom-01"] .twocpu-footer > div { gap: 0.3rem; padding-top: 0.75rem; padding-bottom: 1rem; font-size: var(--jb-mark-size); line-height: 1.5; }
+[data-theme="2cpu-custom-01"] .twocpu-footer > div { gap: 0.3rem; padding-top: 2.75rem; padding-bottom: 1rem; font-size: var(--jb-mark-size); line-height: 1.5; }
 
 /* 코어가 바탕색을 주지 않은 창(약관 보기, 프로필 보기)은 브라우저의 흰색으로 열리므로 상자의 바탕으로. */
 :where([data-theme="2cpu-custom-01"]) dialog { background-color: var(--jb-page); }
