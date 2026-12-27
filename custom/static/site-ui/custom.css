@@ -335,12 +335,14 @@
     [data-theme="2cpu-custom-01"] .article-row > a.with-state { min-height: calc(2.9em + 3.75rem); }
 }
 
-/* 사이드바: 로그인 버튼(방문자)이나 프로필 카드(회원)와 바로 아래 바로가기(출석체크·회원순위·미니 게임)를 한 상자로 붙임. */
-[data-theme="2cpu-custom-01"] #login-card { padding: 14px; border: 1px solid var(--twocpu-line); border-radius: var(--rounded-box); background: var(--jb-page); }
+/* 사이드바: 방문자의 로그인은 상자 없이 상자만큼 넓고 큰 버튼 하나(남색 테두리에 굵은 글자, 채우지 않음). */
+[data-theme="2cpu-custom-01"] #login-card > a.bg-indigo-600:not([aria-current]) {
+    display: flex; align-items: center; justify-content: center; height: 52px;
+    border-radius: var(--rounded-box); box-shadow: inset 0 0 0 1px var(--twocpu-navy); font-weight: 700;
+}
+/* 회원의 프로필 카드와 바로 아래 바로가기(출석체크·회원순위·미니 게임)는 한 상자로 붙임. */
 [data-theme="2cpu-custom-01"] #profile-card { padding: 12px 14px 8px; }
-[data-theme="2cpu-custom-01"] #site-sidebar > :is(#login-card, #profile-card):has(+ #quick-icons) { margin-bottom: 0; border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-/* 로그인 버튼: 남색 테두리에 굵은 글자(채우지 않음). */
-[data-theme="2cpu-custom-01"] #login-card > a.bg-indigo-600:not([aria-current]) { box-shadow: inset 0 0 0 1px var(--twocpu-navy); font-weight: 700; }
+[data-theme="2cpu-custom-01"] #site-sidebar > #profile-card:has(+ #quick-icons) { margin-bottom: 0; border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 /* 같은 그룹 게시판 줄(휴대폰): 선을 안쪽에 그려 윗선이 잘리지 않게(코어의 바깥 선은 옆으로 밀리는 칸에 가림). */
 [data-theme="2cpu-custom-01"] .board-tabs a:not([aria-current]) { box-shadow: inset 0 0 0 1px var(--twocpu-edge); }
 
@@ -349,32 +351,30 @@
 [data-theme="2cpu-custom-01"] #profile-card span.rounded-xl { width: 40px; height: 40px; font-size: var(--jb-text-size); }
 /* 회원이 올린 닉네임 아이콘은 흰 바탕인 그림이 많아, 흰색은 상자의 바탕색으로 비치게(흰 네모가 뜨지 않음). */
 [data-theme="2cpu-custom-01"] :is(.profile-icon, .member-icon, .my-face > img) { mix-blend-mode: multiply; }
-/* 바로가기: 상자와 같은 바탕에 얇은 선으로 칸만 나눔. 양 끝 칸은 상자의 둥근 모서리에 맞춤. 셋이면(미니 게임) 그림 아래에 이름. */
+/* 바로가기: 다른 상자와 같은 바탕에 얇은 선으로 칸만 나눔. 셋이면(미니 게임) 그림 아래에 이름. */
 [data-theme="2cpu-custom-01"] #site-sidebar > #quick-icons {
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0;
-    border: 1px solid var(--twocpu-line); border-radius: var(--rounded-box); background: var(--jb-page);
+    overflow: hidden; border: 1px solid var(--twocpu-line); border-radius: var(--rounded-box); background: var(--jb-page);
 }
-[data-theme="2cpu-custom-01"] #site-sidebar > :is(#login-card, #profile-card) + #quick-icons { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+[data-theme="2cpu-custom-01"] #site-sidebar > #profile-card + #quick-icons { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 [data-theme="2cpu-custom-01"] #quick-icons > .quick-icon {
     flex-direction: row; justify-content: center; gap: 5px; width: auto; min-height: 2.4rem; padding: 0.25rem 0;
     border: 0; border-radius: 0; box-shadow: none; background: none;
 }
 [data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:is(:hover, :focus-visible) { background: var(--jb-slate-100); }
 [data-theme="2cpu-custom-01"] #quick-icons > .quick-icon + .quick-icon { border-left: 1px solid var(--twocpu-line); }
-[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:first-child { border-bottom-left-radius: var(--rounded-btn); }
-[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:last-child { border-bottom-right-radius: var(--rounded-btn); }
+[data-theme="2cpu-custom-01"] #quick-icons > .quick-icon:focus-visible { outline-offset: -2px; }
 [data-theme="2cpu-custom-01"] #quick-icons > .quick-icon > svg { width: 1.2rem; height: 1.2rem; }
 [data-theme="2cpu-custom-01"] #quick-icons:has(> :nth-child(3)) > .quick-icon { flex-direction: column; gap: 2px; padding: 0.4rem 0; }
 @media (max-width: 1023.98px) {
-    /* 휴대폰의 방문자: 로그인 버튼은 머리글에 있어 바로가기만 남으므로 온전한 상자로. */
-    [data-theme="2cpu-custom-01"] #site-sidebar > #login-card + #quick-icons { border-radius: var(--rounded-box); }
+    /* 휴대폰의 방문자: 로그인 버튼은 머리글에 있어 숨으므로 바로가기를 메뉴 맨 위에. */
+    [data-theme="2cpu-custom-01"] #site-sidebar > #login-card + #quick-icons { margin-top: 0; }
 }
 
-/* 좁은 사이드바의 메뉴: 한 줄에 게시판 둘(이름이 길면 한 줄을 다 씀), 묶음 사이에 옅은 선. */
+/* 좁은 사이드바의 메뉴: 한 줄에 게시판 둘(이름이 길면 한 줄을 다 씀), 묶음은 선 없이 띄워서 나눔. */
 @media (min-width: 1024px) {
-    [data-theme="2cpu-custom-01"] #board-menu { padding: 4px 14px 6px; }
-    [data-theme="2cpu-custom-01"] #board-menu > div { margin: 0; padding: 7px 0 6px; }
-    [data-theme="2cpu-custom-01"] #board-menu > div + div { border-top: 1px solid var(--jb-slate-100); }
+    [data-theme="2cpu-custom-01"] #board-menu { padding: 11px 14px 12px; }
+    [data-theme="2cpu-custom-01"] #board-menu > div + div { margin-top: 18px; }
     [data-theme="2cpu-custom-01"] #board-menu ul { display: flex; flex-wrap: wrap; margin: 0; }
     [data-theme="2cpu-custom-01"] #board-menu li { flex: 0 0 auto; min-width: 50%; margin: 0; }
     [data-theme="2cpu-custom-01"] #board-menu a.block { margin: 0 6px 0 -6px; padding: 0.2rem 6px; }
