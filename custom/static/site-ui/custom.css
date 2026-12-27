@@ -286,9 +286,9 @@
 /* 상자 제목은 남색으로 굵게. */
 [data-theme="2cpu-custom-01"] .box-title { font-weight: 700; color: var(--twocpu-navy); }
 
-/* 상자의 제목 줄: 상자 맨 위에 옅은 바탕의 띠(첫 화면 상자, 마이페이지, 출석체크·회원순위, 댓글). 코어가 상자의 첫 줄에 두는 제목
-   (.box-title이 밑줄 있는 줄이거나 그 줄 안에 있음, 댓글 수가 든 제목)에 기대므로, 새 상자도 같은 모양이면 저절로 띠가 됩니다. */
-[data-theme="2cpu-custom-01"] .ring-1 > :is(.box-title.border-b, .border-b:not(:has(> form)):has(> .box-title), .box-title:has(> .comment-count)),
+/* 상자의 제목 줄: 상자 맨 위에 옅은 바탕의 띠(첫 화면 상자, 마이페이지, 출석체크·회원순위). 코어가 상자의 첫 줄에 두는 제목
+   (.box-title이 밑줄 있는 줄이거나 그 줄 안에 있음)에 기대므로, 새 상자도 같은 모양이면 저절로 띠가 됩니다. */
+[data-theme="2cpu-custom-01"] .ring-1 > :is(.box-title.border-b, .border-b:not(:has(> form)):has(> .box-title)),
 [data-theme="2cpu-custom-01"] .ring-1 > .border-b:has(> form) > .box-title {
     display: flex; align-items: center; column-gap: 0.25rem; min-height: 2.4rem; padding: 0 var(--twocpu-inset);
     border-bottom: 1px solid var(--twocpu-line); background: var(--twocpu-strip);
@@ -297,9 +297,6 @@
 /* 제목 아래에 입력칸이 이어지는 머리(검색 화면)는 제목만 띠로: 머리의 안쪽 여백(코어 px-4 py-4, 640px부터 px-5)만큼 바깥으로 넓힘. */
 [data-theme="2cpu-custom-01"] .ring-1 > .border-b:has(> form) > .box-title { display: block; margin: -1rem calc(var(--twocpu-inset) * -1) 0; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 [data-theme="2cpu-custom-01"] .my-info > .box-title.border-b { margin: 0 0 0.5rem; }
-
-/* 휴대폰의 댓글 띠 오른쪽 "댓글 쓰기"(코어, 높이 2.75rem)는 띠의 가운데에. */
-[data-theme="2cpu-custom-01"] .to-comment-box { top: calc((2.4rem - 2.75rem) / 2); }
 
 /* 첫 화면 상자(최근 게시글·인기글, 게시판마다의 새 글)와 마이페이지 상자: 띠 아래에 30px 줄의 글 목록. */
 [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) { padding: 0; }
