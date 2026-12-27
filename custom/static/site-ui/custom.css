@@ -331,12 +331,6 @@
     [data-theme="2cpu-custom-01"] #content > .box-title.w-fit + * { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 }
 
-/* 휴대폰의 글 목록 한 줄은 78px(코어는 90px): 줄 높이는 코어처럼 공지까지 모두 같고(제목 두 줄과 글쓴이 줄), 위아래 여백만 6px씩 줄임. */
-@media (max-width: 767px) {
-    [data-theme="2cpu-custom-01"] .article-row > a.article-columns { min-height: calc(2.9em + 2.25rem); padding-top: 6px; padding-bottom: 6px; }
-    [data-theme="2cpu-custom-01"] .article-row > a.with-state { min-height: calc(2.9em + 3.75rem); }
-}
-
 /* 사이드바: 방문자의 로그인은 상자 없이 상자만큼 넓고 큰 버튼 하나(남색 테두리에 굵은 글자, 채우지 않음). */
 [data-theme="2cpu-custom-01"] #login-card > a.bg-indigo-600:not([aria-current]) {
     display: flex; align-items: center; justify-content: center; height: 52px;
