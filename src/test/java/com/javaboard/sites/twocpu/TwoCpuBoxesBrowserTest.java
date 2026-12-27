@@ -39,8 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 2cpu-custom-01 테마의 상자가 반듯합니다(custom.css): 상자마다 제목이 같은 높이의 옅은 띠에 있고, 최근 게시글의 글쓴이와 시각은 세로줄이
- * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 글 목록의 줄이 낮고, 로그인과 바로가기가 한 상자이고, 어느
- * 화면에도 눈부신 흰 면이 없습니다. 코어 화면의 클래스에 기대는 모양이라 코어가 바뀌면 여기서 실패합니다. 먼저 있던 테마 flowbite-2cpu는 자기 모양 그대로입니다. 아이디는 "browser-box-", 게시판 코드는 "box_"로 시작.
+ * 맞고, 쪽을 옮겨도 글자와 상자와 창의 오른쪽 끝이 같은 자리에 있고, 글 목록의 줄이 낮고, 로그인과 바로가기가 한 상자이고, 바닥글은
+ * 옅고 작은 글자이고, 어느 화면에도 눈부신 흰 면이 없습니다. 코어 화면의 클래스에 기대는 모양이라 코어가 바뀌면 여기서 실패합니다. 먼저 있던 테마 flowbite-2cpu는 자기 모양 그대로입니다. 아이디는 "browser-box-", 게시판 코드는 "box_"로 시작.
  */
 @BrowserTest
 class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
@@ -369,6 +369,24 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                 }""", card);
     }
 
+    /** 바닥글은 화면과 같은 바탕에 선도 없이 12px 글자 두 줄입니다: 접속자 수와 약관이 상자의 왼쪽 끝에 맞고, 개인정보처리방침만 굵습니다. */
+    @Test
+    void theFooterIsQuiet() {
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
+        page.navigate("/");
+        var footer = page.locator("#site-footer");
+        assertThat(footer).hasCSS("background-color", "rgb(245, 247, 250)");
+        assertThat(footer).hasCSS("border-top-width", "0px");
+        assertThat((String) footer.evaluate("""
+                footer => {
+                    const [visitors, ...links] = footer.querySelectorAll("#current-visitors, .footer-links a");
+                    const left = part => Math.round(part.getBoundingClientRect().left - document.querySelector("#recent-posts").getBoundingClientRect().left);
+                    const sizes = new Set([visitors, ...links].map(word => getComputedStyle(word).fontSize));
+                    const bold = links.filter(link => getComputedStyle(link).fontWeight > 400).map(link => link.getAttribute("href"));
+                    return [[...sizes], left(visitors), left(links[0]), bold, footer.offsetHeight < 80].join(" ");
+                }""")).isEqualTo("12px 0 0 /legal/privacy true");
+    }
+
     /** 먼저 있던 테마를 고르면 새 테마의 모양이 섞이지 않습니다: 띠 없이 보통 굵기인 상자 제목, 흰 바닥글과 회색 줄, 카드와 떨어진 바로가기. */
     @Test
     void theEarlierThemeKeepsItsOwnLook() {
@@ -379,6 +397,8 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(strip("#recent-posts > :first-child")).contains(" rgba(0, 0, 0, 0) ").endsWith(" 400");
         assertThat(page.locator("#site-header")).hasCSS("border-bottom", "1px solid rgb(229, 231, 235)");
         assertThat(page.locator("#site-footer")).hasCSS("background-color", "rgb(255, 255, 255)");
+        assertThat(page.locator("#site-footer")).hasCSS("border-top", "1px solid rgb(229, 231, 235)");
+        assertThat(page.locator("#current-visitors")).hasCSS("font-size", "14px");
         assertThat(page.locator("#recent-posts")).hasCSS("border-radius", "7.5px");
         assertThat(joined("#login-card")).startsWith("15 0 ");
     }

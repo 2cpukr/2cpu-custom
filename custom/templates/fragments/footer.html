@@ -10,7 +10,7 @@
     <div th:replace="~{fragments/footer :: content}"></div>
 </footer>
 <!--/* 바닥글 내용(javaboard의 /site-footer가 이 조각만 보냄). */-->
-<div th:fragment="content" class="mx-auto w-full max-w-6xl space-y-3 px-4 py-6 text-sm text-slate-600 sm:px-6">
+<div th:fragment="content" class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-slate-600 sm:px-6">
     <p class="twocpu-footer-top flex flex-wrap items-center gap-x-2 gap-y-1">
         <th:block th:each="item : ${@footerExtras.top()}">
             <a th:if="${item.href() != null}" th:href="@{${item.href()}}" th:text="${item.text()}" class="hover:underline">공지사항</a>
