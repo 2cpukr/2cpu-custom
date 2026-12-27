@@ -285,8 +285,8 @@
 /* 코어가 바탕색을 주지 않은 창(약관 보기, 프로필 보기)은 브라우저의 흰색으로 열리므로 상자의 바탕으로. */
 :where([data-theme="2cpu-custom-01"]) dialog { background-color: var(--jb-page); }
 
-/* 상자 제목은 남색으로 굵게. */
-[data-theme="2cpu-custom-01"] .box-title { font-weight: 700; color: var(--twocpu-navy); }
+/* 상자 제목은 남색으로 굵게. 코어가 뒤로 물린 제목(text-faint, 글 아래의 "댓글 N")은 흐린 그대로. */
+[data-theme="2cpu-custom-01"] .box-title:where(:not(.text-faint)) { font-weight: 700; color: var(--twocpu-navy); }
 
 /* 상자의 제목 줄: 상자 맨 위에 옅은 바탕의 띠(첫 화면 상자, 마이페이지, 출석체크·회원순위). 코어가 상자의 첫 줄에 두는 제목
    (.box-title이 밑줄 있는 줄이거나 그 줄 안에 있음)에 기대므로, 새 상자도 같은 모양이면 저절로 띠가 됩니다. */
@@ -329,12 +329,6 @@
     [data-theme="2cpu-custom-01"] .article-row > a.grid { padding-top: 6px; padding-bottom: 6px; }
     [data-theme="2cpu-custom-01"] #content .board-list-box > .board-list-paper,
     [data-theme="2cpu-custom-01"] #content > .box-title.w-fit + * { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
-}
-
-/* 휴대폰의 글 목록 한 줄은 78px(코어는 90px): 줄 높이는 코어처럼 공지까지 모두 같고(제목 두 줄과 글쓴이 줄), 위아래 여백만 6px씩 줄임. */
-@media (max-width: 767px) {
-    [data-theme="2cpu-custom-01"] .article-row > a.article-columns { min-height: calc(2.9em + 2.25rem); padding-top: 6px; padding-bottom: 6px; }
-    [data-theme="2cpu-custom-01"] .article-row > a.with-state { min-height: calc(2.9em + 3.75rem); }
 }
 
 /* 사이드바: 방문자의 로그인은 상자 없이 상자만큼 넓고 큰 버튼 하나(남색 테두리에 굵은 글자, 채우지 않음). */
