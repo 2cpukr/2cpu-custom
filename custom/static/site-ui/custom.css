@@ -113,10 +113,10 @@
     --twocpu-back: #f9fafb; --twocpu-line: #e5e7eb; --twocpu-edge: #e5e7eb; --twocpu-field: #f9fafb; --twocpu-hover: #f3f4f6;
     --twocpu-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
-/* 2cpu-custom-01의 색: 로고의 남색(--twocpu-bar) 한 가지를 머리글 줄·바닥글·상자 제목·프로필 칸에, 누르는 글자와 고른 것은 같은
+/* 2cpu-custom-01의 색: 로고의 남색(--twocpu-bar) 한 가지를 머리글 줄·상자 제목·프로필 칸에, 누르는 글자와 고른 것은 같은
    계열의 파랑(--brand-<단계>, 600이 링크 #2459b8, 700은 진한 글자, 50~200은 옅은 바탕·테두리). 회색도 남색이 조금 섞인 회색
    (--jb-slate-<단계>: 100 가는 선, 200 줄·칸, 300 버튼·입력칸 테두리, 400 흐린 글자, 500 보조 글자, 900 본문). --jb-faint는
-   아이콘의 흐린 색, --twocpu-strip은 상자 제목 줄의 띠, --twocpu-bar-ink는 남색 위의 글자, --twocpu-inset은 상자 안 글자의 양옆 여백.
+   아이콘의 흐린 색, --twocpu-strip은 상자 제목 줄의 띠, --twocpu-inset은 상자 안 글자의 양옆 여백.
    흰 면은 눈이 부셔서 두지 않습니다: 상자·머리글·버튼·입력칸·창이 모두 바깥 바탕과 같은 옅은 색(--jb-page) 하나이고, 상자는 테두리와
    제목 띠로 나뉩니다. html에도 같은 색을 주어 스크롤 막대의 자리가 흰 띠로 남지 않습니다(글 모음의 색 견본·미리보기도 같은 바탕). */
 [data-theme="2cpu-custom-01"] {
@@ -130,7 +130,7 @@
     --rounded-box: 4px; --rounded-btn: 3px; --twocpu-inset: 1rem;
     --twocpu-back: var(--jb-page); --twocpu-line: #c3ccd9; --twocpu-edge: #b4bfcf; --twocpu-field: var(--jb-page); --twocpu-hover: #e5ebf4;
     --twocpu-shadow: none;
-    --twocpu-strip: #dfe6f1; --twocpu-bar: #22345f; --twocpu-bar-ink: #c9d4ec;
+    --twocpu-strip: #dfe6f1; --twocpu-bar: #22345f;
     background-color: var(--twocpu-back);
 }
 /* 100은 관리자 화면에서 바깥 바탕이라 위에서는 옅게 두고, 사이트의 가는 선만 상자 바탕 위에서 보이게 조금 진하게. */
@@ -264,11 +264,13 @@
 @media (min-width: 1024px) {
     :where(html[data-theme="2cpu-custom-01"]:not(:has(> :is(.message-window, .overflow-hidden)))) { overflow-y: scroll; }
 }
-/* 머리글 아래에 남색 줄, 바닥글은 남색 바탕에 옅은 글자(휴대폰 메뉴 안의 "사이트 정보"는 상자의 바탕 그대로). */
+/* 머리글 아래에 남색 줄. */
 [data-theme="2cpu-custom-01"] .twocpu-header { border-bottom: 3px solid var(--twocpu-bar); background-color: var(--jb-page); }
-[data-theme="2cpu-custom-01"] .twocpu-footer { border-top: 0; background-color: var(--twocpu-bar); }
-[data-theme="2cpu-custom-01"] .twocpu-footer :is(div, p, a, li, span) { color: var(--twocpu-bar-ink); }
-[data-theme="2cpu-custom-01"] .twocpu-footer a:hover { color: #fff; }
+
+/* 바닥글은 눈에 띄지 않게: 화면의 바탕 그대로에 선 없이, 작은 표시 크기의 보조 글자로 좁게(휴대폰 메뉴 안의 "사이트 정보"는 보통
+   크기 그대로). */
+[data-theme="2cpu-custom-01"] .twocpu-footer { --jb-slate-600: var(--jb-slate-500); border-top: 0; }
+[data-theme="2cpu-custom-01"] .twocpu-footer > div { gap: 0.3rem; padding-top: 0.75rem; padding-bottom: 1rem; font-size: var(--jb-mark-size); line-height: 1.5; }
 
 /* 코어가 바탕색을 주지 않은 창(약관 보기, 프로필 보기)은 브라우저의 흰색으로 열리므로 상자의 바탕으로. */
 :where([data-theme="2cpu-custom-01"]) dialog { background-color: var(--jb-page); }
