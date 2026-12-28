@@ -158,10 +158,11 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         assertThat(html).doesNotContain("id=\"profile-card\"", "id=\"site-stats\"");
         var menu = part(html, "board-menu", "</nav>");
         assertThat(menu).contains("누구나 게시판").doesNotContain("회원 게시판");
-        // 휴대폰은 메뉴가 접혀 있고 머리글 오른쪽의 메뉴 아이콘 하나로 엶(javaboard site-ui/common.js), 그 옆에 로그인 아이콘.
+        // 휴대폰은 메뉴가 접혀 있고 화면 아래 막대의 게시판으로 엶(javaboard fragments/phone-bar), 그 옆에 로그인. 머리글에는 로고뿐.
         assertThat(html.split("id=\"board-menu-toggle\"", -1)).hasSize(2);
-        var actions = part(html, "site-header-actions", "</div>");
-        assertThat(actions).contains("href=\"/login\"", "id=\"board-menu-toggle\" aria-controls=\"board-menu\" aria-expanded=\"false\" hidden");
+        assertThat(part(html, "phone-bar", "</nav>")).contains("href=\"/login\"",
+                "id=\"board-menu-toggle\" aria-controls=\"board-menu\" aria-expanded=\"false\" hidden");
+        assertThat(part(html, "site-header", "</header>")).doesNotContain("href=\"/login\"", "<button");
     }
 
     @Test
@@ -210,8 +211,8 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
                 .doesNotContain("screens-member");
         assertThat(html).doesNotContain("id=\"login-card\"");
         assertThat(part(html, "board-menu", "</nav>")).contains("누구나 게시판", "회원 게시판");
-        // 휴대폰에서는 프로필 카드가 메뉴 안에 접혀 있어, 머리글 오른쪽에 쪽지·알림 아이콘을 둠(로그인 아이콘 대신).
-        assertThat(part(html, "site-header-actions", "</div>")).contains("message-link", "notification-link", "id=\"board-menu-toggle\"")
+        // 휴대폰에서는 프로필 카드가 메뉴 안에 접혀 있어, 화면 아래의 막대에 알림·쪽지·마이페이지를 둠(로그인 대신).
+        assertThat(part(html, "phone-bar", "</nav>")).contains("message-link", "notification-link", "id=\"board-menu-toggle\"", "href=\"/my\"")
                 .doesNotContain("href=\"/login\"");
     }
 
