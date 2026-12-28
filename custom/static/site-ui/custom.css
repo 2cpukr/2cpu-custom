@@ -351,6 +351,8 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0);
 }
 [data-theme="2cpu-custom-01"] #site-sidebar :is(#profile-card > .member-actions, #quick-icons) { display: grid; grid: auto-flow / repeat(4, minmax(0, 1fr)); }
+/* 바로가기가 다섯이면 두 줄로 나누지 않고 한 줄에(사용자 결정 2026-12-28 "아이콘 5개로"). */
+[data-theme="2cpu-custom-01"] #site-sidebar > #quick-icons:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 /* 좁은 사이드바의 메뉴: 한 줄에 게시판 둘(이름이 길면 한 줄을 다 쓰고, 그보다 길면 줄을 바꿈), 묶음은 선 없이 띄워서 나눔. */
 @media (min-width: 1024px) {
