@@ -259,9 +259,11 @@
 [data-theme="2cpu-custom-01"] .phone-bar { border-top-color: var(--twocpu-line); }
 [data-theme="2cpu-custom-01"] .phone-bar-item:is([aria-current], .is-here, [aria-expanded="true"]) { color: var(--twocpu-navy); }
 [data-theme="2cpu-custom-01"] .phone-bar:has([aria-expanded="true"]) [aria-current] { color: var(--jb-slate-500); }
+/* 휴대폰의 맨 위(코어 fragments/phone-top): 게시판 이름 줄과 글 위의 줄도 아래 막대와 같은 선. */
+[data-theme="2cpu-custom-01"] :is(#board-strip, .post-top + .board-name-link) { border-bottom-color: var(--twocpu-line); }
 /* 휴대폰에서는 본문을 머리글에 바로 이어 로고의 위와 아래가 같은 간격으로 보이게 합니다. */
 @media (max-width: 639px) {
-    [data-theme="2cpu-custom-01"] .twocpu-header + div { padding-top: 0; }
+    [data-theme="2cpu-custom-01"] :is(#site-top, .twocpu-header) + div { padding-top: 0; }
 }
 
 /* 바닥글은 눈에 띄지 않게: 화면의 바탕 그대로에 선 없이, 작은 표시 크기의 보조 글자로(휴대폰 메뉴 안의 "사이트 정보"는 보통 크기
