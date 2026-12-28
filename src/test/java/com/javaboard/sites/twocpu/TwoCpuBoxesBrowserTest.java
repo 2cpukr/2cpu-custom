@@ -50,6 +50,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
     private static final String PHONE = "Mozilla/5.0 (Linux; Android 15) Chrome/131.0 Mobile Safari/537.36";
     private static final String MEMBER = "browser-box-member";
     private static final String PASSWORD = "Br0wser!box";
+    private static final String SHORTCUT_ROWS = "new Set([...document.querySelectorAll('.quick-icon')].map(icon => icon.offsetTop)).size";
     private static final String LIST = "/boards/box_one";
     /** 테마의 바탕색(--jb-page #f5f7fa). */
     private static final Color GROUND = new Color(245, 247, 250);
@@ -387,7 +388,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
 
     /**
      * 바로가기(출석체크·게임·회원순위)는 메뉴 상자의 맨 위 칸이고 그 아래에 상자의 테두리와 같은 얇은 선이 있습니다. 프로필 카드의 아이콘과 같은
-     * 칸에 왼쪽부터 놓이고, 넷이 넘으면 다음 줄로 갑니다. 카드의 아이콘이 둘뿐인 관리자도 같습니다. 로그인하기 전에도 같은 아이콘이(회원순위도)
+     * 칸에 왼쪽부터 놓이고, 다섯이면 한 줄에 고르게 놓이고, 더 많으면 다음 줄로 갑니다. 카드의 아이콘이 둘뿐인 관리자도 같습니다. 로그인하기 전에도 같은 아이콘이(회원순위도)
      * 같은 자리에 그림만 보이고 이름은 마우스를 올리면 나옵니다. 휴대폰은 게시판 화면의 맨 위에 그림만 한 줄이고(이름은 낭독기가 읽음) 칸은 손끝으로 누르기 넉넉합니다.
      */
     @Test
@@ -406,7 +407,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         var ranking = page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("회원순위").setExact(true));
         assertThat(ranking.locator("span").boundingBox().width).as("only the picture").isEqualTo(1);
         page.evaluate("document.documentElement.dataset.theme = 'flowbite-2cpu'");
-        assertThat(page.evaluate("new Set([...document.querySelectorAll('.quick-icon')].map(icon => icon.offsetTop)).size"))
+        assertThat(page.evaluate(SHORTCUT_ROWS))
                 .as("one row in the earlier theme as well").isEqualTo(1);
         page.evaluate("""
                 () => {
@@ -415,7 +416,9 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                     const row = document.querySelector("#quick-icons");
                     for (let more = 0; more < 2; more++) row.append(row.firstElementChild.cloneNode(true));
                 }""");
-        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0 3-0 0-1");
+        assertThat(page.evaluate(SHORTCUT_ROWS)).as("five in one row").isEqualTo(1);
+        page.evaluate("document.querySelector('#quick-icons').lastElementChild.after(document.querySelector('#quick-icons').firstElementChild.cloneNode(true))");
+        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0 3-0 0-1 1-1");
         page.evaluate("document.querySelector('#board-menu').remove()");
         assertThat(borders("#quick-icons")).as("without a menu a box of their own").isEqualTo("1px 1px 1px, 4px");
         context.close();
@@ -427,7 +430,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         signInAs(MEMBER, PASSWORD);
         openPhoneMenu();
         assertThat(shortcuts()).as("the same before signing in").isEqualTo(visitors);
-        assertThat((Integer) page.evaluate("new Set([...document.querySelectorAll('.quick-icon')].map(icon => icon.offsetTop)).size")).as("one row").isEqualTo(1);
+        assertThat((Integer) page.evaluate(SHORTCUT_ROWS)).as("one row").isEqualTo(1);
         assertThat(page.locator("#profile-card")).isHidden();
         assertThat((String) page.evaluate("""
                 () => [...new Set([...document.querySelectorAll("#site-sidebar #quick-icons a")]
