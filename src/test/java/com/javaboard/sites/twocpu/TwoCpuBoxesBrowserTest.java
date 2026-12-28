@@ -134,7 +134,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
 
     /** 상자 제목과 그 아래 글이 어느 쪽에서나 같은 자리에서 시작해, 첫 화면과 글 사이를 오갈 때 글자가 옆으로 움직이지 않습니다. */
     @ParameterizedTest
-    @ValueSource(ints = {1280, 390})
+    @ValueSource(ints = {1280, 820, 390})
     void theWordsOfEveryPageBeginOnOneLine(int width) {
         openPage(new Browser.NewContextOptions().setViewportSize(width, 800));
         signInAs(MEMBER, PASSWORD);
@@ -179,11 +179,10 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(window).hasCSS("overflow-y", "scroll");
     }
 
-    /** 제목 아래에 검색칸이 이어지는 검색 화면은 제목만 띠에 있고, 검색칸은 띠 아래에 온전한 너비로 있습니다. */
-    @ParameterizedTest
-    @ValueSource(ints = {1280, 390})
-    void theSearchScreenHasOnlyItsTitleOnTheStrip(int width) {
-        openPage(new Browser.NewContextOptions().setViewportSize(width, 800));
+    /** 제목 아래에 검색칸이 이어지는 검색 화면은 제목만 띠에 있고, 검색칸은 띠 아래에 온전한 너비로 있습니다(휴대폰에는 띠가 없음). */
+    @Test
+    void theSearchScreenHasOnlyItsTitleOnTheStrip() {
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
         page.navigate("/");
         var strip = strip("#recent-posts > :first-child");
         page.navigate("/search?q=box");
@@ -364,7 +363,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
 
     /**
      * 방문자의 로그인은 상자 없이 상자만큼 넓은 버튼 하나이고, 그 아래에 출석체크로 시작하는 메뉴 상자가 있습니다. 휴대폰에서는 로그인이
-     * 머리글에 있어 메뉴를 열면 출석체크부터 보입니다.
+     * 아래 막대에 있어 막대의 "게시판"을 누르면 출석체크부터 보입니다.
      */
     @Test
     void signingInIsOneWideButton() {
@@ -384,13 +383,12 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(page.locator("#quick-icons")).isHidden();
         openPhoneMenu();
         assertThat(page.locator("#login-card")).isHidden();
-        assertThat(gaps("#site-header", "#quick-icons", "#board-menu")).as("no room is left for the hidden button").isEqualTo("0 0");
     }
 
     /**
      * 바로가기(출석체크·게임·회원순위)는 메뉴 상자의 맨 위 칸이고 그 아래에 상자의 테두리와 같은 얇은 선이 있습니다. 프로필 카드의 아이콘과 같은
      * 칸에 왼쪽부터 놓이고, 넷이 넘으면 다음 줄로 갑니다. 카드의 아이콘이 둘뿐인 관리자도 같습니다. 로그인하기 전에도 같은 아이콘이(회원순위도)
-     * 같은 자리에 그림만 보이고 이름은 마우스를 올리면 나옵니다. 휴대폰도 두 줄 모두 그림만이고(이름은 낭독기가 읽음) 칸은 손끝으로 누르기 넉넉합니다.
+     * 같은 자리에 그림만 보이고 이름은 마우스를 올리면 나옵니다. 휴대폰은 게시판 화면의 맨 위에 그림만 한 줄이고(이름은 낭독기가 읽음) 칸은 손끝으로 누르기 넉넉합니다.
      */
     @Test
     void theShortcutsStandOnTopOfTheMenuUnderTheIconsOfTheProfileCard() {
@@ -429,14 +427,13 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         signInAs(MEMBER, PASSWORD);
         openPhoneMenu();
         assertThat(shortcuts()).as("the same before signing in").isEqualTo(visitors);
-        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0");
-        assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("16 0");
+        assertThat((Integer) page.evaluate("new Set([...document.querySelectorAll('.quick-icon')].map(icon => icon.offsetTop)).size")).as("one row").isEqualTo(1);
+        assertThat(page.locator("#profile-card")).isHidden();
         assertThat((String) page.evaluate("""
-                () => [...new Set([...document.querySelectorAll("#site-sidebar :is(.member-actions, #quick-icons) :is(a, button)")]
+                () => [...new Set([...document.querySelectorAll("#site-sidebar #quick-icons a")]
                     .filter(icon => icon.offsetWidth)
                     .map(icon => `${icon.offsetWidth}x${icon.offsetHeight} ${icon.querySelector("span").offsetWidth}`))].join()"""))
-                .as("a fingertip's room for each picture, none for its name").isEqualTo("48x44 1");
-        assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("로그아웃").setExact(true))).isVisible();
+                .as("a fingertip's room for each picture, none for its name").isEqualTo("44x44 1");
     }
 
     /** 상자의 위·왼쪽·아래 테두리와 모서리. */
