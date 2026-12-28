@@ -79,7 +79,6 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
 
         openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
         page.navigate(path);
-        openPhoneMenu();
         screenshot("2cpu-phone" + name(path));
         assertThat(page.locator("#site-header img.twocpu-logo")).isVisible();
         assertThat(page.locator("#site-header img.twocpu-logo")).hasCSS("height", "32px");
@@ -140,29 +139,24 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
     /**
      * 사이드바에서 혼자 튀는 글자가 없습니다: 닉네임과 메뉴의 묶음 제목은 레벨처럼 작고(12px), 색·굵기는 닉네임은 넓은 화면 목록의 글쓴이 이름과 같게,
      * 묶음 제목은 본문의 상자 제목(남색 굵은 글자)과 달리 보통 굵기의 회색으로, 레벨은 옆의 아이콘(코어 .faint-icon)과 같은 흐린 톤으로 보입니다.
-     * 먼저 있던 테마(flowbite-2cpu)에서는 본문의 상자 제목도 묶음 제목과 같은 흐린 글자입니다.
+     * 먼저 있던 테마(flowbite-2cpu)에서는 본문의 상자 제목도 묶음 제목과 같은 흐린 글자입니다. 휴대폰에는 사이드바가 없습니다.
      */
-    @ParameterizedTest
-    @ValueSource(ints = {1280, 390})
-    void theSidebarLooksLikeTheTextBesideIt(int width) {
-        openPage(new Browser.NewContextOptions().setViewportSize(width, 800));
+    @Test
+    void theSidebarLooksLikeTheTextBesideIt() {
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
         signInAs(MEMBER, PASSWORD);
         page.navigate("/boards/side_board");
-        openPhoneMenu();
         var nickname = page.locator("#profile-card .profile-nickname");
         var menuTitle = page.locator("#board-menu p").first();
         assertThat(nickname).hasText("사이드회원");
         assertThat(menuTitle).isVisible();
-        screenshot("2cpu-sidebar-" + width);
+        screenshot("2cpu-sidebar");
         var boxTitle = page.locator("#content .box-title").first();
         for (var small : List.of(nickname, menuTitle, page.locator("#profile-card .level-mark"))) {
             assertThat(style(small, "fontSize")).as("small text of the sidebar").isEqualTo("12px");
         }
         for (var look : List.of("color", "fontWeight")) {
-            // 휴대폰의 목록은 글쓴이 줄이 작고 더 흐려서(첫 화면 "최근 게시글"처럼) 색은 넓은 화면에서만 견줍니다.
-            if (width == 1280 || !look.equals("color")) {
-                assertThat(style(nickname, look)).as("nickname " + look).isEqualTo(style(page.locator(".article-author").first(), look));
-            }
+            assertThat(style(nickname, look)).as("nickname " + look).isEqualTo(style(page.locator(".article-author").first(), look));
             assertThat(style(menuTitle, look)).as("menu title " + look).isNotEqualTo(style(boxTitle, look));
         }
         assertThat(style(menuTitle, "fontWeight")).isEqualTo(style(nickname, "fontWeight"));

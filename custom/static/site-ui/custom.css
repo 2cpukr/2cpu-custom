@@ -19,18 +19,12 @@
     .twocpu-logo { height: 32px; }
     .twocpu-header-top { gap: min(1rem, 16px); padding-left: min(1rem, 16px); padding-right: min(1rem, 16px); }
 }
-/* 휴대폰: 로그인 버튼은 아래 막대가 대신하므로 메뉴 안에서도 숨깁니다(그 아래의 간격도 남기지 않음). */
-@media (max-width: 1023.98px) {
-    #login-card { display: none; }
-    #site-sidebar > #login-card + * { margin-top: 0; }
-}
-
 #site-header a:hover, #board-menu a:hover, .board-widget h3 a:hover { color: var(--brand-700); }
 /* 바닥글 첫 줄 항목 사이의 세로줄(예전 2cpu처럼). */
 .twocpu-footer-top > * + *::before { content: "|"; margin-right: 0.5rem; color: #94a3b8; }
 
 /* 휴대폰 메뉴 안 "사이트 정보"(javaboard sidebar-parts :: siteInfo): 좁은 메뉴 안에서는 첫 줄 항목을 세로줄 없이 한 줄에 하나씩
-   (줄이 바뀌며 세로줄이 맨 앞에 오지 않게). 휴대폰에서 카드를 메뉴와 함께 접는 규칙은 javaboard site.css에 있습니다. */
+   (줄이 바뀌며 세로줄이 맨 앞에 오지 않게). 휴대폰 화면의 모양은 javaboard phone-sheet.css·phone-pages.css에 있습니다. */
 #site-info .twocpu-footer-top { flex-direction: column; align-items: flex-start; }
 #site-info .twocpu-footer-top > * + *::before { content: none; }
 
@@ -54,7 +48,7 @@
    대표 색 버튼과 같은 색·높이. */
 #login-card { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 
-/* 게시판 위 "같은 그룹의 게시판" 알약 버튼 줄: 넓은 화면은 오른쪽 메뉴바가 있으니 숨김. 휴대폰은 메뉴가 접혀 있어 그대로 둠.
+/* 게시판 위 "같은 그룹의 게시판" 알약 버튼 줄: 넓은 화면은 오른쪽 메뉴바가 있으니 숨김. 휴대폰은 게시판 화면이 따로 있어 코어가 숨김.
    숨긴 줄 다음 상자에 남는 위쪽 여백도 없애 본문과 사이드바의 윗선을 맞춥니다. */
 @media (min-width: 1024px) {
     .board-tabs { display: none; }
@@ -247,8 +241,8 @@
 /* --- 2cpu-custom-01에만 있는 모양 --- */
 
 /* 상자 안 글자의 양옆 여백은 어느 쪽에서나 코어의 글 보기(px-4, 640px부터 px-5)와 같게: 첫 화면과 글 보기·글 목록을 오갈 때 글자가
-   옆으로 움직이지 않습니다. */
-@media (min-width: 640px) {
+   옆으로 움직이지 않습니다. 휴대폰과 세운 태블릿은 상자가 없고(코어 phone-sheet.css) 어느 화면이나 1rem입니다. */
+@media (min-width: 1024px) {
     [data-theme="2cpu-custom-01"] { --twocpu-inset: 1.25rem; }
 }
 /* 창의 오른쪽 끝도 어느 쪽에서나 같게: 짧은 쪽에도 스크롤 막대를 그려 둡니다(쪽지 창과, 코어가 뒤 화면을 멈추려고 body에
@@ -295,6 +289,9 @@
 
 /* 첫 화면 상자(최근 게시글·인기글, 게시판마다의 새 글)와 마이페이지 상자: 띠 아래에 30px 줄의 글 목록. */
 [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) { padding: 0; }
+@media (max-width: 1023.98px) {
+    [data-theme="2cpu-custom-01"] #content :is(#recent-posts, #popular-posts, .board-widget) { padding: 0; }
+}
 [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) > :not(.border-b) { margin: 0; padding: 7px var(--twocpu-inset) 8px; }
 @media (min-width: 1024px) {
     [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) > ul > li { margin: 0; }
@@ -339,7 +336,7 @@
 /* 회원이 올린 닉네임 아이콘은 흰 바탕인 그림이 많아, 흰색은 상자의 바탕색으로 비치게(흰 네모가 뜨지 않음). */
 [data-theme="2cpu-custom-01"] :is(.profile-icon, .member-icon, .my-face > img) { mix-blend-mode: multiply; }
 /* 바로가기(출석체크·게임·회원순위): 메뉴 상자의 맨 위 칸이고, 그 아래에 상자 테두리와 같은 얇은 선. 위 카드의 아이콘(쪽지·알림·마이페이지·
-   로그아웃)과 같은 크기로 같은 칸에 왼쪽부터(넓은 화면은 네 칸, 휴대폰은 손끝만 한 칸이 폭에 들어가는 만큼), 넘치면 다음 줄로. 두 줄 모두
+   로그아웃)과 같은 크기로 같은 칸에 왼쪽부터 네 칸, 넘치면 다음 줄로(휴대폰의 모양은 javaboard phone-pages.css). 두 줄 모두
    그림만 보이고, 이름은 마우스를 올리면 나오며 낭독기가 읽음(코어 조각의 title과 숨긴 글자). 메뉴가 없는 화면에서는 바로가기만의 상자. */
 [data-theme="2cpu-custom-01"] #site-sidebar > #quick-icons { padding: 2px 14px; border: 1px solid var(--twocpu-line); border-radius: var(--rounded-box); }
 [data-theme="2cpu-custom-01"] #site-sidebar > #quick-icons:has(+ #board-menu) { margin-bottom: 0; border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
@@ -354,10 +351,6 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0);
 }
 [data-theme="2cpu-custom-01"] #site-sidebar :is(#profile-card > .member-actions, #quick-icons) { display: grid; grid: auto-flow / repeat(4, minmax(0, 1fr)); }
-@media (max-width: 1023.98px) {
-    [data-theme="2cpu-custom-01"] #site-sidebar :is(#profile-card > .member-actions, #quick-icons) { grid: auto-flow / repeat(auto-fill, 3rem); column-gap: 0; width: auto; }
-    [data-theme="2cpu-custom-01"] #site-sidebar :is(#profile-card > .member-actions :is(a, button), #quick-icons > .quick-icon) { height: 2.75rem; padding: 0; }
-}
 
 /* 좁은 사이드바의 메뉴: 한 줄에 게시판 둘(이름이 길면 한 줄을 다 쓰고, 그보다 길면 줄을 바꿈), 묶음은 선 없이 띄워서 나눔. */
 @media (min-width: 1024px) {
