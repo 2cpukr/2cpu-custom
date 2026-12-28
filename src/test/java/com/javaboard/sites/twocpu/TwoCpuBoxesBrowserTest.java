@@ -482,10 +482,10 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
 
     /**
      * 머리글은 선 없이 이어지고, 컴퓨터에서는 그 위아래 간격이 상자 사이와 같습니다. 휴대폰에서는 어느 화면이든 로고의 위와 아래가 같은 간격이고
-     * (태블릿은 머리글 아래에 여백이 더 있음), 읽는 곳으로 되돌아온 머리글에만 얇은 선이 있습니다.
+     * (태블릿은 머리글 아래에 여백이 더 있음), 화면 아래의 막대는 상자와 같은 선으로 나뉩니다.
      */
     @Test
-    void theHeaderHasNoLineUnlessItStandsOverThePage() {
+    void theHeaderHasNoLineAndTheBarOfAPhoneHasOne() {
         openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
         page.navigate("/");
         assertThat(page.locator("#site-header")).hasCSS("border-bottom-width", "0px");
@@ -507,7 +507,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                         const [logo, ...parts] = [document.querySelector(".twocpu-logo"), ...document.querySelector("#content").children];
                         const place = logo.getBoundingClientRect(), first = parts.find(part => part.offsetHeight).getBoundingClientRect();
                         return `${place.top} ${first.top - place.bottom}`;
-                    }""")).as(address).isEqualTo("14 14");
+                    }""")).as(address).isEqualTo("8 8");
         }
         page.setViewportSize(800, 1000);
         assertThat(page.locator("#site-header + div")).hasCSS("padding-top", "16px");
@@ -515,9 +515,9 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         var header = page.locator("#site-header");
         assertThat(header).hasCSS("border-bottom-width", "0px");
         assertThat(header).hasCSS("box-shadow", "none");
-        header.evaluate("header => header.classList.add('is-back')");
-        assertThat(header).hasCSS("position", "sticky");
-        assertThat(header).hasCSS("box-shadow", "rgb(195, 204, 217) 0px 1px 0px 0px");
+        // 아래 막대: 상자의 선과 같은 선 하나, 지금 있는 곳은 상자 제목과 같은 남색.
+        assertThat(page.locator("#phone-bar")).hasCSS("border-top", "1px solid rgb(195, 204, 217)");
+        assertThat(page.locator("#phone-bar [aria-current]")).hasCSS("color", "rgb(34, 52, 95)");
     }
 
     /**
