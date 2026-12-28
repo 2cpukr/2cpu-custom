@@ -305,7 +305,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(lineHeights()).allSatisfy(height -> assertThat(height).isBetween(39, 43));
     }
 
-    /** 휴대폰의 글 목록은 첫 화면 "최근 게시글"처럼 제목이 한 줄이면 56px, 두 줄이면 77px입니다(코어의 줄 그대로, 두 테마 모두). */
+    /** 휴대폰의 글 목록은 첫 화면 "최근 게시글"처럼 제목이 한 줄이면 60px, 두 줄이면 81px입니다(코어의 줄 그대로, 두 테마 모두). */
     @ParameterizedTest
     @ValueSource(ints = {320, 360, 412})
     void aLineOfAListOnAPhoneIsAsHighAsInTheNewestPosts(int width) {
@@ -314,7 +314,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
             page.navigate(list);
             for (var theme : List.of("2cpu-custom-01", "flowbite-2cpu")) {
                 page.evaluate("theme => document.documentElement.dataset.theme = theme", theme);
-                assertThat(lineHeights()).as(list + " " + theme).isSubsetOf(55, 56, 57, 75, 76, 77);
+                assertThat(lineHeights()).as(list + " " + theme).isSubsetOf(59, 60, 61, 80, 81, 82);
             }
         }
     }
@@ -500,18 +500,25 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         context.close();
 
         openPage(new Browser.NewContextOptions().setViewportSize(390, 800).setUserAgent(PHONE));
-        for (var address : List.of("/login", "/")) {
-            page.navigate(address);
-            assertThat((String) page.evaluate("""
-                    () => {
-                        const [logo, ...parts] = [document.querySelector(".twocpu-logo"), ...document.querySelector("#content").children];
-                        const place = logo.getBoundingClientRect(), first = parts.find(part => part.offsetHeight).getBoundingClientRect();
-                        return `${place.top} ${first.top - place.bottom}`;
-                    }""")).as(address).isEqualTo("8 8");
-        }
+        page.navigate("/login");
+        assertThat((String) page.evaluate("""
+                () => {
+                    const [logo, ...parts] = [document.querySelector(".twocpu-logo"), ...document.querySelector("#content").children];
+                    const place = logo.getBoundingClientRect(), first = parts.find(part => part.offsetHeight).getBoundingClientRect();
+                    return `${place.top} ${first.top - place.bottom}`;
+                }""")).isEqualTo("8 8");
         page.setViewportSize(800, 1000);
         assertThat(page.locator("#site-header + div")).hasCSS("padding-top", "16px");
         page.setViewportSize(390, 800);
+        // 목록 위: 48px 줄 가운데의 로고, 그 아래 게시판 이름 줄은 아래 막대와 같은 선과 남색, 글은 바로 이어짐.
+        page.navigate("/");
+        assertThat((String) page.evaluate("""
+                () => {
+                    const [logo, strip, content] = [".twocpu-logo", "#board-strip", "#content"].map(part => document.querySelector(part).getBoundingClientRect());
+                    return [logo.top, strip.top - logo.bottom, content.top - strip.bottom].map(Math.round).join(" ");
+                }""")).isEqualTo("8 8 0");
+        assertThat(page.locator("#board-strip")).hasCSS("border-bottom", "1px solid rgb(195, 204, 217)");
+        assertThat(page.locator("#board-strip [aria-current]")).hasCSS("color", "rgb(34, 52, 95)");
         var header = page.locator("#site-header");
         assertThat(header).hasCSS("border-bottom-width", "0px");
         assertThat(header).hasCSS("box-shadow", "none");
