@@ -417,6 +417,13 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                     for (let more = 0; more < 2; more++) row.append(row.firstElementChild.cloneNode(true));
                 }""");
         assertThat(page.evaluate(SHORTCUT_ROWS)).as("five in one row").isEqualTo(1);
+        page.evaluate("""
+                () => {
+                    const icons = document.querySelector(".member-actions");
+                    while (icons.childElementCount < 5) icons.prepend(icons.querySelector("a[href='/my']").cloneNode(true));
+                }""");
+        assertThat(shortcutPlaces()).as("under the five icons of the card, with 스크랩").isEqualTo("0-0 1-0 2-0 3-0 4-0");
+        page.evaluate("document.querySelector('.member-actions').firstElementChild.remove()");
         page.evaluate("document.querySelector('#quick-icons').lastElementChild.after(document.querySelector('#quick-icons').firstElementChild.cloneNode(true))");
         assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0 3-0 0-1 1-1");
         page.evaluate("document.querySelector('#board-menu').remove()");

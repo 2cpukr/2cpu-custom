@@ -337,7 +337,7 @@
 [data-theme="2cpu-custom-01"] #profile-card span.rounded-xl { width: 40px; height: 40px; font-size: var(--jb-text-size); }
 /* 회원이 올린 닉네임 아이콘은 흰 바탕인 그림이 많아, 흰색은 상자의 바탕색으로 비치게(흰 네모가 뜨지 않음). */
 [data-theme="2cpu-custom-01"] :is(.profile-icon, .member-icon, .my-face > img) { mix-blend-mode: multiply; }
-/* 바로가기(출석체크·게임·회원순위): 메뉴 상자의 맨 위 칸이고, 그 아래에 상자 테두리와 같은 얇은 선. 위 카드의 아이콘(쪽지·알림·마이페이지·
+/* 바로가기(출석체크·게임·회원순위): 메뉴 상자의 맨 위 칸이고, 그 아래에 상자 테두리와 같은 얇은 선. 위 카드의 아이콘(쪽지·알림·스크랩·마이페이지·
    로그아웃)과 같은 크기로 같은 칸에 왼쪽부터 네 칸, 넘치면 다음 줄로(휴대폰의 모양은 javaboard phone-pages.css). 두 줄 모두
    그림만 보이고, 이름은 마우스를 올리면 나오며 낭독기가 읽음(코어 조각의 title과 숨긴 글자). 메뉴가 없는 화면에서는 바로가기만의 상자. */
 [data-theme="2cpu-custom-01"] #site-sidebar > #quick-icons { padding: 2px 14px; border: 1px solid var(--twocpu-line); border-radius: var(--rounded-box); }
@@ -355,6 +355,10 @@
 [data-theme="2cpu-custom-01"] #site-sidebar :is(#profile-card > .member-actions, #quick-icons) { display: grid; grid: auto-flow / repeat(4, minmax(0, 1fr)); }
 /* 바로가기가 다섯이면 두 줄로 나누지 않고 한 줄에(사용자 결정 2026-12-28 "아이콘 5개로"). */
 [data-theme="2cpu-custom-01"] #site-sidebar > #quick-icons:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* 프로필 카드의 아이콘도 스크랩까지 다섯이면 다섯 칸으로, 아래 바로가기와 세로로 맞게(사용자 결정 2026-12-29). */
+@media (min-width: 1024px) {
+    [data-theme="2cpu-custom-01"] #site-sidebar > #profile-card > .member-actions:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 
 /* 좁은 사이드바의 메뉴: 한 줄에 게시판 둘(이름이 길면 한 줄을 다 쓰고, 그보다 길면 줄을 바꿈), 묶음은 선 없이 띄워서 나눔. */
 @media (min-width: 1024px) {
