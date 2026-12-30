@@ -9,6 +9,7 @@
 ```text
 2cpu-custom/
 ├── update-build.sh, update-switch.sh        ← 켜기와 업데이트(아래 "켜기", "업데이트")
+├── auto-build.sh                            ← 새 코드를 스스로 받아 빌드(cron용, 아래 "업데이트")
 ├── custom/
 │   ├── application.yml       ← 2cpu 설정 값(javaboard application.yml 위에 얹힘, 비밀값 금지)
 │   ├── templates/            ← 바꿀 화면만 javaboard src/main/resources/templates 와 같은 경로로
@@ -57,6 +58,8 @@ src/
 DB와 이 폴더의 `.env`를 준비한 뒤(javaboard `INSTALL.md` "3", "4") `./update-build.sh`, `./update-switch.sh`를 차례로 실행합니다. `sudo` 없이 이 폴더에서 자기 계정으로 켜지고, 창을 닫아도 계속 켜져 있습니다. 끄기는 `./update-switch.sh --stop`, 다시 켜기는 `./update-switch.sh --start`입니다. 켜 둔 `bootRun`은 먼저 끕니다. 쓰는 jar·로그·DB 백업은 `run/`에 있습니다(git 제외). 자세한 것은 javaboard `INSTALL.md` "8.0".
 
 ## 업데이트
+
+새 코드를 서버가 스스로 받아 빌드까지 해 두게 하려면 cron에 `./auto-build.sh`를 넣습니다(javaboard `INSTALL.md` "8.0" 자동으로 받고 빌드하기). 그러면 운영자는 바꿀 때 `./update-switch.sh`만 실행합니다. 손으로 할 때는 다음 순서입니다.
 
 1. javaboard 폴더에서 업데이트 전 위치를 적고 `git pull`.
 2. 이 폴더에서 `git pull` 뒤 `./update-build.sh`(두 폴더의 코드를 GitHub와 견주어 보고, 사이트가 켜져 있는 동안 jar 빌드, 기동 캐시), 끝나면 `./update-switch.sh`(멈춤, DB 백업, 교체, 켜기). 서버 관리자가 `/opt/javaboard`에 올린 사이트면 같은 명령이 그쪽을 바꾸고, 처음 한 번 권한 설정이 필요합니다(javaboard `INSTALL.md` "10.1"). PR 없이 들어온 코드 같은 것이 있으면 빌드 전에 멈추고, 보고 나서 그대로 빌드하려면 `--anyway`를 붙입니다. 하는 일은 옆 폴더 javaboard의 같은 이름 스크립트에 있습니다. **GitHub 테스트를 통과한 코드만 올립니다**: 빌드할 때 테스트는 따로 돌리지 않고 GitHub의 결과를 보며, 실패한 코드면 멈춥니다. 두 저장소를 함께 최신 main으로 받아야 GitHub가 시험한 조합입니다(한쪽만 `git pull`하면 맞지 않을 수 있음). 이 테스트는 합친 화면을 끝까지 그려 보므로 javaboard 조각 이름이 바뀐 것도 잡습니다(javaboard docs/review 02 R02).
