@@ -5,6 +5,8 @@ import com.javaboard.domain.board.Board;
 import com.javaboard.domain.board.BoardGroup;
 import com.javaboard.domain.board.BoardSettings;
 import com.javaboard.domain.board.DeletedCommentDisplay;
+import com.javaboard.domain.common.ImageType;
+import com.javaboard.domain.logo.SiteLogo;
 import com.javaboard.domain.member.User;
 import com.javaboard.domain.member.UserProfile;
 import com.javaboard.domain.security.AdminRole;
@@ -14,8 +16,12 @@ import com.javaboard.domain.security.AclPolicy;
 import com.javaboard.domain.security.AclSubjectType;
 import com.javaboard.repository.board.BoardGroupRepository;
 import com.javaboard.repository.board.BoardRepository;
+import com.javaboard.repository.logo.SiteLogoRepository;
 import com.javaboard.repository.member.UserRepository;
 import com.javaboard.repository.security.AdminUserRepository;
+import com.javaboard.service.logo.SiteLogosChangedEvent;
+import com.javaboard.service.settings.siteicon.SiteIconStore;
+import com.javaboard.support.TestPictures;
 import com.javaboard.support.WebIntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
@@ -23,6 +29,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -40,6 +47,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TwoCpuScreensWebTest extends WebIntegrationTest {
 
     private static final String PASSWORD = "Screens!pass1";
+
+    @Autowired
+    private SiteLogoRepository logos;
+
+    @Autowired
+    private ApplicationEventPublisher events;
+
+    @Autowired
+    private SiteIconStore pictures;
 
     @Autowired
     private UserRepository users;
@@ -104,6 +120,29 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         assertThat(logo.headers().firstValue("Content-Type")).contains("image/svg+xml");
         // 그림 주소를 바로 열면 브라우저가 문서로 읽으므로 선과 색만 있음(스크립트·링크·글꼴 없음).
         assertThat(logo.body()).startsWith("<svg ").doesNotContain("<script", "href", "<style", "<text", "<image");
+    }
+
+    /** 관리자 > 로고 관리에서 올린 로고가 기간 동안 2cpu 로고 자리에 나오고, 없어지면 2cpu 로고로 돌아옴. */
+    @Test
+    void aLogoWithAPeriodTakesThePlaceOfTheSitesOwn() throws Exception {
+        String picture = pictures.store(TestPictures.png(300, 60), ImageType.PNG);
+        var logo = new SiteLogo();
+        logo.show("설날", picture, null, null, true);
+        changeLogos(() -> logos.save(logo));
+        try {
+            assertThat(get(browser(), "/").body()).contains("src=\"/site-icons/" + picture + "\" alt=\"2cpu.co.kr\" class=\"twocpu-logo\"");
+        } finally {
+            changeLogos(logos::deleteAll);
+        }
+        assertThat(get(browser(), "/").body()).contains("/site-ui/2cpu-logo").doesNotContain(picture);
+    }
+
+    /** 관리자 화면처럼 바꾸고 알림(기억해 둔 로고를 다시 읽음). */
+    private void changeLogos(Runnable change) {
+        transactions.executeWithoutResult(status -> {
+            change.run();
+            events.publishEvent(new SiteLogosChangedEvent());
+        });
     }
 
     /**

@@ -66,7 +66,7 @@ qna
 
 관리자 화면이 아니라 이 저장소(2cpu-custom)의 파일을 고치고 다시 빌드해 올립니다.
 
-- 로고: `custom/static/site-ui/2cpu-logo.svg`(크기를 바꿔도 흐려지지 않는 그림, 사이트 머리글과 관리자 화면 왼쪽 위·관리자 로그인 화면이 함께 씀). 관리자 화면 로고 모양: `custom/templates/admin/site-brand.html`
+- 로고: `custom/static/site-ui/2cpu-logo.svg`(크기를 바꿔도 흐려지지 않는 그림, 사이트 머리글과 관리자 화면 왼쪽 위·관리자 로그인 화면이 함께 씀). 명절처럼 잠깐 바꿀 때는 파일을 고치지 않고 관리자 > 로고 관리에서 그림과 기간을 정해 올리면, 기간 동안 사이트 머리글의 로고만 바뀌고 끝나면 이 로고로 돌아옴. 관리자 화면 로고 모양: `custom/templates/admin/site-brand.html`
 - 브라우저 탭 아이콘(파비콘): javaboard 기본 아이콘을 씁니다. 관리자 > 사이트 설정 > 사이트 아이콘에서 올린 그림이 있으면 그것이 먼저 쓰입니다.
 - "A vs B"에 회원 후보가 없을 때 걸리는 질문: 관리자 > 미니 게임의 A vs B 설정 아래 "미리 넣어 둔 질문"에서 고칩니다. 처음 들어 있는 100개는
   `src/main/resources/minigame/twocpu-questions.txt`(한 줄에 하나, `A | B`)이고, 서버가 처음 켜질 때 한 번만 씁니다.
