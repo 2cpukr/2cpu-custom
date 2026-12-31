@@ -41,7 +41,7 @@ class SellerGuide {
             if (refund > 0) {
                 differences.add("거래를 끝내도 낸 포인트의 " + refund + "%를 돌려받지 않습니다.");
             }
-            differences.add("\"일반판매\"를 켠 회원에게는 글이 보이지 않습니다.");
+            differences.add("\"일반판매\"를 체크한 회원에게는 글이 보이지 않습니다.");
             return List.of(new Section("판매자가 되면", gains), new Section("일반 회원과 다른 점", differences));
         }).orElse(List.of());
     }
