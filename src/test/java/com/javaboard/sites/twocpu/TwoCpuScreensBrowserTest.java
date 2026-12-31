@@ -169,6 +169,21 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
         }
     }
 
+    /** 짧은 알림은 파일을 보내는 동안의 것까지 상자의 바탕에 남색 테두리와 진한 글자입니다. */
+    @Test
+    void aShortNoteHasTheColoursOfTheBoxes() {
+        openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
+        page.navigate("/login");
+        page.evaluate("() => { window.javaboardProgressToast().show(0.4, '파일 올리는 중 40%'); }");
+        var note = page.locator(".site-toast");
+        assertThat(note).isVisible();
+        screenshot("2cpu-toast");
+        assertThat(note).hasCSS("background-color", "rgb(245, 247, 250)");
+        assertThat(note).hasCSS("border-top-color", "rgb(34, 52, 95)");
+        assertThat(note).hasCSS("color", "rgb(26, 35, 51)");
+        assertThat(note.locator(".site-toast-bar")).hasCSS("background-color", "rgb(208, 216, 228)");
+    }
+
     private static String name(String path) {
         return path.equals("/") ? "-home" : path.replace('/', '-');
     }

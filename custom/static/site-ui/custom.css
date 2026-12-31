@@ -309,6 +309,13 @@
 /* 코어가 바탕색을 주지 않은 창(약관 보기, 프로필 보기)은 브라우저의 흰색으로 열리므로 상자의 바탕으로. */
 :where([data-theme="2cpu-custom-01"]) dialog { background-color: var(--jb-page); }
 
+/* 짧은 알림(코어 toast.css)은 상자의 바탕에 남색 테두리(사용자 결정 2027-01-01, 관리자 화면은 코어의 색 그대로). 2cpu 앱도 같은 색
+   (2cpu-flutter lib/twocpu_config.dart). 파일을 보내는 동안의 막대도 남색으로. */
+[data-theme="2cpu-custom-01"] .site-toast { border: 1px solid var(--twocpu-navy); border-radius: var(--rounded-box); background-color: var(--jb-page); color: var(--jb-slate-900); }
+[data-theme="2cpu-custom-01"] .site-toast-bar { background-color: var(--jb-slate-200); }
+[data-theme="2cpu-custom-01"] .site-toast-bar::-webkit-progress-value { background-color: var(--twocpu-navy); }
+[data-theme="2cpu-custom-01"] .site-toast-bar::-moz-progress-bar { background-color: var(--twocpu-navy); }
+
 /* 상자 제목은 남색으로 굵게. 코어가 뒤로 물린 제목(text-faint, 글 아래의 "댓글 N")은 흐린 그대로. */
 [data-theme="2cpu-custom-01"] .box-title:where(:not(.text-faint)) { font-weight: 700; color: var(--twocpu-navy); }
 
