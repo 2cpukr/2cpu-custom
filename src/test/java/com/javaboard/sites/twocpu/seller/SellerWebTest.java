@@ -88,6 +88,9 @@ class SellerWebTest extends TokenTestBase {
         assertThat(lastMessage(member)).startsWith("장터 판매자가 되었습니다").contains("토큰 사기");
         assertThat(page(client, "/seller")).contains("이미 판매자입니다.", "/my/tokens/buy");
         assertThat(page(client, "/my/tokens/buy")).contains("살 토큰");
+        var link = "<a href=\"/seller\" class=\"hover:text-indigo-700\">slw 판매자</a>";
+        assertThat(page(client, "/")).as("the group in the login box leads to the guide").contains("<li>" + link + "</li>");
+        assertThat(page(client, "/my/profile")).contains("class=\"my-who-group\">" + link);
         assertThat(row(member)).contains("신청 승인", "빼기").doesNotContain("서버와 네트워크 장비");
         assertThat(jdbcTemplate.queryForObject("SELECT goods FROM twocpu_seller_requests WHERE user_id = ?", String.class, member)).isNull();
         assertThat(press("/" + member + "/approve")).as("already handled").isEqualTo(409);
