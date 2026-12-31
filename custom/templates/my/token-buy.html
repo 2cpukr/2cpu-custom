@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/default :: layout(~{::title}, ~{::assets}, ~{::main})}">
+<head>
+    <title th:text="'토큰 사기 | ' + ${@generalSiteSettings.title()}">토큰 사기 | 2cpu</title>
+    <th:block th:fragment="assets">
+        <script defer th:src="@{/site-ui/copy-text.js}"></script>
+    </th:block>
+</head>
+<body>
+<!--/* 토큰 사기(sites/twocpu/token/TokenController): 몇 개를 어떤 이름으로 보낼지 고르고, 신청한 뒤에는 보낼 돈과 계좌를 보임. */-->
+<main id="content" class="my-page">
+    <nav th:replace="~{fragments/my :: tabs('tokens')}"></nav>
+    <section th:if="${waiting != null}" class="token-waiting flex flex-col gap-3 rounded-2xl bg-white px-4 py-5 shadow-sm ring-1 ring-slate-200 sm:px-5">
+        <div class="token-ask">
+            <h1 class="box-title">입금을 기다리고 있습니다</h1>
+            <th:block th:replace="~{fragments/form :: pressNote('waiting-note', '입금', ${automatic} ? '금액과 이름이 같으면 입금 뒤 토큰이 저절로 들어옵니다.' : '입금을 확인하면 토큰을 넣어 드립니다.', 'sm:block')}"></th:block>
+        </div>
+        <dl class="token-order text-sm text-slate-900">
+            <dt class="text-slate-500">보낼 돈</dt>
+            <dd class="font-semibold tabular-nums" th:text="|${#numbers.formatInteger(waiting.amount(), 1, 'COMMA')}원|">50,000원</dd>
+            <dt class="text-slate-500">계좌</dt>
+            <dd class="token-account"><span th:text="${waiting.account()}">국민은행 000000-00-000000</span>
+                <button type="button" th:attr="data-copy=${waiting.account()}" class="my-button rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">복사</button></dd>
+            <dt class="text-slate-500">입금자 이름</dt>
+            <dd th:text="${waiting.depositor()}">서버나라</dd>
+            <dt class="text-slate-500">기한</dt>
+            <dd th:text="|${waiting.until()}까지|">2027-01-03까지</dd>
+        </dl>
+        <form th:action="@{/my/tokens/buy/cancel}" method="post" class="flex justify-end">
+            <button type="submit" class="my-button rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">신청 취소</button>
+        </form>
+    </section>
+    <form th:if="${waiting == null}" th:action="@{/my/tokens/buy}" th:object="${buyForm}" method="post" novalidate
+          class="token-buy flex flex-col gap-4 rounded-2xl bg-white px-4 py-5 shadow-sm ring-1 ring-slate-200 sm:px-5">
+        <div class="token-ask">
+            <h1 class="box-title">토큰 사기</h1>
+            <th:block th:replace="~{fragments/form :: pressNote('refund-note', '환불', '산 지 7일 안에는 안 쓴 토큰의 값을 모두, 그 뒤에는 90%를 돌려드립니다. 쓴 토큰은 돌려받을 수 없습니다.', 'sm:block')}"></th:block>
+        </div>
+        <div th:replace="~{fragments/form :: globalErrors}"></div>
+        <fieldset th:attr="aria-describedby=${#fields.hasErrors('tokens')} ? 'tokens-error'">
+            <legend class="text-sm font-medium text-slate-700">살 토큰<span th:replace="~{fragments/form :: requiredMark}"></span></legend>
+            <div class="token-choices">
+                <label th:each="choice : ${choices}" class="token-choice">
+                    <input type="radio" name="tokens" th:value="${choice.tokens()}" th:checked="${choice.tokens() == buyForm.tokens}" required>
+                    <span class="font-semibold text-slate-900" th:text="|${#numbers.formatInteger(choice.tokens(), 1, 'COMMA')}개|">50개</span>
+                    <span th:text="|${#numbers.formatInteger(choice.won(), 1, 'COMMA')}원|">50,000원</span>
+                </label>
+            </div>
+            <ul th:if="${#fields.hasErrors('tokens')}" id="tokens-error" class="mt-1.5 space-y-0.5 text-sm text-rose-700">
+                <li th:each="message : ${#fields.errors('tokens')}" th:text="${message}">오류</li>
+            </ul>
+        </fieldset>
+        <div class="token-depositor" th:with="refused=${#fields.hasErrors('depositor')}">
+            <div class="token-ask">
+                <label for="depositor" class="text-sm font-medium text-slate-700">입금자 이름<span th:replace="~{fragments/form :: requiredMark}"></span></label>
+                <th:block th:replace="~{fragments/form :: pressNote('depositor-note', '입금자 이름', '통장에 찍히는 이름과 똑같이 적어 주세요.', 'sm:block')}"></th:block>
+            </div>
+            <input id="depositor" name="depositor" type="text" th:value="*{depositor}" autocomplete="name" maxlength="40" aria-required="true"
+                   th:attr="aria-invalid=${refused}, aria-describedby=${refused} ? 'depositor-note depositor-error' : 'depositor-note'"
+                   class="block w-full rounded-lg border px-3 py-3 text-base text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                   th:classappend="${refused} ? 'border-rose-400 bg-rose-50' : 'border-slate-300 bg-white'">
+            <ul th:if="${refused}" id="depositor-error" class="mt-1.5 space-y-0.5 text-sm text-rose-700">
+                <li th:each="message : ${#fields.errors('depositor')}" th:text="${message}">오류</li>
+            </ul>
+        </div>
+        <div class="flex justify-end gap-2">
+            <a th:href="@{/my/tokens}" class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50">취소</a>
+            <button type="submit" class="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-500">신청하기</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -30,6 +30,10 @@ javaboard:
     questions: classpath:minigame/twocpu-questions.txt
 
 twocpu:
+  # 장터 토큰의 입금 자동 처리(MANUAL.md "9. 장터 토큰"): 페이싱크 웹훅의 비밀값(whsec_...)은 환경변수에만 둡니다. 비우면 알림을 받지
+  # 않고 관리자가 "장터 토큰"에서 입금 확인을 누릅니다.
+  paysync:
+    webhook-secret: ${TWOCPU_PAYSYNC_WEBHOOK_SECRET:}
   # 옛 2cpu.co.kr(그누보드4) DB를 옮기는 변환기(MANUAL.md "옛 2cpu.co.kr 데이터 옮기기"). 평소에는 꺼져 있고, 켜고 기동하면
   # 사이트 대신 변환만 하고 끝납니다. 옛 DB 비밀번호는 환경변수 TWOCPU_LEGACY_DB_PASSWORD에만 둡니다.
   legacy-import:

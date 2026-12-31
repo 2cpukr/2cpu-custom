@@ -44,3 +44,7 @@ javaboard:
   security:
     audit:
       max-failures-per-ip-per-minute: 100000
+twocpu:
+  # 테스트 전용 고정 키(비밀 아님): 페이싱크 웹훅을 받는 사이트로 켜 둡니다.
+  paysync:
+    webhook-secret: whsec_dGVzdC1vbmx5LXBheXN5bmMtd2ViaG9vay1rZXkhIQ==

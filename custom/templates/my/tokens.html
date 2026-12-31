@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/default :: layout(~{::title}, ~{}, ~{::main})}">
+<head>
+    <title th:text="'토큰 | ' + ${@generalSiteSettings.title()}">토큰 | 2cpu</title>
+</head>
+<body>
+<!--/* 내 토큰(sites/twocpu/token/TokenController): 남은 토큰과 내역. 모양은 javaboard my/points.html과 같은 클래스. */-->
+<main id="content" class="my-page">
+    <nav th:replace="~{fragments/my :: tabs('tokens')}"></nav>
+    <p th:if="${tokenOrderCanceled}" role="status" data-toast class="rounded-lg bg-slate-200 px-4 py-3 text-sm text-slate-700">신청을 취소했습니다.</p>
+    <section class="my-card my-points rounded-2xl bg-white shadow-sm ring-1 ring-slate-200" aria-labelledby="tokens-title">
+        <h1 id="tokens-title" class="sr-only">토큰</h1>
+        <div class="my-points-head">
+            <p>남은 토큰 <strong class="my-point-balance font-semibold text-slate-900"
+                    th:text="|${#numbers.formatInteger(tokens.balance(), 1, 'COMMA')}개|">0개</strong></p>
+            <a th:if="${tokens.buying()}" th:href="@{/my/tokens/buy}" th:text="${tokens.waiting()} ? '입금 안내' : '토큰 사기'"
+               class="token-buy-link my-button rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">토큰 사기</a>
+        </div>
+        <p th:unless="${tokens.rows().content.isEmpty()}" class="my-point-row my-point-names text-slate-400" aria-hidden="true"><span class="my-point-time">날짜</span><span>내용</span><span>토큰</span><span>잔액</span></p>
+        <ul aria-label="토큰 내역">
+            <li th:each="row : ${tokens.rows().content}" class="my-point-row">
+                <span class="my-point-time row-date text-slate-500"><span class="my-point-year" th:text="${#strings.substring(row.time(), 0, 5)}">2026-</span><span th:text="${#strings.substring(row.time(), 5, 10)}">01-01</span><span class="my-point-clock" th:text="${#strings.substring(row.time(), 10, 16)}"> 00:00</span></span>
+                <span class="my-point-what text-slate-900" th:text="${row.description()}">중고장터 글쓰기</span>
+                <span class="my-point-delta font-semibold" th:classappend="${row.delta() > 0} ? 'text-emerald-700' : 'text-rose-700'"
+                      th:text="${row.delta() > 0 ? '+' : ''} + ${#numbers.formatInteger(row.delta(), 1, 'COMMA')}">-1</span>
+                <span class="my-point-left text-slate-500"><span class="sr-only">잔액 </span><span th:text="${#numbers.formatInteger(row.balanceAfter(), 1, 'COMMA')}">49</span></span>
+            </li>
+            <li th:if="${tokens.rows().content.isEmpty()}" class="px-5 py-10 text-center text-sm text-slate-500">내역이 없습니다.</li>
+        </ul>
+        <div th:if="${nav.total > 1}" class="px-4 pb-3 pt-1">
+            <nav th:replace="~{fragments/board :: pagination(${nav}, @{/my/tokens}, ${noSearch})}"></nav>
+        </div>
+    </section>
+</main>
+</body>
+</html>

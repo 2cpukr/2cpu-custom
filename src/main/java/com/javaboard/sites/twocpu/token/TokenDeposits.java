@@ -1,0 +1,119 @@
+package com.javaboard.sites.twocpu.token;
+
+import com.javaboard.exception.BusinessException;
+import com.javaboard.service.member.MemberLookup;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.Optional;
+
+/**
+ * 들어온 돈을 신청에 잇고 토큰을 넣습니다. 금액과 이름이 같은 신청이 꼭 하나일 때만 저절로 넣고, 없거나 둘 이상이면 관리자가 고를
+ * 때까지 남깁니다. 신청 하나에는 한 번만 들어갑니다(회원 행, 신청 행 순서로 잡음).
+ */
+@Service
+class TokenDeposits {
+
+    private final TokenDepositRepository deposits;
+    private final TokenOrderRepository orders;
+    private final TokenLedger ledger;
+    private final MemberLookup members;
+    private final EntityManager entityManager;
+
+    TokenDeposits(TokenDepositRepository deposits, TokenOrderRepository orders, TokenLedger ledger, MemberLookup members,
+                  EntityManager entityManager) {
+        this.deposits = deposits;
+        this.orders = orders;
+        this.ledger = ledger;
+        this.members = members;
+        this.entityManager = entityManager;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean known(String externalId) {
+        return deposits.existsByExternalId(externalId);
+    }
+
+    /** 새 입금. 같은 입금을 다시 알리면 아무 일도 하지 않습니다. */
+    @Transactional
+    public void receive(String externalId, String depositor, long amount, Instant receivedAt) {
+        if (deposits.existsByExternalId(externalId)) {
+            return;
+        }
+        var name = depositor.length() > TokenDeposit.DEPOSITOR ? depositor.substring(0, TokenDeposit.DEPOSITOR) : depositor;
+        var deposit = deposits.saveAndFlush(new TokenDeposit(externalId, name, amount, receivedAt));
+        match(name, amount).ifPresent(order -> {
+            if (pay(order, TokenOrder.Status.AUTO, order.getTokens(), order.getAmount(), false)) {
+                deposit.close(TokenDeposit.Status.USED);
+            }
+        });
+    }
+
+    private Optional<TokenOrder> match(String depositor, long amount) {
+        if (amount < 1 || amount > Integer.MAX_VALUE) {
+            return Optional.empty();
+        }
+        var same = orders.findByStatusAndAmountAndExpiresAtAfter(TokenOrder.Status.WAITING, (int) amount, Instant.now()).stream()
+                .filter(order -> order.getUserId() != null && DepositorName.same(order.getDepositor(), depositor)).toList();
+        return same.size() == 1 ? Optional.of(same.getFirst()) : Optional.empty();
+    }
+
+    /** 관리자가 고른 신청에 입금을 잇습니다. 이름과 금액이 달라도 되고, 기한이 지난 신청도 됩니다. */
+    @Transactional
+    public TokenOrder assign(Long depositId, Long orderId, int tokens) {
+        var order = order(orderId);
+        members.hold(order.getUserId());
+        var deposit = open(depositId);
+        if (!pay(order, TokenOrder.Status.MANUAL, tokens, Math.toIntExact(Math.min(deposit.getAmount(), Integer.MAX_VALUE)), true)) {
+            throw new BusinessException(HttpStatus.CONFLICT, "이미 끝난 신청입니다. 화면을 새로 고쳐 주세요.");
+        }
+        deposit.close(TokenDeposit.Status.USED);
+        return order;
+    }
+
+    /** 관리자가 통장에서 직접 본 입금: 신청한 그대로 토큰을 넣습니다. */
+    @Transactional
+    public TokenOrder confirm(Long orderId) {
+        var order = order(orderId);
+        if (!pay(order, TokenOrder.Status.MANUAL, order.getTokens(), order.getAmount(), true)) {
+            throw new BusinessException(HttpStatus.CONFLICT, "이미 끝난 신청입니다. 화면을 새로 고쳐 주세요.");
+        }
+        return order;
+    }
+
+    /** 토큰과 상관없는 입금을 목록에서 뺍니다. */
+    @Transactional
+    public void dismiss(Long depositId) {
+        open(depositId).close(TokenDeposit.Status.DISMISSED);
+    }
+
+    private TokenOrder order(Long id) {
+        return orders.findById(id).filter(order -> order.getUserId() != null)
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "신청을 찾을 수 없습니다."));
+    }
+
+    private TokenDeposit open(Long id) {
+        var deposit = deposits.findById(id).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "입금을 찾을 수 없습니다."));
+        entityManager.refresh(deposit, LockModeType.PESSIMISTIC_WRITE);
+        if (deposit.getStatus() != TokenDeposit.Status.WAITING) {
+            throw new BusinessException(HttpStatus.CONFLICT, "이미 처리한 입금입니다. 화면을 새로 고쳐 주세요.");
+        }
+        return deposit;
+    }
+
+    /** @param late 기한이 지난 신청에도 넣을지 */
+    private boolean pay(TokenOrder order, TokenOrder.Status how, int tokens, int amount, boolean late) {
+        members.hold(order.getUserId());
+        entityManager.refresh(order, LockModeType.PESSIMISTIC_WRITE);
+        if (order.getStatus() != TokenOrder.Status.WAITING || !late && !order.waiting(Instant.now())
+                || !members.lockMember(order.getUserId())) {
+            return false;
+        }
+        order.pay(how, tokens, amount);
+        return ledger.change(order.getUserId(), tokens, "토큰 구매 %,d원".formatted(amount));
+    }
+}
