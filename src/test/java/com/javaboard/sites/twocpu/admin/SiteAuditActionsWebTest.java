@@ -4,6 +4,7 @@ import com.javaboard.domain.audit.AuditActionType;
 import com.javaboard.domain.audit.AuditLogKind;
 import com.javaboard.service.audit.AuditActionSource;
 import com.javaboard.service.audit.AuditActions;
+import com.javaboard.service.audit.AuditNames;
 import com.javaboard.support.WebIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,10 +40,25 @@ class SiteAuditActionsWebTest extends WebIntegrationTest {
 
     @Autowired
     private AuditActions actions;
+    @Autowired
+    private AuditNames names;
+    @Autowired
+    private List<AuditActionSource> sources;
 
     @Test
     void aSiteActionIsKnownAndListedWithTheAdminActions() {
         assertThat(actions.known(SampleAction.TWOCPU_SAMPLE_UPDATE)).isTrue();
         assertThat(actions.names(AuditLogKind.ADMIN)).contains("SITE_SETTING_UPDATE").endsWith("TWOCPU_SAMPLE_UPDATE");
+    }
+
+    /** A new one needs a line in audit-names/twocpu.txt: without it the log and the dashboard show the code. */
+    @Test
+    void everyActionOfTheSiteAndWhatItChangesHasAName() {
+        var ours = sources.stream().flatMap(source -> source.auditActions().stream())
+                .filter(action -> action.name().startsWith("TWOCPU_") && !(action instanceof SampleAction)).toList();
+        assertThat(ours).isNotEmpty().allSatisfy(action -> {
+            assertThat(names.action(action.name())).as(action.name()).isNotEqualTo(action.name());
+            assertThat(names.target(action.targetType(), null)).as(action.targetType()).isNotEqualTo(action.targetType());
+        });
     }
 }
