@@ -77,6 +77,8 @@
 /* 좁은 사이드바의 바로가기: 셋(출석체크·달팽이 경주·회원순위)이 한 줄에 들어가게 사이와 여백을 줄임. */
 #site-sidebar > #quick-icons { gap: 0.25rem; }
 #quick-icons > .quick-icon { padding-left: 0.25rem; padding-right: 0.25rem; }
+/* "내 게시판"을 위쪽 한 줄로 고른 회원의 바: 옛 사이트의 메뉴 바와 같은 파랑과 가는 선(사용자 결정 2026-12-31) */
+#my-boards-row { --my-boards-bar: #336699; box-shadow: inset 0 -1px #14497f; }
 
 /* ===== 2cpu의 사이트 테마 "2cpu-custom-01"과 "flowbite-2cpu" =====
    관리자 > 사이트 설정 > 사이트 테마에서 고릅니다(custom/application.yml의 javaboard.site.themes, 처음 값 default-theme).
