@@ -22,6 +22,6 @@ class TwoCpuMigrationTest {
     @Test
     void theSiteMigrationsApplyAfterTheCoreAndMatchTheEntities() {
         assertThat(jdbcTemplate.queryForList("select \"version\" from \"flyway_schema_history\" where \"success\" = true"
-                + " and \"version\" is not null", String.class)).contains("1", "1000", "1001");
+                + " and \"version\" is not null", String.class)).contains("1", "1000", "1001", "1002");
     }
 }

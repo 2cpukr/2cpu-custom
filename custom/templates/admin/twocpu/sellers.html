@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::assets}, ~{::main}, 'twocpu-sellers')}">
+<head>
+    <title th:text="'장터 판매자 | ' + ${@generalSiteSettings.title()}">장터 판매자 | 2cpu</title>
+    <th:block th:fragment="assets">
+        <script defer th:src="@{/site-ui/name-box.js}"></script>
+        <script defer th:src="@{/site-ui/twocpu-sellers.js}"></script>
+        <script defer th:src="@{/admin/common-ui/personal-info.js}"></script>
+    </th:block>
+</head>
+<body>
+<!--/* 장터 판매자(sites/twocpu/seller/SellerAdminController). 버튼은 site-ui/twocpu-sellers.js. */-->
+<main id="content" class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+    <div class="admin-page space-y-6">
+        <header class="admin-head">
+            <h1 class="admin-title">장터 판매자</h1>
+            <button th:replace="~{admin/setting-rows :: ask('장터 판매자')}"></button>
+            <div th:if="${closed == null}" class="admin-head-tools">
+                <button data-manage type="button" id="open-add"
+                        class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">판매자 넣기</button>
+            </div>
+            <p class="admin-head-note">회원이 <a th:href="@{/seller}" class="font-medium text-indigo-600 hover:underline">판매자 안내</a>에서 신청하면 여기에서 승인합니다. 승인하거나 거절하면 회원에게 쪽지가 갑니다. 신청하지 않은 회원은 "판매자 넣기"로 바로 넣습니다.</p>
+        </header>
+        <p th:if="${closed != null}" class="sellers-closed break-keep text-sm text-amber-800" th:text="${closed}">장터 게시판의 스킨 설정에서 회원그룹을 고르세요.</p>
+
+        <section class="admin-card" aria-labelledby="requests-title">
+            <div class="border-b border-slate-200 px-5 py-4">
+                <h2 id="requests-title" class="text-base font-semibold text-slate-900" th:text="|판매자 신청 ${requests.total()}건|">판매자 신청 2건</h2>
+            </div>
+            <div class="overflow-x-auto" tabindex="0" role="region" aria-label="판매자 신청 표">
+                <table class="admin-table">
+                    <thead class="admin-table-head">
+                    <tr>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">신청한 때</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">회원</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">파는 물건</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">가입</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">장터 글</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">처리된 신고</th>
+                        <th scope="col" class="px-4 py-3"><span class="sr-only">할 일</span></th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                    <tr th:each="row : ${requests.rows()}" class="request-row hover:bg-slate-50/60" data-personal-row>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${row.time()}">12-31 16:20</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700">
+                            <span data-personal="nickname" th:text="${row.member()}">회원</span>
+                            <button th:replace="~{admin/personal-info :: reveal(@{'/api/admin/twocpu/sellers/' + ${row.id()} + '/personal'})}"></button>
+                        </td>
+                        <td class="min-w-40 break-words px-4 py-3 text-slate-700" th:text="${row.goods()}">서버와 네트워크 장비</td>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${row.joined()}">2025-11-26</td>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${#numbers.formatInteger(row.posts(), 1, 'COMMA')}">24</td>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${#numbers.formatInteger(row.reports(), 1, 'COMMA')}">0</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                            <button data-manage type="button" class="approve-request admin-row-button" th:attr="data-id=${row.id()},data-name=${row.member()}">승인</button>
+                            <button data-manage type="button" class="refuse-request admin-row-button" th:attr="data-id=${row.id()},data-name=${row.member()}">거절</button>
+                        </td>
+                    </tr>
+                    <tr th:if="${requests.rows().isEmpty()}">
+                        <td colspan="7" class="px-4 py-8 text-center text-slate-500">기다리는 신청이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="sellers-title">
+            <div class="border-b border-slate-200 px-5 py-4">
+                <h2 id="sellers-title" class="text-base font-semibold text-slate-900" th:text="|판매자 ${#numbers.formatInteger(rows.totalElements, 1, 'COMMA')}명|">판매자 3명</h2>
+            </div>
+            <div class="overflow-x-auto" tabindex="0" role="region" aria-label="판매자 표">
+                <table class="admin-table">
+                    <thead class="admin-table-head">
+                    <tr>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">회원</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">판매자가 된 날</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">방법</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">남은 토큰</th>
+                        <th scope="col" class="px-4 py-3"><span class="sr-only">할 일</span></th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                    <tr th:each="row : ${rows.content}" class="seller-row hover:bg-slate-50/60" data-personal-row>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700">
+                            <span data-personal="nickname" th:text="${row.member()}">회원</span>
+                            <button th:replace="~{admin/personal-info :: reveal(@{'/api/admin/twocpu/sellers/' + ${row.id()} + '/personal'})}"></button>
+                        </td>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${row.since()}">12-31 14:10</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${row.how()}">신청 승인</td>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${#numbers.formatInteger(row.tokens(), 1, 'COMMA')}">49</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                            <button data-manage type="button" class="remove-seller admin-row-button"
+                                    th:attr="data-id=${row.id()},data-name=${row.member()},data-tokens=${row.tokens()},data-refund=${row.refund()}">빼기</button>
+                        </td>
+                    </tr>
+                    <tr th:if="${rows.content.isEmpty()}">
+                        <td colspan="5" class="px-4 py-8 text-center text-slate-500">판매자가 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${nav.total > 1}" class="border-t border-slate-200 px-5 py-4">
+                <nav th:replace="~{admin/pagination :: pagination(${nav}, ${listUrl})}"></nav>
+            </div>
+        </section>
+    </div>
+
+    <dialog id="add-dialog" aria-labelledby="add-title" class="w-full max-w-md admin-dialog">
+        <form id="add-form" method="dialog" novalidate class="p-6">
+            <h2 id="add-title" class="text-lg font-semibold text-slate-900">판매자 넣기</h2>
+            <div th:replace="~{admin/dialogs :: errors('add-errors')}"></div>
+            <div class="opt-card mt-4">
+                <div class="opt-row">
+                    <div class="opt-name"><label for="add-nickname">닉네임<span th:replace="~{fragments/form :: requiredMark}"></span></label></div>
+                    <th:block th:replace="~{fragments/name-box :: one('add-nickname', 'nickname', null, true, 80, @{/api/admin/twocpu/sellers/check}, false, null)}"></th:block>
+                </div>
+            </div>
+            <div th:replace="~{admin/dialogs :: requiredActions('add-submit', '넣기')}"></div>
+        </form>
+    </dialog>
+
+    <dialog id="refuse-dialog" aria-labelledby="refuse-title" class="w-full max-w-md admin-dialog">
+        <div class="p-6">
+            <h2 id="refuse-title" class="text-lg font-semibold text-slate-900">신청 거절</h2>
+            <p class="mt-2 break-keep text-sm text-slate-600"><strong id="refuse-name" class="break-all text-slate-900">회원</strong> 회원의 신청을 거절합니다. 쪽지로 알리고, 30일 뒤에 다시 신청할 수 있습니다.</p>
+            <div th:replace="~{admin/dialogs :: errors('refuse-errors')}"></div>
+            <div th:replace="~{admin/dialogs :: confirmActions('refuse-submit', '거절')}"></div>
+        </div>
+    </dialog>
+
+    <dialog id="remove-dialog" aria-labelledby="remove-title" class="w-full max-w-md admin-dialog">
+        <div class="p-6">
+            <h2 id="remove-title" class="text-lg font-semibold text-slate-900">판매자에서 빼기</h2>
+            <p class="mt-2 break-keep text-sm text-slate-600"><strong id="remove-name" class="break-all text-slate-900">회원</strong> 회원을 판매자에서 뺍니다. 다시 신청할 수 없고, 관리자만 다시 넣을 수 있습니다.</p>
+            <p id="remove-tokens" hidden class="mt-2 break-keep text-sm text-slate-600">남은 토큰 49개는 쓸 수 없게 됩니다. 규칙대로 돌려줄 돈은 49,000원입니다.</p>
+            <div th:replace="~{admin/dialogs :: errors('remove-errors')}"></div>
+            <div th:replace="~{admin/dialogs :: confirmActions('remove-submit', '빼기')}"></div>
+        </div>
+    </dialog>
+</main>
+</body>
+</html>

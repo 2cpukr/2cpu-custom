@@ -102,6 +102,11 @@
     .token-depositor > ul { order: 3; }
 }
 
+/* 판매자 신청(templates/seller.html): PC에서 파는 물건 칸은 글 너비만큼만. */
+@media (min-width: 640px) {
+    .seller-form #goods { max-width: 28.75rem; }
+}
+
 /* ===== 2cpu의 사이트 테마 "2cpu-custom-01"과 "flowbite-2cpu" =====
    관리자 > 사이트 설정 > 사이트 테마에서 고릅니다(custom/application.yml의 javaboard.site.themes, 처음 값 default-theme).
    다른 테마를 고르면 아래 색·모양은 쓰이지 않고 위의 배치만 남습니다.

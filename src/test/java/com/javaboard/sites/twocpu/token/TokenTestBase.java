@@ -30,9 +30,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** 장터 토큰 테스트의 바탕: 글값이 1,000점인 장터 하나와 그 판매자 그룹, 페이싱크가 보내는 알림. 이름은 클래스마다 다른 {@code key}로 시작합니다. */
-abstract class TokenTestBase extends WebIntegrationTest {
+public abstract class TokenTestBase extends WebIntegrationTest {
 
-    static final String PASSWORD = "Token!pass1";
+    protected static final String PASSWORD = "Token!pass1";
 
     @Autowired
     TokenLedger ledger;
@@ -43,7 +43,7 @@ abstract class TokenTestBase extends WebIntegrationTest {
     @Autowired
     TokenDeposits arriving;
     @Autowired
-    TransactionTemplate transaction;
+    protected TransactionTemplate transaction;
     @Autowired
     private UserRepository users;
     @Autowired
@@ -61,7 +61,7 @@ abstract class TokenTestBase extends WebIntegrationTest {
 
     private UserGroup sellers;
 
-    Board market(String key) {
+    protected Board market(String key) {
         var group = groups.save(new BoardGroup(key + "_group", key + " 그룹", 0, true));
         for (var permission : new AclPermission[]{AclPermission.LIST, AclPermission.READ}) {
             allow(group.getId(), permission, "1");
@@ -84,26 +84,26 @@ abstract class TokenTestBase extends WebIntegrationTest {
         aclPolicyRepository.save(AclPolicy.allow("BOARD_GROUP", String.valueOf(group), permission, AclSubjectType.LEVEL, level));
     }
 
-    long seller(String username, String nickname) {
+    protected long seller(String username, String nickname) {
         var user = members().member(username, PASSWORD, nickname);
         memberships.save(new UserGroupMember(user, sellers));
         jdbcTemplate.update("UPDATE users SET points = 5000 WHERE id = ?", user.getId());
         return user.getId();
     }
 
-    HttpClient signedIn(String username) throws Exception {
+    protected HttpClient signedIn(String username) throws Exception {
         var client = browser();
         loginMember(client, username, PASSWORD);
         return client;
     }
 
-    String page(HttpClient client, String path) throws Exception {
+    protected String page(HttpClient client, String path) throws Exception {
         var response = get(client, path);
         assertThat(response.statusCode()).as(path).isEqualTo(200);
         return response.body();
     }
 
-    void give(long member, int tokens) {
+    protected void give(long member, int tokens) {
         transaction.executeWithoutResult(status -> assertThat(ledger.change(member, tokens, "시험")).isTrue());
     }
 
