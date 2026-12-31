@@ -8,12 +8,16 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 interface TokenOrderRepository extends JpaRepository<TokenOrder, Long> {
 
     Page<TokenOrder> findAllByOrderByIdDesc(Pageable page);
+
+    /** 이 회원들이 산(돈을 낸) 토큰, 새로 산 것부터. */
+    List<TokenOrder> findByUserIdInAndPaidAtNotNullOrderByPaidAtDescIdDesc(Collection<Long> userIds);
 
     Optional<TokenOrder> findFirstByUserIdAndStatusAndExpiresAtAfterOrderByIdDesc(Long userId, TokenOrder.Status status, Instant now);
 

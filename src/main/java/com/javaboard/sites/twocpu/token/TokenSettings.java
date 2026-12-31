@@ -86,14 +86,14 @@ public class TokenSettings implements SiteSettingDefinitions {
                 ? Optional.of(List.copyOf(sizes)) : Optional.empty();
     }
 
-    int perPost() { return perPost.get(); }
-    int won() { return won.get(); }
+    public int perPost() { return perPost.get(); }
+    public int won() { return won.get(); }
     List<Integer> packages() { return packages.get(); }
     String account() { return account.get(); }
     int waitingDays() { return waitingDays.get(); }
 
     /** 받을 계좌가 있을 때만 팝니다. */
-    boolean selling() {
+    public boolean selling() {
         return !account().isEmpty();
     }
 }
