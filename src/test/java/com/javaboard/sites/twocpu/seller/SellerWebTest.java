@@ -70,7 +70,7 @@ class SellerWebTest extends TokenTestBase {
 
     @Test
     void theGuideTellsTheMarketsOwnRulesToEveryone() throws Exception {
-        assertThat(page(browser(), "/seller")).contains("빈번하게 파는 회원", "값은 새 글과 같습니다.", "글 하나에 토큰 1개, 1,000원입니다.",
+        assertThat(page(browser(), "/seller")).contains("빈번하게 파는 회원", "를 체크한 회원에게는 글이 보이지 않습니다.", "값은 새 글과 같습니다.", "글 하나에 토큰 1개, 1,000원입니다.",
                 "거래를 끝내도 낸 포인트의 20%를 돌려받지 않습니다.", "/login?next=/seller").doesNotContain("name=\"goods\"");
     }
 
