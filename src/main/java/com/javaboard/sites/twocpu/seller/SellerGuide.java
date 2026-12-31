@@ -29,7 +29,7 @@ class SellerGuide {
             var gains = new ArrayList<String>();
             long percent = rules.number(MarketBoardSkin.RELIST_PERCENT);
             long days = rules.number(MarketBoardSkin.RELIST_DAYS);
-            gains.add("판매 중인 글도, 끝난 글도 다시 올려 목록 맨 위로 보낼 수 있습니다."
+            gains.add("판매 중인 글도, 끝난 글도 끌어 올려 목록 맨 위로 보낼 수 있습니다."
                     + (percent == 100 ? " 값은 새 글과 같습니다." : percent == 0 ? " 값은 들지 않습니다." : " 값은 새 글의 " + percent + "%입니다.")
                     + (days > 0 ? " 글을 쓴 지 " + days + "일 뒤부터 됩니다." : ""));
             if (tokens.selling()) {

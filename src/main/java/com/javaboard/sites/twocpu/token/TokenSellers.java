@@ -17,7 +17,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/** 누가 판매자인지: 장터 스킨 게시판이 "다시 올릴 수 있는 회원그룹"으로 고른 그룹의 회원. */
+/** 누가 판매자인지: 장터 스킨 게시판이 "끌어 올릴 수 있는 회원그룹"으로 고른 그룹의 회원. */
 @Component
 public class TokenSellers {
 

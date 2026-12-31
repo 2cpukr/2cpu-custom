@@ -64,7 +64,7 @@ public class TokenSettings implements SiteSettingDefinitions {
     @Override
     public List<SiteSettingDefinition> siteSettings() {
         return List.of(
-                PER_POST.definition("장터에 글을 쓰거나 다시 올릴 때 드는 토큰(1~100). 모자라면 포인트로 냄", "글 하나에 드는 토큰은 1~100개여야 합니다."),
+                PER_POST.definition("장터에 글을 쓰거나 끌어 올릴 때 드는 토큰(1~100). 모자라면 포인트로 냄", "글 하나에 드는 토큰은 1~100개여야 합니다."),
                 WON.definition("토큰 한 개의 값(원, 1~100000). 이미 한 신청은 그때 값 그대로", "토큰 한 개의 값은 1~100000원이어야 합니다."),
                 new SiteSettingDefinition(PACKAGES_KEY, "STRING", DEFAULT_PACKAGES,
                         "판매자가 고를 수 있는 토큰 개수. 쉼표로 나눠 여섯 가지까지(예: 50,100,200)",

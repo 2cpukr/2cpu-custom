@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 
 /**
- * 판매자가 장터에 글을 쓰거나 다시 올릴 때: 토큰이 글값만큼 있으면 토큰, 모자라면 나누지 않고 전부 포인트(사용자 결정 2026-12-31).
+ * 판매자가 장터에 글을 쓰거나 끌어 올릴 때: 토큰이 글값만큼 있으면 토큰, 모자라면 나누지 않고 전부 포인트(사용자 결정 2026-12-31).
  * 웹과 앱이 같습니다.
  */
 @Component
@@ -29,7 +29,7 @@ class TokenPayment implements WritePayment {
     public boolean pays(ArticleSavedEvent event, int price) {
         var board = event.board();
         return sellers.on(board, event.memberId()) && ledger.change(event.memberId(), -settings.perPost(),
-                board.getName() + (event.form().getStartedFrom() == null ? " 글쓰기" : " 다시 올리기"));
+                board.getName() + (event.form().getStartedFrom() == null ? " 글쓰기" : " 끌어 올리기"));
     }
 
     @Override

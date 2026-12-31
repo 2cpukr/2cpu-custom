@@ -48,7 +48,7 @@ public class SellerAdminService {
         var request = waiting(memberId);
         memberGroups.updateGroups(memberId, groups(), List.of());
         request.end(SellerRequest.Status.APPROVED);
-        messages.sendFromSite(memberId, "장터 판매자가 되었습니다", "판매자 신청이 승인되었습니다. 이제 장터에 올린 글을 다시 올릴 수 있습니다."
+        messages.sendFromSite(memberId, "장터 판매자가 되었습니다", "판매자 신청이 승인되었습니다. 이제 장터에 올린 글을 끌어 올릴 수 있습니다."
                 + (tokens.selling() ? "\n\n글값은 포인트나 토큰으로 냅니다. 토큰은 마이페이지의 \"토큰\"에서 \"토큰 사기\"로 신청한 뒤 안내하는 계좌로"
                 + " 입금하면 들어옵니다." : ""), null);
         audit(SellerAuditAction.TWOCPU_SELLER_APPROVE, memberId);
