@@ -146,6 +146,7 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
         openPage(new Browser.NewContextOptions().setViewportSize(1280, 800));
         signInAs(MEMBER, PASSWORD);
         page.navigate("/boards/side_board");
+        page.evaluate("document.querySelector('.profile-toggle')?.click()"); // 접힌 로그인 상자를 폄
         var nickname = page.locator("#profile-card .profile-nickname");
         var menuTitle = page.locator("#board-menu p").first();
         assertThat(nickname).hasText("사이드회원");

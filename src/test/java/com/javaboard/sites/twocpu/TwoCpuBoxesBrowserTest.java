@@ -249,6 +249,7 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         page.locator("#icon-file").setInputFiles(new FilePayload("icon.png", "image/png", whitePicture()));
         page.locator("#save-icon").click();
         page.waitForURL("**/my/profile?saved");
+        page.evaluate("document.querySelector('.profile-toggle')?.click()"); // 접힌 로그인 상자를 폄
         assertThat(middle(page.locator("#profile-card .profile-icon"))).as("own card").isEqualTo(GROUND);
         assertThat(middle(page.locator(".my-face:visible > img"))).as("own page").isEqualTo(GROUND);
         page.navigate(post);
@@ -400,8 +401,9 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
         assertThat(page.locator("#attendance-link > span").boundingBox().width).as("only the picture").isEqualTo(1);
         signInAs(MEMBER, PASSWORD);
         assertThat(shortcuts()).as("the same before signing in").isEqualTo(visitors);
-        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0");
         assertThat(gaps("#profile-card", "#quick-icons", "#board-menu")).isEqualTo("15 0");
+        page.evaluate("document.querySelector('.profile-toggle')?.click()"); // 접힌 로그인 상자를 폄: 메뉴 위로 겹침
+        assertThat(shortcutPlaces()).isEqualTo("0-0 1-0 2-0");
         assertThat(borders("#quick-icons")).as("the top of the box").isEqualTo("1px 1px 0px, 4px 4px 0px 0px");
         assertThat(borders("#board-menu")).as("one line under the shortcuts").isEqualTo("1px 1px 1px, 0px 0px 4px 4px");
         var ranking = page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("회원순위").setExact(true));

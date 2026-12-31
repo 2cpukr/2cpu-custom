@@ -392,7 +392,7 @@
 [data-theme="2cpu-custom-01"] #site-sidebar > #quick-icons:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 /* 프로필 카드의 아이콘도 스크랩까지 다섯이면 다섯 칸으로, 아래 바로가기와 세로로 맞게(사용자 결정 2026-12-29). */
 @media (min-width: 1024px) {
-    [data-theme="2cpu-custom-01"] #site-sidebar > #profile-card > .member-actions:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    [data-theme="2cpu-custom-01"] #site-sidebar #profile-card > .member-actions:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 /* 좁은 사이드바의 메뉴: 한 줄에 게시판 둘(이름이 길면 한 줄을 다 쓰고, 그보다 길면 줄을 바꿈), 묶음은 선 없이 띄워서 나눔. */
