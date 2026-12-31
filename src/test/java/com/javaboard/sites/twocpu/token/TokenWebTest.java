@@ -63,7 +63,7 @@ class TokenWebTest extends TokenTestBase {
         assertThat(points(seller)).as("points are not touched").isEqualTo(5000);
         write(client, "포인트로 씀");
         assertThat(points(seller)).isEqualTo(4000);
-        assertThat(page(client, "/my/tokens")).satisfies(inOrder("남은 토큰", "0개", "중고장터 다시 올리기", "-1", "중고장터 글쓰기", "-1", "시험", "+2"));
+        assertThat(page(client, "/my/tokens")).satisfies(inOrder("남은 토큰", "0개", "중고장터 끌어 올리기", "-1", "중고장터 글쓰기", "-1", "시험", "+2"));
 
         siteSettings().set(TokenSettings.PER_POST.key(), 3);
         give(seller, 2);

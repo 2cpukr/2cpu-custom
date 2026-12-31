@@ -29,7 +29,7 @@ class SellerAdminView implements AdminTodoSource {
 
     static final String MENU = "twocpu-sellers";
     static final String PATH = "/admin/" + MENU;
-    static final String NO_GROUP = "장터 게시판의 스킨 설정에서 \"다시 올릴 수 있는 회원그룹\"을 고르면 판매자를 받을 수 있습니다.";
+    static final String NO_GROUP = "장터 게시판의 스킨 설정에서 \"끌어 올릴 수 있는 회원그룹\"을 고르면 판매자를 받을 수 있습니다.";
 
     private static final int PAGE_SIZE = 20;
     private static final int MOST = 100;
