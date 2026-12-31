@@ -23,11 +23,12 @@
 
 - 같은 경로의 화면 파일은 javaboard 기본 파일 대신 쓰이고, 없는 파일은 기본 파일을 씁니다. 관리자 화면은 바꿀 수 없습니다(넣어도 무시됨).
 - 화면·설정을 `src/main/resources/templates`, `static`, `application.yml`에 두면 빌드가 실패합니다. 꼭 `custom/`에 둡니다.
-- 관리자 메뉴: 컨트롤러에 `@AdminMenu`·`@AdminPage`를 붙이면 관리자 사이드바와 권한 설정에 메뉴가 생깁니다(지금은 2cpu 전용 메뉴가 없음).
+- 관리자 메뉴: 컨트롤러에 `@AdminMenu`·`@AdminPage`를 붙이면 관리자 사이드바와 권한 설정에 메뉴가 생깁니다(지금은 "장터 토큰" `twocpu-tokens` 하나).
 - 감사 로그: 사이트 화면의 관리자 변경은 `TWOCPU_` 작업 종류를 `AuditActionSource` 빈으로 더해 코어와 같은 감사 로그에 남깁니다(AGENTS.md, javaboard DEVELOPMENT.md "감사 로그 작업 종류").
 - 사이트 이름·메뉴·게시판처럼 관리자 화면에서 정하는 값은 DB에 있으므로 관리자 화면에서 바꿉니다.
 - 옛 2cpu.co.kr 데이터 옮기기: 변환기(`sites/twocpu/legacy`, 마이그레이션 V1000 옛 번호 표)와 옛 글 주소 넘기기. 쓰는 법은 [MANUAL.md](MANUAL.md) "8".
-- 비밀값(DB 비밀번호, 키, 토큰)은 `.env`(git 제외)나 서버 환경변수에만 둡니다. 변수 이름은 javaboard의 `.env.bak`을 봅니다.
+- 장터 토큰: 판매자가 계좌로 돈을 보내 사고 장터 글값을 포인트 대신 내는 것(`sites/twocpu/token`, 마이그레이션 V1001). 입금은 페이싱크 웹훅으로 저절로 처리하고, 쓰지 않으면 관리자가 확인합니다. 규칙과 켜는 법은 [MANUAL.md](MANUAL.md) "9".
+- 비밀값(DB 비밀번호, 키, 토큰)은 `.env`(git 제외)나 서버 환경변수에만 둡니다. 변수 이름은 javaboard의 `.env.bak`을 봅니다. 2cpu에만 있는 것은 `TWOCPU_PAYSYNC_WEBHOOK_SECRET`(MANUAL.md "9")과 `TWOCPU_LEGACY_...`(MANUAL.md "8")입니다.
 
 ## 2cpu 화면과 관리자 설정
 

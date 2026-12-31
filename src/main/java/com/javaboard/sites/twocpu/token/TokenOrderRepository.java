@@ -1,0 +1,36 @@
+package com.javaboard.sites.twocpu.token;
+
+import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+interface TokenOrderRepository extends JpaRepository<TokenOrder, Long> {
+
+    Page<TokenOrder> findAllByOrderByIdDesc(Pageable page);
+
+    Optional<TokenOrder> findFirstByUserIdAndStatusAndExpiresAtAfterOrderByIdDesc(Long userId, TokenOrder.Status status, Instant now);
+
+    /** 이 금액을 기다리는 신청들. */
+    List<TokenOrder> findByStatusAndAmountAndExpiresAtAfter(TokenOrder.Status status, int amount, Instant now);
+
+    long countByStatusAndExpiresAtAfter(TokenOrder.Status status, Instant now);
+
+    /** 관리자가 입금을 이을 수 있는 신청: 기다리는 것과, 기한이 지났어도 {@code after} 뒤의 것. */
+    List<TokenOrder> findByStatusAndUserIdNotNullAndExpiresAtAfterOrderByIdDesc(TokenOrder.Status status, Instant after, Limit most);
+
+    /** 돈을 받지 않고 끝난 신청(취소했거나 기한이 지남) 가운데 오래된 것. */
+    @Modifying
+    @Query("delete from TokenOrder o where o.paidAt is null and o.expiresAt < :before")
+    int deleteUnpaidBefore(Instant before);
+
+    @Modifying
+    @Query("delete from TokenOrder o where o.paidAt < :before")
+    int deletePaidBefore(Instant before);
+}

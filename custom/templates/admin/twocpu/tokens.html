@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::assets}, ~{::main}, 'twocpu-tokens')}">
+<head>
+    <title th:text="'장터 토큰 | ' + ${@generalSiteSettings.title()}">장터 토큰 | 2cpu</title>
+    <th:block th:fragment="assets">
+        <script defer th:src="@{/site-ui/name-box.js}"></script>
+        <script defer th:src="@{/site-ui/twocpu-tokens.js}"></script>
+        <script defer th:src="@{/admin/common-ui/personal-info.js}"></script>
+    </th:block>
+</head>
+<body>
+<!--/* 장터 토큰(sites/twocpu/token/TokenAdminController). 버튼은 site-ui/twocpu-tokens.js. */-->
+<main id="content" class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8"
+      th:with="small='rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500'">
+    <div class="admin-page space-y-6">
+        <header class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h1 class="admin-title">장터 토큰</h1>
+                <p class="mt-1 break-keep text-sm text-slate-500" th:text="${automatic} ? '판매자가 산 토큰과 들어온 입금을 봅니다. 이름과 금액이 맞은 입금은 저절로 처리됩니다.' : '판매자가 산 토큰을 봅니다. 통장에 돈이 들어왔으면 그 신청의 &quot;입금 확인&quot;을 눌러 주세요.'">판매자가 산 토큰과 들어온 입금을 봅니다.</p>
+                <p th:unless="${selling}" class="token-closed mt-1 break-keep text-sm text-amber-800">사이트 설정의 장터 토큰에 입금 받을 계좌를 적으면 판매자가 토큰을 살 수 있습니다.</p>
+            </div>
+            <button data-manage type="button" id="open-grant"
+                    class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">토큰 주기·빼기</button>
+        </header>
+
+        <section th:if="${automatic or unmatched.total() > 0}" class="admin-card" aria-labelledby="deposits-title">
+            <div class="border-b border-slate-200 px-5 py-4">
+                <h2 id="deposits-title" class="text-base font-semibold text-slate-900" th:text="|확인할 입금 ${unmatched.total()}건|">확인할 입금 2건</h2>
+                <p class="mt-0.5 break-keep text-sm text-slate-500">신청과 맞지 않은 입금입니다. 누구의 것인지 골라 주면 토큰이 들어갑니다.</p>
+            </div>
+            <div class="overflow-x-auto" tabindex="0" role="region" aria-label="확인할 입금 표">
+                <table class="admin-table">
+                    <thead class="admin-table-head">
+                    <tr>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">들어온 때</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">입금자</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3 text-right">금액</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">안 맞은 까닭</th>
+                        <th scope="col" class="px-4 py-3"><span class="sr-only">할 일</span></th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                    <tr th:each="row : ${unmatched.rows()}" class="deposit-row hover:bg-slate-50/60"
+                        th:with="said=|${row.time()} ${row.depositor()} ${#numbers.formatInteger(row.amount(), 1, 'COMMA')}원|">
+                        <td class="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-slate-600" th:text="${row.time()}">2026-01-01 00:00</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${row.depositor()}">입금자</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700" th:text="|${#numbers.formatInteger(row.amount(), 1, 'COMMA')}원|">50,000원</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${row.reason()}">같은 이름의 신청이 없음</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                            <button data-manage type="button" th:class="|assign-deposit ${small}|" th:attr="data-id=${row.id()},data-amount=${row.amount()},data-said=${said}">회원 고르기</button>
+                            <button data-manage type="button" th:class="|dismiss-deposit ${small}|" th:attr="data-id=${row.id()},data-said=${said}">빼기</button>
+                        </td>
+                    </tr>
+                    <tr th:if="${unmatched.rows().isEmpty()}">
+                        <td colspan="5" class="px-4 py-8 text-center text-slate-500">확인할 입금이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="orders-title">
+            <div class="border-b border-slate-200 px-5 py-4">
+                <h2 id="orders-title" class="text-base font-semibold text-slate-900">신청과 내역</h2>
+            </div>
+            <div class="overflow-x-auto" tabindex="0" role="region" aria-label="신청과 내역 표">
+                <table class="admin-table">
+                    <thead class="admin-table-head">
+                    <tr>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">신청한 때</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">회원</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">입금자</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3 text-right">금액</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3 text-right">토큰</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">상태</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                    <tr th:each="row : ${rows.content}" class="order-row hover:bg-slate-50/60" data-personal-row>
+                        <td class="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-slate-600" th:text="${row.time()}">2026-01-01 00:00</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700">
+                            <span data-personal="nickname" th:text="${row.member()}">회원</span>
+                            <th:block th:if="${row.named()}"><button th:replace="~{admin/personal-info :: reveal(@{'/api/admin/twocpu/tokens/orders/' + ${row.id()} + '/personal'})}"></button></th:block>
+                        </td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${row.depositor()}">입금자</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700" th:text="|${#numbers.formatInteger(row.amount(), 1, 'COMMA')}원|">50,000원</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700" th:text="${#numbers.formatInteger(row.tokens(), 1, 'COMMA')}">50</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700"><span th:text="${row.status()}">입금 기다림</span>
+                            <button th:if="${row.open()}" data-manage type="button" th:class="|confirm-order ml-1.5 ${small}|"
+                                    th:attr="data-id=${row.id()},data-said=|${row.depositor()} ${#numbers.formatInteger(row.amount(), 1, 'COMMA')}원|,data-tokens=${#numbers.formatInteger(row.tokens(), 1, 'COMMA')}">입금 확인</button></td>
+                    </tr>
+                    <tr th:if="${rows.content.isEmpty()}">
+                        <td colspan="6" class="px-4 py-8 text-center text-slate-500">신청이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${nav.total > 1}" class="border-t border-slate-200 px-5 py-4">
+                <nav th:replace="~{admin/pagination :: pagination(${nav}, ${listUrl})}"></nav>
+            </div>
+        </section>
+    </div>
+
+    <dialog id="grant-dialog" aria-labelledby="grant-title" class="w-full max-w-md admin-dialog">
+        <form id="grant-form" method="dialog" novalidate class="space-y-4 p-6">
+            <h2 id="grant-title" class="text-lg font-semibold text-slate-900">토큰 주기·빼기</h2>
+            <div th:replace="~{admin/dialogs :: errors('grant-errors')}"></div>
+            <div>
+                <label for="grant-nickname" class="text-sm font-medium text-slate-700">닉네임<span th:replace="~{fragments/form :: requiredMark}"></span></label>
+                <th:block th:replace="~{fragments/name-box :: one('grant-nickname', 'nickname', null, true, 80, @{/api/admin/twocpu/tokens/grants/check}, false, null)}"></th:block>
+            </div>
+            <fieldset>
+                <legend class="sr-only">주기·빼기</legend>
+                <div class="flex flex-wrap gap-2">
+                    <label th:each="side : ${ {{'give', '주기'}, {'take', '빼기'}} }"
+                           class="flex cursor-pointer items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-700">
+                        <input type="radio" name="side" th:value="${side[0]}" th:checked="${side[0] == 'give'}" class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span th:text="${side[1]}">주기</span>
+                    </label>
+                </div>
+            </fieldset>
+            <label class="block">
+                <span class="text-sm font-medium text-slate-700">토큰<span th:replace="~{fragments/form :: requiredMark}"></span></span>
+                <input name="tokens" type="number" required min="1" max="10000" step="1"
+                       class="mt-1 block w-40 rounded-md border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+            </label>
+            <label class="block">
+                <span class="text-sm font-medium text-slate-700">사유<span th:replace="~{fragments/form :: requiredMark}"></span></span>
+                <input name="reason" required autocomplete="off" maxlength="100" placeholder="회원의 토큰 내역에 보입니다" class="admin-input">
+            </label>
+            <div th:replace="~{admin/dialogs :: requiredActions('grant-submit', '주기')}"></div>
+        </form>
+    </dialog>
+
+    <dialog id="assign-dialog" aria-labelledby="assign-title" class="w-full max-w-md admin-dialog">
+        <form id="assign-form" method="dialog" novalidate class="space-y-4 p-6">
+            <h2 id="assign-title" class="text-lg font-semibold text-slate-900">입금의 회원 고르기</h2>
+            <p id="assign-said" class="break-all text-sm text-slate-600">2026-01-01 00:00 입금자 50,000원</p>
+            <div th:replace="~{admin/dialogs :: errors('assign-errors')}"></div>
+            <th:block th:unless="${unmatched.orders().isEmpty()}">
+                <label class="block">
+                    <span class="text-sm font-medium text-slate-700">기다리는 신청<span th:replace="~{fragments/form :: requiredMark}"></span></span>
+                    <select name="orderId" required class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        <option value="">고르세요</option>
+                        <option th:each="order : ${unmatched.orders()}" th:value="${order.id()}" th:attr="data-tokens=${order.tokens()},data-amount=${order.amount()}" th:text="${order.label()}">회원 50,000원</option>
+                    </select>
+                </label>
+                <label class="block">
+                    <span class="text-sm font-medium text-slate-700">넣을 토큰<span th:replace="~{fragments/form :: requiredMark}"></span></span>
+                    <input name="tokens" type="number" required min="1" max="10000" step="1"
+                           class="mt-1 block w-40 rounded-md border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                </label>
+                <div th:replace="~{admin/dialogs :: requiredActions('assign-submit', '토큰 넣기')}"></div>
+            </th:block>
+            <th:block th:if="${unmatched.orders().isEmpty()}">
+                <p class="break-keep text-sm text-slate-600">기다리는 신청이 없습니다. 누구의 돈인지 알면 "토큰 주기·빼기"로 넣고, 이 입금은 "빼기"로 목록에서 빼 주세요.</p>
+                <div class="flex justify-end"><button type="button" data-close
+                        class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">닫기</button></div>
+            </th:block>
+        </form>
+    </dialog>
+
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title" class="w-full max-w-md admin-dialog">
+        <div class="p-6">
+            <h2 id="confirm-title" class="text-lg font-semibold text-slate-900">입금 확인</h2>
+            <p class="mt-2 break-keep text-sm text-slate-600"><strong id="confirm-said" class="break-all text-slate-900">입금자 50,000원</strong>이 통장에 들어왔습니까? 토큰 <span id="confirm-tokens">50</span>개를 넣습니다.</p>
+            <div th:replace="~{admin/dialogs :: errors('confirm-errors')}"></div>
+            <div th:replace="~{admin/dialogs :: confirmActions('confirm-submit', '토큰 넣기')}"></div>
+        </div>
+    </dialog>
+
+    <dialog id="dismiss-dialog" aria-labelledby="dismiss-title" class="w-full max-w-md admin-dialog">
+        <div class="p-6">
+            <h2 id="dismiss-title" class="text-lg font-semibold text-slate-900">목록에서 빼기</h2>
+            <p class="mt-2 break-keep text-sm text-slate-600"><strong id="dismiss-said" class="break-all text-slate-900">입금자 50,000원</strong>을 확인할 입금에서 뺍니다. 토큰은 들어가지 않습니다.</p>
+            <div th:replace="~{admin/dialogs :: errors('dismiss-errors')}"></div>
+            <div th:replace="~{admin/dialogs :: confirmActions('dismiss-submit', '빼기')}"></div>
+        </div>
+    </dialog>
+</main>
+</body>
+</html>

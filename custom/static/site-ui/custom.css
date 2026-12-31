@@ -80,6 +80,28 @@
 /* "내 게시판"을 위쪽 한 줄로 고른 회원의 바: 옛 사이트의 메뉴 바와 같은 파랑과 가는 선(사용자 결정 2026-12-31) */
 #my-boards-row { --my-boards-bar: #336699; box-shadow: inset 0 -1px #14497f; }
 
+/* 토큰 사기(templates/my/token-buy.html): 묶음을 고르는 칸은 PC에서 한 줄에 셋, 휴대폰에서 하나씩. 설명은 휴대폰에서 물음표 안. */
+.post-cost a { white-space: nowrap; }
+.token-ask { position: relative; display: flex; flex-wrap: wrap; align-items: center; }
+.token-choices { display: grid; gap: 0.5rem; margin-top: 0.375rem; }
+.token-choice { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: var(--jb-text-size); color: #475569; cursor: pointer; }
+.token-choice > input { flex: none; width: 1rem; height: 1rem; accent-color: var(--brand-600); }
+.token-choice:has(:checked) { border-color: var(--brand-600); background: var(--brand-50); }
+.token-choice:has(:focus-visible) { outline: 2px solid var(--brand-500); outline-offset: 1px; }
+.token-order { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: 0.5rem 0.75rem; }
+.token-account { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; overflow-wrap: anywhere; }
+@media (min-width: 640px) {
+    .token-ask { flex-direction: column; align-items: flex-start; }
+    .token-ask > .press-note { padding-bottom: 0; color: #64748b; }
+    .token-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* 입금자 이름의 설명은 칸 아래에. */
+    .token-depositor { display: flex; flex-direction: column; }
+    .token-depositor > .token-ask { display: contents; }
+    .token-depositor > input { order: 1; max-width: 20rem; margin: 0.375rem 0 0.25rem; }
+    .token-depositor .press-note { order: 2; }
+    .token-depositor > ul { order: 3; }
+}
+
 /* ===== 2cpu의 사이트 테마 "2cpu-custom-01"과 "flowbite-2cpu" =====
    관리자 > 사이트 설정 > 사이트 테마에서 고릅니다(custom/application.yml의 javaboard.site.themes, 처음 값 default-theme).
    다른 테마를 고르면 아래 색·모양은 쓰이지 않고 위의 배치만 남습니다.
