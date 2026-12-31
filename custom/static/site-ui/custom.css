@@ -69,9 +69,10 @@
     #board-menu { padding: 1rem 0.75rem; }
 }
 
-/* 좁은 사이드바의 프로필 카드: 여백을 줄이고 버튼 글자(쪽지, 알림 등)가 두 줄로 깨지지 않게. 카드 id에만 기댑니다. */
+/* 좁은 사이드바의 프로필 카드: 여백을 줄이고 버튼 글자(쪽지, 알림 등)가 두 줄로 깨지지 않게. 카드 id에만 기댑니다.
+   판매자 안내로 가는 회원그룹 이름은 버튼이 아니라 글자라 뺍니다. */
 #profile-card { padding: 0.75rem; }
-#profile-card a, #profile-card button {
+#profile-card a:not(:where(.profile-groups a)), #profile-card button {
     padding-left: 0.25rem; padding-right: 0.25rem; white-space: nowrap; font-size: var(--jb-text-size);
 }
 /* 좁은 사이드바의 바로가기: 셋(출석체크·달팽이 경주·회원순위)이 한 줄에 들어가게 사이와 여백을 줄임. */
