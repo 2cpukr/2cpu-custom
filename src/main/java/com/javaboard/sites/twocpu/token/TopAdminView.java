@@ -47,7 +47,7 @@ class TopAdminView {
         return running.stream().filter(top -> posts.containsKey(top.getArticleId())).map(top -> {
             var post = posts.get(top.getArticleId());
             return new Row(top.getId(), post.getTitle(), PostLinks.post(post.getBoard().getCode(), post.getId()),
-                    MemberDisplayNames.maskedNameOf(members, top.getUserId()),
+                    names.shownNameOf(members, top.getUserId()),
                     top.isWaiting() ? "단독 예약" : top.isAlone() ? "단독" : "공유", period(top, post), top.getTokens(), TopShare.rest(top, now));
         }).toList();
     }

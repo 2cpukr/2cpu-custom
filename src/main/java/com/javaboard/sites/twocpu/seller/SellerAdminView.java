@@ -51,13 +51,13 @@ class SellerAdminView implements AdminTodoSource {
         this.menuAccess = menuAccess;
     }
 
-    record RequestRow(Long id, String time, String member, String goods, String joined, long posts, long reports) {
+    record RequestRow(Long id, String time, String member, boolean named, String goods, String joined, long posts, long reports) {
     }
 
     record Requests(long total, List<RequestRow> rows) {
     }
 
-    record SellerRow(Long id, String member, String since, String how, long tokens, long refund) {
+    record SellerRow(Long id, String member, boolean named, String since, String how, long tokens, long refund) {
     }
 
     @Transactional(readOnly = true)
@@ -72,7 +72,7 @@ class SellerAdminView implements AdminTodoSource {
         var reports = counts(requests.countReports(ids));
         return new Requests(waiting.size() < MOST ? waiting.size() : requests.countWaiting(),
                 waiting.stream().map(row -> new RequestRow(row.userId(), displayTime.formatDayTime(row.appliedAt()),
-                        MemberDisplayNames.maskedNameOf(members, row.userId()), row.goods(), displayTime.formatDate(row.joinedAt()),
+                        names.shownNameOf(members, row.userId()), names.masks(members, row.userId()), row.goods(), displayTime.formatDate(row.joinedAt()),
                         posts.getOrDefault(row.userId(), 0L), reports.getOrDefault(row.userId(), 0L))).toList());
     }
 
@@ -95,7 +95,7 @@ class SellerAdminView implements AdminTodoSource {
                 .map(SellerRequest::getUserId).collect(Collectors.toSet());
         return found.map(seller -> {
             var tokens = left.getOrDefault(seller.userId(), TokenRefunds.Left.NONE);
-            return new SellerRow(seller.userId(), MemberDisplayNames.maskedNameOf(members, seller.userId()),
+            return new SellerRow(seller.userId(), names.shownNameOf(members, seller.userId()), names.masks(members, seller.userId()),
                     displayTime.formatDayTime(seller.since()), approved.contains(seller.userId()) ? "신청 승인" : "관리자가 넣음",
                     tokens.tokens(), tokens.won());
         });

@@ -155,6 +155,9 @@ class SellerWebTest extends TokenTestBase {
         long asking = member("slw-named", "이름볼회원");
         applied("slw-named", "키보드");
         assertThat(sendJson("POST", API + "/" + asking + "/personal", ADMIN, PASSWORD, "{}").body()).contains("이름볼회원");
+        // 연 회원은 1시간 동안 가리지 않고 버튼도 없음.
+        var html = adminPage();
+        assertThat(html).contains(">이름볼회원</span>").doesNotContain(API + "/" + asking + "/personal");
     }
 
     @Test
