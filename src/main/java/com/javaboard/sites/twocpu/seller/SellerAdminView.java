@@ -1,7 +1,6 @@
 package com.javaboard.sites.twocpu.seller;
 
 import com.javaboard.domain.member.UserGroup;
-import com.javaboard.dto.member.LogPersonal;
 import com.javaboard.security.menu.AdminMenuAccess;
 import com.javaboard.service.admin.dashboard.AdminTodo;
 import com.javaboard.service.admin.dashboard.AdminTodoSource;
@@ -19,10 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
-/** 관리자 "장터 판매자" 화면에 보이는 것과 대시보드의 할 일. 회원의 닉네임은 가리고 "개인정보 보기"로 엽니다. */
+/** 관리자 "장터 판매자" 화면에 보이는 것과 대시보드의 할 일. 판매자는 사업자라 닉네임을 가리지 않습니다. */
 @Component
 @Order(31)
 class SellerAdminView implements AdminTodoSource {
@@ -51,7 +49,8 @@ class SellerAdminView implements AdminTodoSource {
         this.menuAccess = menuAccess;
     }
 
-    record RequestRow(Long id, String time, String member, String goods, String joined, long posts, long reports) {
+    /** @param returning 전에 판매자였던 회원 */
+    record RequestRow(Long id, String time, String member, boolean returning, String goods, String joined, long posts, long reports) {
     }
 
     record Requests(long total, List<RequestRow> rows) {
@@ -72,7 +71,7 @@ class SellerAdminView implements AdminTodoSource {
         var reports = counts(requests.countReports(ids));
         return new Requests(waiting.size() < MOST ? waiting.size() : requests.countWaiting(),
                 waiting.stream().map(row -> new RequestRow(row.userId(), displayTime.formatDayTime(row.appliedAt()),
-                        MemberDisplayNames.maskedNameOf(members, row.userId()), row.goods(), displayTime.formatDate(row.joinedAt()),
+                        MemberDisplayNames.nameOf(members, row.userId()), row.status() == SellerRequest.Status.RETURNING, row.goods(), displayTime.formatDate(row.joinedAt()),
                         posts.getOrDefault(row.userId(), 0L), reports.getOrDefault(row.userId(), 0L))).toList());
     }
 
@@ -95,7 +94,7 @@ class SellerAdminView implements AdminTodoSource {
                 .map(SellerRequest::getUserId).collect(Collectors.toSet());
         return found.map(seller -> {
             var tokens = left.getOrDefault(seller.userId(), TokenRefunds.Left.NONE);
-            return new SellerRow(seller.userId(), MemberDisplayNames.maskedNameOf(members, seller.userId()),
+            return new SellerRow(seller.userId(), MemberDisplayNames.nameOf(members, seller.userId()),
                     displayTime.formatDayTime(seller.since()), approved.contains(seller.userId()) ? "신청 승인" : "관리자가 넣음",
                     tokens.tokens(), tokens.won());
         });
@@ -104,14 +103,6 @@ class SellerAdminView implements AdminTodoSource {
     @Transactional(readOnly = true)
     public boolean open() {
         return !sellers.groups().isEmpty();
-    }
-
-    /** 이 화면에 있는 회원(기다리는 신청이나 판매자)만. */
-    @Transactional(readOnly = true)
-    public Optional<LogPersonal> personal(long memberId) {
-        boolean here = requests.findById(memberId).filter(request -> request.getStatus() == SellerRequest.Status.WAITING).isPresent()
-                || sellers.anywhere(memberId);
-        return here ? Optional.of(LogPersonal.named(memberId, names.known(memberId), null)) : Optional.empty();
     }
 
     @Override

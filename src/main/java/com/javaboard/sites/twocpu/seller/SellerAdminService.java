@@ -63,7 +63,7 @@ public class SellerAdminService {
     }
 
     private SellerRequest waiting(Long memberId) {
-        return applying.locked(memberId).filter(request -> request.getStatus() == SellerRequest.Status.WAITING)
+        return applying.locked(memberId).filter(SellerRequest::isWaiting)
                 .orElseThrow(() -> new BusinessException(HttpStatus.CONFLICT, "이미 처리했거나 취소한 신청입니다."));
     }
 

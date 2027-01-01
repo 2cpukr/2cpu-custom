@@ -15,14 +15,15 @@ interface SellerRequestRepository extends JpaRepository<SellerRequest, Long> {
 
     /** 기다리는 신청. 그 사이 탈퇴했거나 막힌 회원의 것은 뺍니다. */
     String WAITING = " from SellerRequest r join User u on u.id = r.userId "
-            + "where r.status = com.javaboard.sites.twocpu.seller.SellerRequest.Status.WAITING "
+            + "where r.status in (com.javaboard.sites.twocpu.seller.SellerRequest.Status.WAITING, "
+            + "com.javaboard.sites.twocpu.seller.SellerRequest.Status.RETURNING) "
             + "and u.status = com.javaboard.domain.member.MemberStatus.ACTIVE";
 
     /** 기다리는 신청 하나와 그 회원이 가입한 때. */
-    record Waiting(Long userId, String goods, Instant appliedAt, Instant joinedAt) {
+    record Waiting(Long userId, String goods, SellerRequest.Status status, Instant appliedAt, Instant joinedAt) {
     }
 
-    @Query("select new com.javaboard.sites.twocpu.seller.SellerRequestRepository$Waiting(r.userId, r.goods, r.changedAt, u.createdAt)"
+    @Query("select new com.javaboard.sites.twocpu.seller.SellerRequestRepository$Waiting(r.userId, r.goods, r.status, r.changedAt, u.createdAt)"
             + WAITING + " order by r.changedAt desc, r.userId desc")
     List<Waiting> findWaiting(Limit most);
 

@@ -2,16 +2,11 @@ package com.javaboard.sites.twocpu.seller;
 
 import com.javaboard.controller.admin.AdminListPage;
 import com.javaboard.controller.admin.AdminPage;
-import com.javaboard.dto.member.LogPersonal;
 import com.javaboard.security.menu.AdminMenu;
-import com.javaboard.service.member.LogPersonalViewService;
 import org.springframework.http.MediaType;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 
 /** 관리자 "장터 판매자": 판매자 신청과 지금 판매자들. */
 @AdminMenu(value = SellerAdminView.MENU, label = "장터 판매자", group = "회원", order = 36,
@@ -20,11 +15,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 class SellerAdminController {
 
     private final SellerAdminView view;
-    private final LogPersonalViewService personal;
 
-    SellerAdminController(SellerAdminView view, LogPersonalViewService personal) {
+    SellerAdminController(SellerAdminView view) {
         this.view = view;
-        this.personal = personal;
     }
 
     @GetMapping(value = SellerAdminView.PATH, produces = MediaType.TEXT_HTML_VALUE)
@@ -34,12 +27,5 @@ class SellerAdminController {
         model.addAttribute("closed", view.open() ? null : SellerAdminView.NO_GROUP);
         model.addAttribute("listUrl", SellerAdminView.PATH);
         return "admin/twocpu/sellers";
-    }
-
-    /** 줄의 "개인정보 보기": 회원의 닉네임. 감사 로그에 남고 조회 한도에 셉니다. */
-    @PostMapping(value = "/api/admin/twocpu/sellers/{id}/personal", produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    LogPersonal personal(@PathVariable Long id) {
-        return personal.show(SellerAdminView.MENU, id, view::personal);
     }
 }
