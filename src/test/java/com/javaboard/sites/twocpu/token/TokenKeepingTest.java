@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,6 +21,8 @@ class TokenKeepingTest extends TokenTestBase {
     private TokenRetention retention;
     @Autowired
     private TokenMemberCleaner cleaner;
+    @Autowired
+    private TokenHolders holders;
 
     @BeforeAll
     void seed() {
@@ -57,6 +60,16 @@ class TokenKeepingTest extends TokenTestBase {
             return null;
         });
         assertThat(ledger.balance(member)).isEqualTo(50);
+    }
+
+    @Test
+    void whoStillHasTokensIsNotPurgedForNotComing() {
+        long holder = seller("tkk-holder", "토큰남은판매자");
+        long spent = seller("tkk-spent", "토큰다쓴판매자");
+        give(holder, 2);
+        give(spent, 1);
+        give(spent, -1);
+        assertThat(holders.kept(List.of(holder, spent), Instant.now())).containsExactly(holder);
     }
 
     @Test

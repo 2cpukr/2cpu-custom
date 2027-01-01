@@ -53,6 +53,11 @@ public final class LegacyClock {
         }
     }
 
+    /** 지금(저장 시간대). */
+    public LocalDateTime now() {
+        return LocalDateTime.now(storage);
+    }
+
     private LocalDateTime convert(LocalDateTime local) {
         return local.atZone(source).withZoneSameInstant(storage).toLocalDateTime();
     }
