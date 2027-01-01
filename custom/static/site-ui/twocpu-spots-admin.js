@@ -79,6 +79,7 @@
     window.adminDialogs.confirmEach({
         buttons: ".issue-tax",
         dialog: find("#tax-dialog"),
+        middle: true, // 홈택스에 옮겨 적는 동안 보는 창
         opening: async button => {
             const errors = find("#tax-errors");
             const parts = ["#tax-business", "#tax-email", "#tax-depositor", "#tax-amount"].map(find);
