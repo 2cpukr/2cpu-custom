@@ -9,11 +9,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * 들어온 돈을 신청에 잇고 토큰을 넣습니다. 금액과 이름이 같은 신청이 꼭 하나일 때만 저절로 넣고, 없거나 둘 이상이면 관리자가 고를
- * 때까지 남깁니다. 신청 하나에는 한 번만 들어갑니다(회원 행, 신청 행 순서로 잡음).
+ * 때까지 남깁니다. 같은 계좌로 받는 다른 신청({@link OtherDeposits}, 배너 광고)도 함께 견줍니다. 신청 하나에는 한 번만
+ * 들어갑니다(회원 행, 신청 행 순서로 잡음).
  */
 @Service
 class TokenDeposits {
@@ -23,14 +26,16 @@ class TokenDeposits {
     private final TokenLedger ledger;
     private final MemberLookup members;
     private final EntityManager entityManager;
+    private final List<OtherDeposits> others;
 
     TokenDeposits(TokenDepositRepository deposits, TokenOrderRepository orders, TokenLedger ledger, MemberLookup members,
-                  EntityManager entityManager) {
+                  EntityManager entityManager, List<OtherDeposits> others) {
         this.deposits = deposits;
         this.orders = orders;
         this.ledger = ledger;
         this.members = members;
         this.entityManager = entityManager;
+        this.others = others;
     }
 
     @Transactional(readOnly = true)
@@ -46,20 +51,26 @@ class TokenDeposits {
         }
         var name = depositor.length() > TokenDeposit.DEPOSITOR ? depositor.substring(0, TokenDeposit.DEPOSITOR) : depositor;
         var deposit = deposits.saveAndFlush(new TokenDeposit(externalId, name, amount, receivedAt));
-        match(name, amount).ifPresent(order -> {
-            if (pay(order, TokenOrder.Status.AUTO, order.getTokens(), order.getAmount(), false)) {
-                deposit.close(TokenDeposit.Status.USED);
-            }
-        });
+        var same = matches(name, amount);
+        if (same.size() == 1 && same.getFirst().getAsBoolean()) {
+            deposit.close(TokenDeposit.Status.USED);
+        }
     }
 
-    private Optional<TokenOrder> match(String depositor, long amount) {
+    /** 이름과 금액이 같은, 기한이 남은 신청마다 그것을 처리하는 일. */
+    private List<BooleanSupplier> matches(String depositor, long amount) {
         if (amount < 1 || amount > Integer.MAX_VALUE) {
-            return Optional.empty();
+            return List.of();
         }
-        var same = orders.findByStatusAndAmountAndExpiresAtAfter(TokenOrder.Status.WAITING, (int) amount, Instant.now()).stream()
-                .filter(order -> order.getUserId() != null && DepositorName.same(order.getDepositor(), depositor)).toList();
-        return same.size() == 1 ? Optional.of(same.getFirst()) : Optional.empty();
+        var found = new ArrayList<BooleanSupplier>();
+        orders.findByStatusAndAmountAndExpiresAtAfter(TokenOrder.Status.WAITING, (int) amount, Instant.now()).stream()
+                .filter(order -> order.getUserId() != null && DepositorName.same(order.getDepositor(), depositor))
+                .forEach(order -> found.add(() -> pay(order, TokenOrder.Status.AUTO, order.getTokens(), order.getAmount(), false)));
+        for (var other : others) {
+            other.waitingDeposits().stream().filter(order -> order.amount() == amount && DepositorName.same(order.depositor(), depositor))
+                    .forEach(order -> found.add(() -> other.deposited(order.id())));
+        }
+        return found;
     }
 
     /** 관리자가 고른 신청에 입금을 잇습니다. 이름과 금액이 달라도 되고, 기한이 지난 신청도 됩니다. */

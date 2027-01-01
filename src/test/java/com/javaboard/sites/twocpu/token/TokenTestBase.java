@@ -121,7 +121,7 @@ public abstract class TokenTestBase extends WebIntegrationTest {
         return orders.findFirstByUserIdAndStatusAndExpiresAtAfterOrderByIdDesc(member, TokenOrder.Status.WAITING, Instant.now()).orElseThrow();
     }
 
-    static String deposited(String id, String name, long amount) {
+    protected static String deposited(String id, String name, long amount) {
         return """
                 {"id":"evt_%s","type":"transaction.created","timestamp":"2026-12-31T04:00:00Z","data":{"id":"%s","bankAccount":{"id":"acc_1"},\
                 "depositorName":"%s","amount":%d,"status":"UNMATCHED","matchedInvoiceId":null,"receivedAt":"2026-12-31T13:00:00+09:00"}}"""
@@ -129,7 +129,7 @@ public abstract class TokenTestBase extends WebIntegrationTest {
     }
 
     /** 페이싱크가 보내는 그대로: 서명과 보낸 때를 붙여서. */
-    HttpResponse<String> hook(String body) throws Exception {
+    protected HttpResponse<String> hook(String body) throws Exception {
         return hook(body, Instant.now(), body);
     }
 

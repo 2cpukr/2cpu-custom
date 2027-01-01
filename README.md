@@ -1,6 +1,6 @@
 # 2cpu-custom
 
-2cpu 사이트 전용 저장소입니다. 코어인 [javaboard](https://github.com/2cpukr/javaboard)는 원본 그대로 두고(보안 패치 등 업데이트를 그대로 받음), 2cpu에만 필요한 화면(UX)·설정·새 기능(장터 토큰 등)·관리자 메뉴와 그 화면은 모두 여기에 둡니다. 실제 사이트는 두 저장소를 합쳐 한 jar로 빌드합니다. 코어를 고치는 것은 javaboard와 결별(fork)하는 것이라 하지 않습니다.
+2cpu 사이트 전용 저장소입니다. 코어인 [javaboard](https://github.com/2cpukr/javaboard)는 원본 그대로 두고(보안 패치 등 업데이트를 그대로 받음), 2cpu에만 필요한 화면(UX)·설정·새 기능(장터 토큰, 배너 광고 판매 등)·관리자 메뉴와 그 화면은 모두 여기에 둡니다. 실제 사이트는 두 저장소를 합쳐 한 jar로 빌드합니다. 코어를 고치는 것은 javaboard와 결별(fork)하는 것이라 하지 않습니다.
 
 다른 사이트도 이 저장소를 복사해 이름만 바꾸면 같은 방식으로 자기 사이트 저장소를 만들 수 있습니다. 자세한 규칙은 javaboard의 `DEVELOPMENT.md` "4. 내 사이트 관리 방법"에 있습니다.
 
@@ -14,21 +14,22 @@
 │   ├── application.yml       ← 2cpu 설정 값(javaboard application.yml 위에 얹힘, 비밀값 금지)
 │   ├── templates/            ← 바꿀 화면만 javaboard src/main/resources/templates 와 같은 경로로
 │   └── static/site-ui/       ← custom.css, 로고 등(주소 /site-ui/...)
-├── custom/templates/admin/twocpu/              ← 2cpu 관리자 메뉴의 화면(장터 판매자, 장터 토큰. javaboard에 없는 새 이름만)
+├── custom/templates/admin/twocpu/              ← 2cpu 관리자 메뉴의 화면(장터 판매자, 장터 토큰, 배너 판매. javaboard에 없는 새 이름만)
 ├── custom/templates/admin/site-brand.html      ← 관리자 화면 왼쪽 위·관리자 로그인 화면의 로고(javaboard AdminBrand)
-├── src/main/java/com/javaboard/sites/twocpu/   ← 새 기능·관리자 메뉴(@AdminMenu 컨트롤러)·확장(장터 판매자 seller/, 장터 토큰 token/, 옛 DB 변환기 legacy/)
+├── src/main/java/com/javaboard/sites/twocpu/   ← 새 기능·관리자 메뉴(@AdminMenu 컨트롤러)·확장(장터 판매자 seller/, 장터 토큰 token/, 배너 광고 판매 spot/, 옛 DB 변환기 legacy/)
 ├── src/main/resources/db/migration/            ← 2cpu 전용 마이그레이션 V1000__ 부터(필요할 때만)
 └── src/test/                                   ← 합친 화면 테스트(메모리 H2 DB)
 ```
 
 - 같은 경로의 화면 파일은 javaboard 기본 파일 대신 쓰이고, 없는 파일은 기본 파일을 씁니다. 관리자 화면은 바꿀 수 없습니다(넣어도 무시됨).
 - 화면·설정을 `src/main/resources/templates`, `static`, `application.yml`에 두면 빌드가 실패합니다. 꼭 `custom/`에 둡니다.
-- 관리자 메뉴: 컨트롤러에 `@AdminMenu`·`@AdminPage`를 붙이면 관리자 사이드바와 권한 설정에 메뉴가 생깁니다(지금은 "장터 판매자" `twocpu-sellers`, "장터 토큰" `twocpu-tokens`).
+- 관리자 메뉴: 컨트롤러에 `@AdminMenu`·`@AdminPage`를 붙이면 관리자 사이드바와 권한 설정에 메뉴가 생깁니다(지금은 "장터 판매자" `twocpu-sellers`, "장터 토큰" `twocpu-tokens`, "배너 판매" `twocpu-spots`).
 - 감사 로그: 사이트 화면의 관리자 변경은 `TWOCPU_` 작업 종류를 `AuditActionSource` 빈으로 더해 코어와 같은 감사 로그에 남깁니다(AGENTS.md, javaboard DEVELOPMENT.md "감사 로그 작업 종류").
 - 사이트 이름·메뉴·게시판처럼 관리자 화면에서 정하는 값은 DB에 있으므로 관리자 화면에서 바꿉니다.
 - 옛 2cpu.co.kr 데이터 옮기기: 변환기(`sites/twocpu/legacy`, 마이그레이션 V1000 옛 번호 표, V1003 옮긴 때)와 옛 글 주소 넘기기. 쓰는 법은 [MANUAL.md](MANUAL.md) "8".
 - 장터 토큰: 판매자가 계좌로 돈을 보내 사고 장터 글값을 포인트 대신 내는 것(`sites/twocpu/token`, 마이그레이션 V1001). 입금은 페이싱크 웹훅으로 저절로 처리하고, 쓰지 않으면 관리자가 확인합니다. 규칙과 켜는 법은 [MANUAL.md](MANUAL.md) "9".
 - 장터 판매자: 회원이 `/seller`에서 신청하면 관리자가 승인해 판매자 그룹에 넣는 것(`sites/twocpu/seller`, 마이그레이션 V1002). [MANUAL.md](MANUAL.md) "10".
+- 배너 광고 판매: 회원이 광고센터 `/spots`에서 배너 자리를 사고, 관리자가 승인하고, 입금되면 저절로 올라가는 것(`sites/twocpu/spot`, 마이그레이션 V1005). [MANUAL.md](MANUAL.md) "11".
 - 비밀값(DB 비밀번호, 키, 토큰)은 `.env`(git 제외)나 서버 환경변수에만 둡니다. 변수 이름은 javaboard의 `.env.bak`을 봅니다. 2cpu에만 있는 것은 `TWOCPU_PAYSYNC_WEBHOOK_SECRET`(MANUAL.md "9")과 `TWOCPU_LEGACY_...`(MANUAL.md "8")입니다.
 
 ## 2cpu 화면과 관리자 설정

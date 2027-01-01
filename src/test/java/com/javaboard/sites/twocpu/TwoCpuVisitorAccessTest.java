@@ -14,6 +14,7 @@ class TwoCpuVisitorAccessTest extends VisitorAccessTestSupport {
     protected List<String> alsoOpen() {
         return List.of("GET /bbs/board.php", // 옛 글 주소(legacy/LegacyUrlController)
                 "GET /seller", // 판매자 안내(seller/SellerController)
+                "GET /spots", // 광고센터의 "광고 사기"(spot/SpotController)
                 "POST /hooks/paysync"); // 입금 알림, 서명이 맞아야 받음(token/PaySyncController)
     }
 }

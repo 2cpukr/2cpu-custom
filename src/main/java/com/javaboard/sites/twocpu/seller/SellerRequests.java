@@ -1,8 +1,8 @@
 package com.javaboard.sites.twocpu.seller;
 
-import com.javaboard.exception.BusinessException;
 import com.javaboard.service.member.MemberLookup;
 import com.javaboard.service.settings.DisplayTime;
+import com.javaboard.sites.twocpu.WritingMembers;
 import com.javaboard.sites.twocpu.token.TokenSellers;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -20,18 +20,18 @@ public class SellerRequests {
     static final int AGAIN_DAYS = 30;
     static final Duration AGAIN = Duration.ofDays(AGAIN_DAYS);
 
-    /** 글을 쓸 수 있는 회원의 가장 낮은 레벨(이메일 인증을 기다리는 회원은 그 아래). */
-    private static final int LEAST_LEVEL = 2;
-
     private final SellerRequestRepository requests;
     private final TokenSellers sellers;
     private final MemberLookup members;
+    private final WritingMembers writing;
     private final DisplayTime displayTime;
 
-    SellerRequests(SellerRequestRepository requests, TokenSellers sellers, MemberLookup members, DisplayTime displayTime) {
+    SellerRequests(SellerRequestRepository requests, TokenSellers sellers, MemberLookup members, WritingMembers writing,
+                   DisplayTime displayTime) {
         this.requests = requests;
         this.sellers = sellers;
         this.members = members;
+        this.writing = writing;
         this.displayTime = displayTime;
     }
 
@@ -66,7 +66,7 @@ public class SellerRequests {
         }
         var request = requests.findById(memberId);
         var status = request.map(SellerRequest::getStatus).orElse(null);
-        if (status == SellerRequest.Status.REMOVED || !allowed(memberId)) {
+        if (status == SellerRequest.Status.REMOVED || !writing.has(memberId)) {
             return State.of(Step.NOT_ALLOWED);
         }
         if (status == SellerRequest.Status.WAITING) {
@@ -81,14 +81,6 @@ public class SellerRequests {
     /** "12-31". 지난해의 것은 해도 붙입니다. */
     private String day(Instant time) {
         return displayTime.formatDayTime(time).replaceFirst(" .*$", "");
-    }
-
-    private boolean allowed(Long memberId) {
-        try {
-            return members.require(memberId).getMemberLevel() >= LEAST_LEVEL;
-        } catch (BusinessException administrator) {
-            return false;
-        }
     }
 
     /** 신청할 수 없으면(두 번 누름, 그 사이 바뀜) 그대로 두고, 까닭은 안내 페이지가 보입니다({@link #of}). */

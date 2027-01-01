@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* 광고센터의 조각들(sites/twocpu/spot/SpotController). 광고 차단기가 가리지 않게 클래스에 ad, banner 같은 낱말을 쓰지 않음. */-->
+
+<!--/* 맨 위 상자: 이름과 두 화면. current는 sale이나 my. */-->
+<section th:fragment="head(current)" class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+    <h1 class="box-title spots-title border-b border-slate-100">광고센터</h1>
+    <nav class="spots-tabs" aria-label="광고센터">
+        <a id="spots-sale-link" th:href="@{/spots}" th:aria-current="${current == 'sale'} ? 'page'">광고 사기</a>
+        <a id="spots-my-link" th:href="@{/spots/my}" rel="nofollow" th:aria-current="${current == 'my'} ? 'page'">내 광고</a>
+    </nav>
+</section>
+
+<!--/* 자리 그림: 화면 틀에서 그 자리만 칠함(slot은 BannerSlot 이름). */-->
+<svg th:fragment="map(slot)" class="spot-map" viewBox="0 0 80 58" aria-hidden="true" th:attr="data-slot=${slot}">
+    <rect class="spot-map-page" x=".5" y=".5" width="79" height="57" rx="2"/>
+    <rect x="4" y="5" width="14" height="4" rx="1"/>
+    <rect th:each="line : ${#numbers.sequence(0, 6)}" th:with="y=${14 + line * 6}"
+          th:unless="${line < 2 and (slot == 'HOME_TOP' or slot == 'BOARD_TOP' or slot == 'ARTICLE_TOP') or line > 4 and slot == 'COMMENTS_BOTTOM' or line > 1 and line < 4 and slot == 'HOME_COLUMN'}"
+          x="4" th:attr="y=${y}" width="54" height="3" rx="1"/>
+    <rect x="61" y="14" width="15" th:attr="height=${slot == 'SIDEBAR_BOTTOM' ? 22 : 39}" rx="1"/>
+    <th:block th:switch="${slot}">
+        <rect th:case="'HEADER_LARGE'" class="spot-map-place" x="46" y="4" width="30" height="6" rx="1"/>
+        <rect th:case="'HEADER_SMALL'" class="spot-map-place" x="28" y="4" width="16" height="6" rx="1"/>
+        <rect th:case="'COMMENTS_BOTTOM'" class="spot-map-place" x="4" y="46" width="54" height="7" rx="1"/>
+        <rect th:case="'HOME_COLUMN'" class="spot-map-place" x="4" y="27" width="54" height="8" rx="1"/>
+        <rect th:case="'SIDEBAR_BOTTOM'" class="spot-map-place" x="61" y="40" width="15" height="13" rx="1"/>
+        <rect th:case="*" class="spot-map-place" x="4" y="14" width="54" height="7" rx="1"/>
+    </th:block>
+</svg>
+
+<!--/* 광고 그림. 크기 앞의 0은 코어의 배너처럼 광고 차단기가 크기로 가리지 않게. 그림이 지워졌으면 아무것도 없음. */-->
+<img th:fragment="picture(picture)" th:if="${picture.url() != null}" class="spot-picture" th:src="${picture.url()}" th:alt="${picture.alt()}"
+     th:width="|0${picture.width()}|" th:height="|0${picture.height()}|" loading="lazy">
+
+<!--/* 그림, 설명, 링크를 적는 칸(신청과 그림 바꾸기). key는 화면에서 하나뿐인 이름. 잘못은 스크립트가 data-error에 적음. */-->
+<th:block th:fragment="pictureFields(key, sizes, url, alt, link, maxBytes)">
+    <div class="spot-field">
+        <div class="token-ask">
+            <label th:for="|${key}-file|" class="text-sm font-medium text-slate-700">그림<span th:replace="~{fragments/form :: requiredMark}"></span></label>
+            <th:block th:replace="~{fragments/form :: pressNote(${key + '-note'}, '그림', ${sizes + ', ' + maxBytes / 1048576 + 'MB까지. PNG, JPEG, GIF, WebP.'}, 'sm:block')}"></th:block>
+        </div>
+        <div class="spot-upload">
+            <img class="spot-picture" data-preview th:src="${url}" alt="" th:hidden="${url == null}">
+            <label class="my-button rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"><span data-pick th:text="${url == null} ? '그림 고르기' : '바꾸기'">그림 고르기</span>
+                <input th:id="|${key}-file|" type="file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" class="sr-only" th:attr="aria-describedby=|${key}-note|"></label>
+        </div>
+        <p data-error="file" class="mt-1.5 text-sm text-rose-700" hidden></p>
+    </div>
+    <div class="spot-two">
+        <div class="spot-field">
+            <label th:for="|${key}-link|" class="text-sm font-medium text-slate-700">링크<span th:replace="~{fragments/form :: requiredMark}"></span></label>
+            <input th:id="|${key}-link|" name="linkUrl" type="url" inputmode="url" th:value="${link}" maxlength="490" aria-required="true" placeholder="https://"
+                   class="spot-box rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+            <p data-error="linkUrl" class="mt-1.5 text-sm text-rose-700" hidden></p>
+        </div>
+        <div class="spot-field">
+            <label th:for="|${key}-alt|" class="text-sm font-medium text-slate-700">그림 설명<span th:replace="~{fragments/form :: requiredMark}"></span></label>
+            <input th:id="|${key}-alt|" name="imageAlt" type="text" th:value="${alt}" maxlength="200" aria-required="true"
+                   class="spot-box rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+            <p data-error="imageAlt" class="mt-1.5 text-sm text-rose-700" hidden></p>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

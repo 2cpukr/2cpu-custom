@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/narrow :: layout(~{::title}, ~{::assets}, ~{::main})}">
+<head>
+    <title th:text="'배너 광고 신청 | ' + ${@generalSiteSettings.title()}">배너 광고 신청 | 2cpu</title>
+    <th:block th:fragment="assets">
+        <script defer th:src="@{/site-ui/twocpu-spots-form.js}"></script>
+        <script defer th:src="@{/site-ui/twocpu-spots.js}"></script>
+    </th:block>
+</head>
+<body>
+<!--/* 배너 광고 신청(SpotController.apply, 보내는 것은 SpotApiController.order): 광고 여러 개를 한 번에. 광고마다 #spot-one을 하나씩 만들고
+       한 번에 하나만 펼침(site-ui/twocpu-spots.js). */-->
+<main id="content" class="spots mx-auto w-full px-4 sm:px-6">
+    <section th:replace="~{spots/parts :: head('sale')}"></section>
+    <p th:if="${!allowed or sale.choices().isEmpty()}" class="spot-empty rounded-2xl bg-white text-sm text-slate-700 shadow-sm ring-1 ring-slate-200"
+       th:text="${allowed} ? '지금은 파는 자리가 없습니다.' : '이 계정으로는 신청할 수 없습니다.'">지금은 파는 자리가 없습니다.</p>
+    <form th:if="${allowed and !sale.choices().isEmpty()}" id="spot-form" th:action="@{/spots/apply}" method="post" enctype="multipart/form-data" novalidate
+          class="spot-apply rounded-2xl bg-white shadow-sm ring-1 ring-slate-200"
+          th:attr="data-first=${sale.first()},data-last=${sale.last()},data-most=${sale.most()},data-max-bytes=${sale.maxBytes()},data-done=@{/spots/my}">
+        <h2 class="box-title">배너 광고 신청</h2>
+        <div id="spot-list" class="spot-list"></div>
+        <i th:each="start : ${sale.starts()}" hidden class="spot-start"
+           th:attr="data-spot=${start.spotId()},data-first=${start.first()},data-again=${start.again()},data-url=${start.imageUrl()},data-alt=${start.imageAlt()},data-link=${start.linkUrl()}"></i>
+        <div><button id="spot-add" type="button" class="my-button rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">+ 광고 더하기</button></div>
+        <div class="spot-two">
+            <div class="spot-field">
+                <div class="token-ask">
+                    <label for="depositor" class="text-sm font-medium text-slate-700">입금자 이름<span th:replace="~{fragments/form :: requiredMark}"></span></label>
+                </div>
+                <input id="depositor" name="depositor" type="text" autocomplete="name" maxlength="40" aria-required="true"
+                       class="spot-box rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                <p data-error="depositor" class="mt-1.5 text-sm text-rose-700" hidden></p>
+            </div>
+            <label class="spot-check text-sm text-slate-900"><input id="spot-tax" type="checkbox" name="tax" value="true"> 세금계산서 받기</label>
+        </div>
+        <div id="spot-tax-to" class="spot-two" hidden>
+            <div class="spot-field">
+                <label for="businessNo" class="text-sm font-medium text-slate-700">사업자등록번호<span th:replace="~{fragments/form :: requiredMark}"></span></label>
+                <input id="businessNo" name="businessNo" type="text" inputmode="numeric" maxlength="14" placeholder="000-00-00000" aria-required="true"
+                       class="spot-box rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                <p data-error="businessNoGiven" class="mt-1.5 text-sm text-rose-700" hidden></p>
+            </div>
+            <div class="spot-field">
+                <label for="taxEmail" class="text-sm font-medium text-slate-700">받을 이메일<span th:replace="~{fragments/form :: requiredMark}"></span></label>
+                <input id="taxEmail" name="taxEmail" type="email" autocomplete="email" maxlength="120" aria-required="true"
+                       class="spot-box rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                <p data-error="taxEmail taxEmailGiven" class="mt-1.5 text-sm text-rose-700" hidden></p>
+            </div>
+        </div>
+        <p class="spot-total"><span id="spot-count">광고 2개</span><b id="spot-total">230,000원</b></p>
+        <p data-error="" role="alert" class="text-right text-sm text-rose-700" hidden></p>
+        <div class="spot-end">
+            <a th:href="@{/spots}" class="my-button rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">취소</a>
+            <button type="submit" class="my-button rounded-lg border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 hover:bg-slate-50">신청하기</button>
+        </div>
+        <p class="spot-after text-sm text-slate-500">승인된 뒤에 입금합니다.</p>
+
+        <template id="spot-one">
+            <section class="spot-one" aria-label="광고">
+                <div class="spot-line">
+                    <span class="spot-line-picture"><img class="spot-picture" data-thumb alt="" hidden></span>
+                    <span class="spot-name"><b data-line-name>머리글 큰 배너</b><small data-line-period>01-04 ~ 01-10, 1주</small></span>
+                    <b class="spot-won" data-line-won>70,000원</b>
+                    <span class="spot-end">
+                        <button type="button" data-open class="my-button rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">수정</button>
+                        <button type="button" data-remove class="my-button rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">빼기</button>
+                    </span>
+                </div>
+                <div class="spot-fields">
+                    <div class="spot-two">
+                        <div>
+                            <label class="spot-field block text-sm font-medium text-slate-700">자리
+                                <select name="spotId" class="spot-box rounded-lg border border-slate-300 bg-white font-normal text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                                    <option th:each="choice : ${sale.choices()}" th:value="${choice.id()}"
+                                            th:attr="data-name=${choice.name()},data-won=${choice.won()},data-width=${choice.width()},data-height=${choice.height()},data-sizes=${choice.sizes()},data-full=${choice.full()}"
+                                            th:text="|${choice.name()}  1주 ${#numbers.formatInteger(choice.won(), 1, 'COMMA')}원|">게시판 목록 맨 위 1주 80,000원</option>
+                                </select>
+                            </label>
+                            <p data-error="spotId" class="mt-1.5 text-sm text-rose-700" hidden></p>
+                            <fieldset class="spot-weeks">
+                                <legend class="text-sm font-medium text-slate-700">기간</legend>
+                                <label th:each="weeks : ${ {1, 2, 4} }"><input type="radio" class="sr-only" data-weeks th:value="${weeks}" th:checked="${weeks == 1}"><span th:text="|${weeks}주|">1주</span></label>
+                            </fieldset>
+                            <p class="spot-period" data-period aria-live="polite">01-04(월) ~ 01-17(일)</p>
+                            <p data-error="startsOn weeks" class="mt-1.5 text-sm text-rose-700" hidden></p>
+                            <p class="spot-wide text-sm text-slate-500">줄이 그어진 날은 자리가 찼습니다.</p>
+                        </div>
+                        <div class="spot-calendar" role="group" aria-label="시작하는 날">
+                            <div class="spot-month"><b data-month aria-live="polite">2027년 1월</b>
+                                <span><button type="button" data-turn="-1" aria-label="지난달">‹</button><button type="button" data-turn="1" aria-label="다음 달">›</button></span></div>
+                            <div class="spot-days" data-days></div>
+                        </div>
+                    </div>
+                    <th:block th:replace="~{spots/parts :: pictureFields('spot', '크기', null, null, null, ${sale.maxBytes()})}"></th:block>
+                    <div class="spot-end"><button type="button" data-remove class="my-button rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">빼기</button></div>
+                </div>
+            </section>
+        </template>
+    </form>
+</main>
+</body>
+</html>

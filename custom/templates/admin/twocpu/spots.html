@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::assets}, ~{::main}, 'twocpu-spots')}">
+<head>
+    <title th:text="'배너 판매 | ' + ${@generalSiteSettings.title()}">배너 판매 | 2cpu</title>
+    <th:block th:fragment="assets">
+        <script defer th:src="@{/site-ui/twocpu-spots-admin.js}"></script>
+        <script defer th:src="@{/admin/common-ui/personal-info.js}"></script>
+    </th:block>
+</head>
+<body>
+<!--/* 배너 판매(sites/twocpu/spot/SpotAdminController). 버튼은 site-ui/twocpu-spots-admin.js. */-->
+<main id="content" class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+    <div class="admin-page space-y-6">
+        <header class="admin-head">
+            <h1 class="admin-title">배너 판매</h1>
+            <button th:replace="~{admin/setting-rows :: ask('배너 판매')}"></button>
+            <div class="admin-head-tools">
+                <button data-manage type="button" id="open-place"
+                        class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">자리 더하기</button>
+            </div>
+            <p class="admin-head-note">회원이 <a th:href="@{/spots}" class="font-medium text-indigo-600 hover:underline">광고센터</a>에서 신청하면 여기에서 승인합니다. 입금이 확인되면 배너가 저절로 올라가고 끝나는 날에 내려갑니다. 환불할 돈을 보내는 일과 세금계산서 발행은 직접 해 주세요.</p>
+        </header>
+        <p th:unless="${account}" class="break-keep text-sm text-amber-800">사이트 설정의 장터 토큰에 입금 받을 계좌를 적으면 광고를 팔 수 있습니다.</p>
+
+        <section class="admin-card" aria-labelledby="reviews-title">
+            <div class="border-b border-slate-200 px-5 py-4">
+                <h2 id="reviews-title" class="text-base font-semibold text-slate-900" th:text="|확인할 광고 ${reviews.total()}건|">확인할 광고 1건</h2>
+            </div>
+            <p th:if="${reviews.rows().isEmpty()}" class="px-4 py-8 text-center text-sm text-slate-500">확인할 광고가 없습니다.</p>
+            <ul class="divide-y divide-slate-100">
+                <li th:each="row : ${reviews.rows()}" class="review-row flex flex-wrap items-center gap-4 px-5 py-4" th:with="said=|${row.name()} ${row.alt()}|">
+                    <img class="block h-auto max-w-full" th:src="${row.imageUrl()}" th:alt="${row.alt()}" th:width="|0${row.width()}|" th:height="|0${row.height()}|" loading="lazy">
+                    <div class="min-w-0 space-y-2 text-sm text-slate-700">
+                        <p><strong class="font-semibold text-slate-900" th:text="${row.name()}">게시판 목록 맨 위</strong> <span th:text="${row.period()} + ', ' + (${row.change()} ? '그림 바꾸기' : ${#numbers.formatInteger(row.won(), 1, 'COMMA')} + '원')">01-04 ~ 01-17, 160,000원</span></p>
+                        <p class="break-all"><span th:text="${row.alt()}">서버나라</span> <a th:href="${row.link()}" th:text="${row.link()}" target="_blank" rel="nofollow noopener noreferrer" class="font-medium text-indigo-600 hover:underline">https://server-nara.example</a></p>
+                        <p class="flex gap-2">
+                            <button data-manage type="button" class="approve-item rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
+                                    th:attr="data-id=${row.id()},data-change=${row.change()},data-said=${said}">승인</button>
+                            <button data-manage type="button" class="refuse-item rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                                    th:attr="data-id=${row.id()},data-change=${row.change()},data-said=${said}">거절</button>
+                        </p>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <section class="admin-card" aria-labelledby="orders-title">
+            <div class="border-b border-slate-200 px-5 py-4">
+                <h2 id="orders-title" class="text-base font-semibold text-slate-900">신청과 내역</h2>
+            </div>
+            <div class="overflow-x-auto" tabindex="0" role="region" aria-label="신청과 내역 표">
+                <table class="admin-table">
+                    <thead class="admin-table-head">
+                    <tr>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">회원</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">자리</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">기간</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">금액</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">상태</th>
+                        <th scope="col" class="px-4 py-3"><span class="sr-only">광고에 할 일</span></th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">세금계산서</th>
+                        <th scope="col" class="px-4 py-3"><span class="sr-only">신청에 할 일</span></th>
+                    </tr>
+                    </thead>
+                    <tbody th:each="row : ${rows.content}" class="order-rows border-t border-slate-100" data-personal-row>
+                    <tr th:each="item, at : ${row.items()}">
+                        <td th:if="${at.first}" th:rowspan="${at.size}" class="whitespace-nowrap px-4 py-3 align-top text-slate-700">
+                            <span data-personal="nickname" th:text="${row.member()} ?: '지워진 회원'">회원</span>
+                            <th:block th:if="${row.member() != null}"><button th:replace="~{admin/personal-info :: reveal(@{'/api/admin/twocpu/spots/orders/' + ${row.id()} + '/personal'})}"></button></th:block>
+                        </td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${item.name()}">머리글 큰 배너</td>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${item.period()}">01-04 ~ 01-10</td>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="|${#numbers.formatInteger(item.won(), 1, 'COMMA')}원|">70,000원</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${item.state()} + (${item.state() == '내림' and item.refund() > 0} ? ', ' + ${#numbers.formatInteger(item.refund(), 1, 'COMMA')} + '원 환불' : '')">게시 중</td>
+                        <td class="whitespace-nowrap px-4 py-3">
+                            <button th:if="${item.live()}" data-manage type="button" class="stop-item admin-row-button"
+                                    th:attr="data-id=${item.id()},data-said=|${item.name()} ${item.period()}|,data-refund=${#numbers.formatInteger(item.refund(), 1, 'COMMA')}">내리기</button>
+                        </td>
+                        <td th:if="${at.first}" th:rowspan="${at.size}" class="whitespace-nowrap px-4 py-3 align-top text-slate-700" th:text="${row.tax()}">발행할 것</td>
+                        <td th:if="${at.first}" th:rowspan="${at.size}" class="whitespace-nowrap px-4 py-3 text-right align-top">
+                            <button th:if="${row.payable()}" data-manage type="button" class="confirm-order admin-row-button"
+                                    th:attr="data-id=${row.id()},data-said=|${row.depositor()} ${#numbers.formatInteger(row.amount(), 1, 'COMMA')}원|">입금 확인</button>
+                            <button th:if="${row.taxDue()}" data-manage type="button" class="issue-tax admin-row-button" th:attr="data-id=${row.id()}">발행하기</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                    <tbody th:if="${rows.content.isEmpty()}">
+                    <tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">신청이 없습니다.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${nav.total > 1}" class="border-t border-slate-200 px-5 py-4">
+                <nav th:replace="~{admin/pagination :: pagination(${nav}, ${listUrl})}"></nav>
+            </div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="places-title">
+            <div class="border-b border-slate-200 px-5 py-4">
+                <h2 id="places-title" class="text-base font-semibold text-slate-900">파는 자리</h2>
+            </div>
+            <div class="overflow-x-auto" tabindex="0" role="region" aria-label="파는 자리 표">
+                <table class="admin-table">
+                    <thead class="admin-table-head">
+                    <tr>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">자리</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">배너 그룹</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">1주 값</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">광고 수</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">4주에 찬 칸</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">판매</th>
+                        <th scope="col" class="px-4 py-3"><span class="sr-only">할 일</span></th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                    <tr th:each="place : ${places}" class="place-row hover:bg-slate-50/60">
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${place.name()}">머리글 큰 배너</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${place.group()}">머리글 큰</td>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="|${#numbers.formatInteger(place.won(), 1, 'COMMA')}원|">70,000원</td>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="|${place.seats()}개까지|">4개까지</td>
+                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="|${place.taken()} / ${place.room()}|">7 / 16</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${place.state()}">파는 중</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                            <button data-manage type="button" class="edit-place admin-row-button"
+                                    th:attr="data-id=${place.id()},data-group=${place.groupId()},data-name=${place.name()},data-width=${place.width()},data-height=${place.height()},data-won=${place.won()},data-seats=${place.seats()},data-open=${place.open()}">수정</button>
+                        </td>
+                    </tr>
+                    <tr th:if="${places.isEmpty()}">
+                        <td colspan="7" class="px-4 py-8 text-center text-slate-500">"자리 더하기"로 팔 자리를 정하세요.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <dialog id="place-dialog" aria-labelledby="place-title" class="w-full max-w-lg admin-dialog">
+        <form id="place-form" method="dialog" novalidate class="p-6">
+            <h2 id="place-title" class="text-lg font-semibold text-slate-900">자리 더하기</h2>
+            <div th:replace="~{admin/dialogs :: errors('place-errors')}"></div>
+            <div class="opt-card mt-4">
+                <div class="opt-row">
+                    <div class="opt-name"><label for="place-group">배너 그룹<span th:replace="~{fragments/form :: requiredMark}"></span></label></div>
+                    <select id="place-group" name="groupId" required class="admin-input">
+                        <option value="">고르세요</option>
+                        <option th:each="group : ${groups}" th:value="${group.id()}" th:attr="data-name=${group.slot()},data-width=${group.width()},data-height=${group.height()}" th:text="${group.name()}">머리글 큰</option>
+                    </select>
+                </div>
+                <div class="opt-row">
+                    <div class="opt-name"><label for="place-name">자리 이름<span th:replace="~{fragments/form :: requiredMark}"></span></label></div>
+                    <input id="place-name" name="name" type="text" required maxlength="50" autocomplete="off" class="admin-input">
+                </div>
+                <div class="opt-row">
+                    <div class="opt-name"><label for="place-width">그림 너비<span th:replace="~{fragments/form :: requiredMark}"></span></label></div>
+                    <div class="opt-number"><input id="place-width" name="width" type="number" required min="1" max="4000"><span>px</span></div>
+                </div>
+                <div class="opt-row">
+                    <div class="opt-name"><label for="place-height">그림 높이<span th:replace="~{fragments/form :: requiredMark}"></span></label></div>
+                    <div class="opt-number"><input id="place-height" name="height" type="number" required min="1" max="4000"><span>px</span></div>
+                </div>
+                <div class="opt-row">
+                    <div class="opt-name"><label for="place-won">1주 값(부가세 포함)<span th:replace="~{fragments/form :: requiredMark}"></span></label></div>
+                    <div class="opt-number"><input id="place-won" name="weekWon" type="number" required min="1" max="10000000"><span>원</span></div>
+                </div>
+                <div class="opt-row">
+                    <div class="opt-name"><label for="place-seats">번갈아 나올 광고<span th:replace="~{fragments/form :: requiredMark}"></span></label></div>
+                    <div class="opt-number"><input id="place-seats" name="seats" type="number" required min="1" max="20"><span>개까지</span></div>
+                </div>
+                <div th:replace="~{admin/setting-rows :: choice('open', '판매', ${ {'true': '팔기', 'false': '안 팔기'} }, 'true', null, null, null)}"></div>
+            </div>
+            <div th:replace="~{admin/dialogs :: requiredActions('place-submit', '저장')}"></div>
+        </form>
+    </dialog>
+
+    <dialog id="refuse-dialog" aria-labelledby="refuse-title" class="w-full max-w-md admin-dialog">
+        <form id="refuse-form" method="dialog" novalidate class="p-6">
+            <h2 id="refuse-title" class="text-lg font-semibold text-slate-900">거절</h2>
+            <p class="mt-2 break-keep text-sm text-slate-600"><strong id="refuse-said" class="break-all text-slate-900">광고</strong> 까닭은 회원에게 쪽지로 갑니다.</p>
+            <div th:replace="~{admin/dialogs :: errors('refuse-errors')}"></div>
+            <div class="opt-card mt-4">
+                <div class="opt-row">
+                    <div class="opt-name"><label for="refuse-reason">까닭<span th:replace="~{fragments/form :: requiredMark}"></span></label></div>
+                    <input id="refuse-reason" name="reason" type="text" required maxlength="200" autocomplete="off" class="admin-input">
+                </div>
+            </div>
+            <div th:replace="~{admin/dialogs :: requiredActions('refuse-submit', '거절')}"></div>
+        </form>
+    </dialog>
+
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title" class="w-full max-w-md admin-dialog">
+        <div class="p-6">
+            <h2 id="confirm-title" class="text-lg font-semibold text-slate-900">입금 확인</h2>
+            <p class="mt-2 break-keep text-sm text-slate-600">통장에 <strong id="confirm-said" class="break-all text-slate-900">이름 금액</strong>이 들어왔나요? 확인하면 배너가 시작하는 날에 나가고 회원에게 쪽지가 갑니다.</p>
+            <div th:replace="~{admin/dialogs :: errors('confirm-errors')}"></div>
+            <div th:replace="~{admin/dialogs :: confirmActions('confirm-submit', '입금 확인')}"></div>
+        </div>
+    </dialog>
+
+    <dialog id="stop-dialog" aria-labelledby="stop-title" class="w-full max-w-md admin-dialog">
+        <div class="p-6">
+            <h2 id="stop-title" class="text-lg font-semibold text-slate-900">광고 내리기</h2>
+            <p class="mt-2 break-keep text-sm text-slate-600"><strong id="stop-said" class="break-all text-slate-900">광고</strong> 광고를 지금 내립니다. 다시 올릴 수 없고, 회원에게 쪽지가 갑니다.</p>
+            <p class="mt-2 break-keep text-sm text-slate-600">돌려줄 돈은 <strong id="stop-refund" class="text-slate-900">0</strong>원입니다. 직접 보내 주세요.</p>
+            <div th:replace="~{admin/dialogs :: errors('stop-errors')}"></div>
+            <div th:replace="~{admin/dialogs :: confirmActions('stop-submit', '내리기')}"></div>
+        </div>
+    </dialog>
+
+    <dialog id="tax-dialog" aria-labelledby="tax-title" class="w-full max-w-md admin-dialog">
+        <div class="p-6">
+            <h2 id="tax-title" class="text-lg font-semibold text-slate-900">세금계산서</h2>
+            <p class="mt-2 break-keep text-sm text-slate-600">홈택스에서 아래로 발행한 뒤 "발행함"을 누르세요.</p>
+            <div class="opt-card mt-4">
+                <div class="opt-row"><div class="opt-name">사업자등록번호</div><span id="tax-business" class="text-sm text-slate-900"></span></div>
+                <div class="opt-row"><div class="opt-name">받을 이메일</div><span id="tax-email" class="break-all text-sm text-slate-900"></span></div>
+                <div class="opt-row"><div class="opt-name">입금자 이름</div><span id="tax-depositor" class="break-all text-sm text-slate-900"></span></div>
+                <div class="opt-row"><div class="opt-name">합계(부가세 포함)</div><span id="tax-amount" class="text-sm text-slate-900"></span></div>
+            </div>
+            <div th:replace="~{admin/dialogs :: errors('tax-errors')}"></div>
+            <div th:replace="~{admin/dialogs :: confirmActions('tax-submit', '발행함')}"></div>
+        </div>
+    </dialog>
+</main>
+</body>
+</html>

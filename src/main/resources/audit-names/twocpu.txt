@@ -10,10 +10,22 @@ TWOCPU_SELLER_APPROVE = 장터 판매자 신청 승인
 TWOCPU_SELLER_REFUSE = 장터 판매자 신청 거절
 TWOCPU_SELLER_ADD = 장터 판매자 넣기
 TWOCPU_SELLER_REMOVE = 장터 판매자 빼기
+TWOCPU_SPOT_APPROVE = 배너 광고 승인
+TWOCPU_SPOT_REFUSE = 배너 광고 거절
+TWOCPU_SPOT_PICTURE_APPROVE = 배너 광고 바꿀 그림 승인
+TWOCPU_SPOT_PICTURE_REFUSE = 배너 광고 바꿀 그림 거절
+TWOCPU_SPOT_STOP = 배너 광고 내리기
+TWOCPU_SPOT_CONFIRM = 배너 광고 입금 확인
+TWOCPU_SPOT_TAX = 배너 광고 세금계산서 발행함
+TWOCPU_SPOT_PLACE_ADD = 배너 판매 자리 더하기
+TWOCPU_SPOT_PLACE_CHANGE = 배너 판매 자리 수정
 TWOCPU_LEGACY_IMPORT = 옛 2cpu 자료 옮기기
 
 [targets]
 TWOCPU_TOKEN_ORDER = 장터 토큰 신청
 TWOCPU_TOKEN_DEPOSIT = 장터 토큰 입금
+TWOCPU_SPOT = 배너 판매 자리
+TWOCPU_SPOT_ORDER = 배너 광고 신청
+TWOCPU_SPOT_ITEM = 배너 광고
 TWOCPU_TOKEN_TOP = 장터 광고
 TWOCPU_LEGACY = 옛 2cpu 자료
