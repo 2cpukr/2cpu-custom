@@ -5,33 +5,18 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 토큰과 다른 것({@link OtherDeposits})이 함께 쓰는 입금 계좌. 설정은 "장터 토큰"의 계좌와 입금을 기다리는 날입니다. */
+/** 은행의 입금 알림(페이싱크). 토큰이 아닌 것({@link OtherDeposits})도 이 알림으로 입금을 확인합니다. */
 @Component
-public class SharedAccount {
+public class BankAlerts {
 
     private static final int MOST = 100;
 
-    private final TokenSettings settings;
     private final TokenDepositRepository deposits;
     private final PaySync paySync;
 
-    SharedAccount(TokenSettings settings, TokenDepositRepository deposits, PaySync paySync) {
-        this.settings = settings;
+    BankAlerts(TokenDepositRepository deposits, PaySync paySync) {
         this.deposits = deposits;
         this.paySync = paySync;
-    }
-
-    /** 계좌를 적어 두어 팔 수 있는지. */
-    public boolean open() {
-        return settings.selling();
-    }
-
-    public String account() {
-        return settings.account();
-    }
-
-    public int waitingDays() {
-        return settings.waitingDays();
     }
 
     /** 입금 알림을 받아 저절로 처리하는지. */

@@ -37,7 +37,6 @@ class SpotAdminController {
         model.addAttribute("reviews", view.reviews());
         model.addAttribute("places", places.rows());
         model.addAttribute("groups", places.groups());
-        model.addAttribute("account", places.account());
         model.addAttribute("listUrl", SpotAdminView.PATH);
         return "admin/twocpu/spots";
     }

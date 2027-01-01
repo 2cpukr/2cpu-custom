@@ -3,7 +3,6 @@ package com.javaboard.sites.twocpu.spot;
 import com.javaboard.domain.banner.BannerSlot;
 import com.javaboard.service.banner.BannerGroupAdminService;
 import com.javaboard.service.banner.BannerSlotSettings;
-import com.javaboard.sites.twocpu.token.SharedAccount;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,14 +21,14 @@ class SpotAdminPlaces {
     private final SpotSeats seats;
     private final BannerGroupAdminService groups;
     private final BannerSlotSettings slots;
-    private final SharedAccount account;
+    private final SpotSettings settings;
 
-    SpotAdminPlaces(SpotPlaces places, SpotSeats seats, BannerGroupAdminService groups, BannerSlotSettings slots, SharedAccount account) {
+    SpotAdminPlaces(SpotPlaces places, SpotSeats seats, BannerGroupAdminService groups, BannerSlotSettings slots, SpotSettings settings) {
         this.places = places;
         this.seats = seats;
         this.groups = groups;
         this.slots = slots;
-        this.account = account;
+        this.settings = settings;
     }
 
     record PlaceRow(Long id, Long groupId, String name, String group, int width, int height, int won, int seats, long taken, int room,
@@ -55,6 +54,9 @@ class SpotAdminPlaces {
         if (!place.selling()) {
             return place.stopped();
         }
+        if (!settings.selling()) {
+            return "입금 계좌 없음";
+        }
         return place.slot() != null && place.spot().getSeats() > 1 && slots.fixed().contains(place.slot()) ? "파는 중 (첫 배너만 나오는 위치)" : "파는 중";
     }
 
@@ -67,9 +69,5 @@ class SpotAdminPlaces {
             return new GroupChoice(group.id(), group.name(), slot.map(BannerSlot::label).orElse(group.name()),
                     known ? Integer.parseInt(size.group(1)) : 728, known ? Integer.parseInt(size.group(2)) : 90);
         }).toList();
-    }
-
-    public boolean account() {
-        return account.open();
     }
 }

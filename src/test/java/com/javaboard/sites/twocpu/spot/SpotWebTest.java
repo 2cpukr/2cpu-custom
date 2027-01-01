@@ -1,6 +1,5 @@
 package com.javaboard.sites.twocpu.spot;
 
-import com.javaboard.sites.twocpu.token.TokenSettings;
 import com.javaboard.support.TestPictures;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -16,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class SpotWebTest extends SpotTestBase {
 
-    private static final String ACCOUNT = "국민은행 000000-00-000000 투씨피유";
+    private static final String ACCOUNT = "국민은행 000000-00-000000 배너";
 
     private long group;
     private long top;
@@ -29,7 +28,8 @@ class SpotWebTest extends SpotTestBase {
 
     @BeforeAll
     void seed() throws Exception {
-        market("spw");
+        market("spw"); // 장터 토큰의 계좌는 따로
+        siteSettings().put(SpotSettings.ACCOUNT_KEY, ACCOUNT);
         menuAdmin(admin(), PASSWORD);
         group = group("spw_top", "HOME_TOP");
         top = spot(group, "첫 화면 위", 70000, 2);
@@ -209,13 +209,13 @@ class SpotWebTest extends SpotTestBase {
     void nothingIsSoldWithoutAnAccount() throws Exception {
         member("spw-none", "계좌없는날");
         var client = signedIn("spw-none");
-        siteSettings().put(TokenSettings.ACCOUNT_KEY, "");
+        siteSettings().put(SpotSettings.ACCOUNT_KEY, "");
         try {
             assertThat(page(client, "/spots")).doesNotContain("70,000원");
             assertThat(apply(client, "이름", 70000, Map.of(), Ad.of(top, day(80), 1, "못 삼")).statusCode()).isEqualTo(409);
-            assertThat(adminPage()).contains("계좌를 적으면 광고를 팔 수 있습니다.");
+            assertThat(adminPage()).contains("입금 계좌 없음");
         } finally {
-            siteSettings().put(TokenSettings.ACCOUNT_KEY, ACCOUNT);
+            siteSettings().put(SpotSettings.ACCOUNT_KEY, ACCOUNT);
         }
     }
 }

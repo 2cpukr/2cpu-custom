@@ -5,7 +5,7 @@ import com.javaboard.dto.board.ArticleSearch;
 import com.javaboard.dto.common.PageNavigation;
 import com.javaboard.security.DatabaseUserPrincipal;
 import com.javaboard.security.SitePublicPages;
-import com.javaboard.sites.twocpu.token.SharedAccount;
+import com.javaboard.sites.twocpu.token.BankAlerts;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,13 +29,13 @@ public class SpotController implements SitePublicPages {
     private final SpotSale sale;
     private final SpotOrders orders;
     private final MySpots mySpots;
-    private final SharedAccount account;
+    private final BankAlerts alerts;
 
-    SpotController(SpotSale sale, SpotOrders orders, MySpots mySpots, SharedAccount account) {
+    SpotController(SpotSale sale, SpotOrders orders, MySpots mySpots, BankAlerts alerts) {
         this.sale = sale;
         this.orders = orders;
         this.mySpots = mySpots;
-        this.account = account;
+        this.alerts = alerts;
     }
 
     @Override
@@ -67,7 +67,7 @@ public class SpotController implements SitePublicPages {
         var mine = mySpots.of(principal.getUserId(), page);
         model.addAttribute("mine", mine);
         model.addAttribute("maxBytes", sale.maxBytes());
-        model.addAttribute("automatic", account.automatic());
+        model.addAttribute("automatic", alerts.automatic());
         model.addAttribute("nav", PageNavigation.of(mine.getNumber() + 1, mine.getTotalPages()));
         model.addAttribute("noSearch", ArticleSearch.NONE);
         return "spots/my";

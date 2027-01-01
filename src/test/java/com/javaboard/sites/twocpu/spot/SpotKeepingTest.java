@@ -37,7 +37,7 @@ class SpotKeepingTest extends SpotTestBase {
 
     @BeforeAll
     void seed() throws Exception {
-        market("spk");
+        siteSettings().put(SpotSettings.ACCOUNT_KEY, "국민은행 000000-00-000000 배너");
         menuAdmin(admin(), PASSWORD);
         spot = spot(group("spk_rail", "COMMENTS_BOTTOM"), "보관 시험 자리", 10000, 2);
     }
