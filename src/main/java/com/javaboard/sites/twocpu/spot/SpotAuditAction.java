@@ -15,6 +15,7 @@ public enum SpotAuditAction implements AuditActionType {
     TWOCPU_SPOT_PICTURE_APPROVE("/items/{id}/picture/approve", "TWOCPU_SPOT_ITEM"),
     TWOCPU_SPOT_PICTURE_REFUSE("/items/{id}/picture/refuse", "TWOCPU_SPOT_ITEM"),
     TWOCPU_SPOT_STOP("/items/{id}/stop", "TWOCPU_SPOT_ITEM"),
+    TWOCPU_SPOT_REFUND("/items/{id}/refund", "TWOCPU_SPOT_ITEM"),
     TWOCPU_SPOT_CONFIRM("/orders/{id}/confirm", "TWOCPU_SPOT_ORDER"),
     TWOCPU_SPOT_TAX("/orders/{id}/tax", "TWOCPU_SPOT_ORDER"),
     TWOCPU_SPOT_PLACE_ADD("/places", "TWOCPU_SPOT"),

@@ -57,7 +57,7 @@ public class SpotPayments implements OtherDeposits {
             throw new BusinessException(HttpStatus.CONFLICT, "입금을 기다리는 신청이 아닙니다.");
         }
         if (!poster.post(order)) {
-            throw new BusinessException(HttpStatus.CONFLICT, "배너를 올릴 그룹이나 그림이 없습니다. \"파는 자리\"의 배너 그룹을 확인하세요.");
+            throw new BusinessException(HttpStatus.CONFLICT, "배너를 올릴 그룹이나 그림이 없습니다. \"광고 상품\"의 배너 그룹을 확인하세요.");
         }
         alerts.closeWaiting(order.getDepositor(), order.getAmount());
         auditRecorder.recordAdminAction(SpotAuditAction.TWOCPU_SPOT_CONFIRM, String.valueOf(id), null);

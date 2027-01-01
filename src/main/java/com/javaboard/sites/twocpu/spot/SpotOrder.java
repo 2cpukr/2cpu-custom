@@ -57,6 +57,10 @@ public class SpotOrder {
     @Column(name = "tax_issued_at")
     private Instant taxIssuedAt;
 
+    /** 발행한 세금계산서의 금액. */
+    @Column(name = "tax_issued_won")
+    private Integer taxIssuedWon;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -108,8 +112,14 @@ public class SpotOrder {
         paidAt = Instant.now();
     }
 
-    void issueTax() {
+    /** 세금계산서를 발행하거나, 발행한 뒤에 돈을 돌려주어 고쳐 발행해야 하는지. {@code kept}는 돌려준 것을 뺀 돈. */
+    boolean taxDue(int kept) {
+        return wantsTax() && status == Status.PAID && (taxIssuedAt == null ? kept > 0 : !Integer.valueOf(kept).equals(taxIssuedWon));
+    }
+
+    void issueTax(int kept) {
         taxIssuedAt = Instant.now();
+        taxIssuedWon = kept;
     }
 
     public Long getId() { return id; }

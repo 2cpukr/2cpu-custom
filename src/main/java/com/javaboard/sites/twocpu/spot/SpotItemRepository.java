@@ -42,6 +42,30 @@ interface SpotItemRepository extends JpaRepository<SpotItem, Long> {
     @Query("select i.bannerId from SpotItem i where i.bannerId is not null and i.endsOn >= :from")
     List<Long> findBannerIds(LocalDate from);
 
+    /** 돈을 받아 올렸고 아직 끝나지 않은 광고. */
+    @Query("select i from SpotItem i where i.bannerId is not null and i.status = com.javaboard.sites.twocpu.spot.SpotItem$Status.APPROVED "
+            + "and i.endsOn >= :today order by i.id")
+    List<SpotItem> findLive(LocalDate today);
+
+    /** 그 광고들의 배너. */
+    @Query("select i.bannerId from SpotItem i where i.bannerId is not null and i.status = com.javaboard.sites.twocpu.spot.SpotItem$Status.APPROVED "
+            + "and i.endsOn >= :today")
+    List<Long> findLiveBannerIds(LocalDate today);
+
+    /** 내렸고 돌려줄 돈을 아직 보내지 않은 광고의 수. */
+    @Query("select count(i) from SpotItem i where i.refund > 0 and i.refundSentAt is null")
+    long countRefundsDue();
+
+    @Query("select coalesce(sum(i.refund), 0) from SpotItem i where i.orderId = :orderId")
+    long sumRefunds(Long orderId);
+
+    /** 그 회원이 같은 자리를 {@code after} 뒤로 이미 더 산(신청한) 수. */
+    @Query("select count(i) from SpotItem i join SpotOrder o on o.id = i.orderId where o.userId = :userId and i.spotId = :spotId and i.startsOn > :after "
+            + "and i.status in (com.javaboard.sites.twocpu.spot.SpotItem$Status.REVIEW, com.javaboard.sites.twocpu.spot.SpotItem$Status.APPROVED) "
+            + "and (o.status in (com.javaboard.sites.twocpu.spot.SpotOrder$Status.REVIEW, com.javaboard.sites.twocpu.spot.SpotOrder$Status.PAID) "
+            + "or o.status = com.javaboard.sites.twocpu.spot.SpotOrder$Status.WAITING and o.expiresAt > :now)")
+    long countNext(Long userId, Long spotId, LocalDate after, Instant now);
+
     /** 그림 파일: 끝난 지 오래되지 않은 광고의 것(다시 사거나 통계를 볼 때 보임)과 바꿀 그림. */
     @Query("select i.imageFile from SpotItem i where i.endsOn >= :from")
     List<String> findImages(LocalDate from);

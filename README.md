@@ -29,7 +29,7 @@
 - 옛 2cpu.co.kr 데이터 옮기기: 변환기(`sites/twocpu/legacy`, 마이그레이션 V1000 옛 번호 표, V1003 옮긴 때)와 옛 글 주소 넘기기. 쓰는 법은 [MANUAL.md](MANUAL.md) "8".
 - 장터 토큰: 판매자가 계좌로 돈을 보내 사고 장터 글값을 포인트 대신 내는 것(`sites/twocpu/token`, 마이그레이션 V1001). 입금은 페이싱크 웹훅으로 저절로 처리하고, 쓰지 않으면 관리자가 확인합니다. 규칙과 켜는 법은 [MANUAL.md](MANUAL.md) "9".
 - 장터 판매자: 회원이 `/seller`에서 신청하면 관리자가 승인해 판매자 그룹에 넣는 것(`sites/twocpu/seller`, 마이그레이션 V1002). [MANUAL.md](MANUAL.md) "10".
-- 배너 광고 판매: 회원이 광고센터 `/spots`에서 배너 자리를 사고, 관리자가 승인하고, 입금되면 저절로 올라가는 것(`sites/twocpu/spot`, 마이그레이션 V1005). [MANUAL.md](MANUAL.md) "11".
+- 배너 광고 판매: 회원이 광고센터 `/spots`에서 배너 자리를 사고, 관리자가 승인하고, 입금되면 저절로 올라가는 것(`sites/twocpu/spot`, 마이그레이션 V1005·V1006). [MANUAL.md](MANUAL.md) "11".
 - 비밀값(DB 비밀번호, 키, 토큰)은 `.env`(git 제외)나 서버 환경변수에만 둡니다. 변수 이름은 javaboard의 `.env.bak`을 봅니다. 2cpu에만 있는 것은 `TWOCPU_PAYSYNC_WEBHOOK_SECRET`(MANUAL.md "9")과 `TWOCPU_LEGACY_...`(MANUAL.md "8")입니다.
 
 ## 2cpu 화면과 관리자 설정

@@ -45,7 +45,7 @@ public class SpotSale {
     @Transactional(readOnly = true)
     public List<Offer> offers() {
         var selling = places.selling();
-        var taken = seats.taken(selling.stream().map(SpotPlaces.Place::spot).toList());
+        var taken = seats.taken(selling);
         var first = seats.today().plusDays(SpotSeats.FIRST);
         return selling.stream().map(place -> {
             var spot = place.spot();
@@ -72,9 +72,9 @@ public class SpotSale {
     /** @param asked 고른 자리들, {@code again}은 이어서 낼 내 광고(없으면 {@code null}) */
     @Transactional(readOnly = true)
     public Form form(Long memberId, List<Long> asked, Long again) {
-        var spots = places.selling().stream().map(SpotPlaces.Place::spot).toList();
-        var taken = seats.taken(spots);
-        var choices = spots.stream().map(spot -> new Choice(spot.getId(), spot.getName(), spot.getWeekWon(), spot.getWidth(),
+        var selling = places.selling();
+        var taken = seats.taken(selling);
+        var choices = selling.stream().map(SpotPlaces.Place::spot).map(spot -> new Choice(spot.getId(), spot.getName(), spot.getWeekWon(), spot.getWidth(),
                 spot.getHeight(), SpotPictures.sizes(spot),
                 taken.fullDays(spot).stream().map(LocalDate::toString).collect(Collectors.joining(",")))).toList();
         var today = seats.today();

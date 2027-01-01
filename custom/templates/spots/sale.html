@@ -12,7 +12,7 @@
 <main id="content" class="spots mx-auto w-full px-4 sm:px-6">
     <section th:replace="~{spots/parts :: head('sale')}"></section>
     <div class="parts-box rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-        <p th:if="${offers.isEmpty()}" class="text-sm text-slate-500">지금은 파는 자리가 없습니다.</p>
+        <p th:if="${offers.isEmpty()}" class="text-sm text-slate-500">지금은 파는 광고가 없습니다.</p>
         <form th:unless="${offers.isEmpty()}" id="spot-pick" th:action="@{/spots/apply}" method="get" class="spot-offers">
             <div class="spot-offer spot-offer-names" aria-hidden="true"><span></span><span></span><span>자리</span><span class="spot-won">1주 값</span><span>시작</span></div>
             <label th:each="offer : ${offers}" class="spot-offer">
@@ -21,7 +21,7 @@
                 <span class="spot-name"><b th:text="${offer.name()}">게시판 목록 맨 위</b><small th:text="|${offer.where()}, ${offer.size()}|">PC, 휴대폰, 앱, 728×90px</small></span>
                 <span class="spot-won" th:text="|${#numbers.formatInteger(offer.won(), 1, 'COMMA')}원|">80,000원</span>
                 <span class="spot-from" th:classappend="${offer.from() != null or offer.full()} ? 'spot-late'"
-                      th:text="${offer.full()} ? '자리 없음' : (${offer.from()} ?: '바로 가능')">바로 가능</span>
+                      th:text="${offer.full()} ? '다 팔림' : (${offer.from()} ?: '바로 가능')">바로 가능</span>
             </label>
             <div class="spot-bar">
                 <span id="spot-picked" hidden>2개 고름</span>

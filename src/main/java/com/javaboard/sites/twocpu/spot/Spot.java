@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
 
 import java.time.Instant;
 
-/** 파는 자리 하나: 배너 그룹과 그림 크기, 1주 값, 번갈아 나올 광고 수. */
+/** 광고 상품 하나(파는 자리): 배너 그룹과 그림 크기, 1주 값, 번갈아 나올 광고 수. */
 @Entity
 @Table(name = "twocpu_spots")
 public class Spot {

@@ -1,5 +1,7 @@
 package com.javaboard.sites.twocpu.spot;
 
+import com.javaboard.domain.banner.Banner;
+import com.javaboard.service.banner.BannerRooms;
 import com.javaboard.service.settings.DisplayTime;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -15,7 +17,10 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** 날마다 자리가 얼마나 찼는지. 차지하기 전에는 {@link #hold}로 자리를 잡고 세어, 같은 순간의 신청도 정한 광고 수를 넘지 않습니다. */
+/**
+ * 날마다 자리가 얼마나 찼는지. 관리자가 직접 올린 배너도 나오는 비율만큼 자리를 차지합니다. 팔기 전에는 {@link #hold}로 자리를 잡고 세어, 같은
+ * 순간의 신청도 정한 광고 수를 넘지 않습니다.
+ */
 @Component
 class SpotSeats {
 
@@ -44,18 +49,28 @@ class SpotSeats {
 
     /** 오늘부터 찬 자리를 셉니다. */
     @Transactional(readOnly = true)
-    public Taken taken(Collection<Spot> spots) {
-        return count(spots, NO_ORDER);
+    public Taken taken(Collection<SpotPlaces.Place> places) {
+        return count(places.stream().map(SpotPlaces.Place::spot).toList(), others(places), NO_ORDER);
     }
 
-    /** 자리들을 잡고 셉니다. {@code order}가 이미 차지한 것은 세지 않습니다(없으면 {@code null}). */
+    /** 새로 팔 자리들을 잡고 셉니다. */
     @Transactional(propagation = Propagation.MANDATORY)
-    public Taken hold(Collection<Long> spotIds, Long order) {
-        return count(spots.lock(spotIds), order == null ? NO_ORDER : order);
+    public Taken hold(Collection<SpotPlaces.Place> places) {
+        return count(spots.lock(places.stream().map(place -> place.spot().getId()).toList()), others(places), NO_ORDER);
     }
 
-    private Taken count(Collection<Spot> spots, Long exceptOrder) {
-        var taken = new Taken(spots.stream().collect(Collectors.toMap(Spot::getId, Function.identity())), today());
+    /** {@code order}가 산 자리들을 잡고, 다른 회원이 산 것만 셉니다: 그 뒤에 관리자가 배너를 올렸어도 산 날에 나옵니다. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Taken holdFor(SpotOrder order, Collection<Long> spotIds) {
+        return count(spots.lock(spotIds), Map.of(), order.getId());
+    }
+
+    private static Map<Long, List<BannerRooms.Other>> others(Collection<SpotPlaces.Place> places) {
+        return places.stream().collect(Collectors.toMap(place -> place.spot().getId(), SpotPlaces.Place::others));
+    }
+
+    private Taken count(Collection<Spot> spots, Map<Long, List<BannerRooms.Other>> others, Long exceptOrder) {
+        var taken = new Taken(spots.stream().collect(Collectors.toMap(Spot::getId, Function.identity())), others, displayTime, today());
         if (!spots.isEmpty()) {
             items.findTaken(taken.spots.keySet(), taken.today, Instant.now(), exceptOrder)
                     .forEach(each -> taken.add(each.spotId(), each.from(), each.to()));
@@ -67,11 +82,15 @@ class SpotSeats {
     static final class Taken {
 
         private final Map<Long, Spot> spots;
+        private final Map<Long, List<BannerRooms.Other>> others;
+        private final DisplayTime displayTime;
         private final LocalDate today;
         private final Map<Long, Map<LocalDate, Integer>> counts = new HashMap<>();
 
-        private Taken(Map<Long, Spot> spots, LocalDate today) {
+        private Taken(Map<Long, Spot> spots, Map<Long, List<BannerRooms.Other>> others, DisplayTime displayTime, LocalDate today) {
             this.spots = spots;
+            this.others = others;
+            this.displayTime = displayTime;
             this.today = today;
         }
 
@@ -84,12 +103,38 @@ class SpotSeats {
             (from.isBefore(today) ? today : from).datesUntil(to.plusDays(1)).forEach(day -> days.merge(day, 1, Integer::sum));
         }
 
-        private int on(Long spotId, LocalDate day) {
-            return counts.getOrDefault(spotId, Map.of()).getOrDefault(day, 0);
+        private int sold(Spot spot, LocalDate day) {
+            return counts.getOrDefault(spot.getId(), Map.of()).getOrDefault(day, 0);
         }
 
+        /** 그날 나오는, 직접 올린 배너들. */
+        private List<BannerRooms.Other> own(Spot spot, LocalDate day) {
+            var others = this.others.getOrDefault(spot.getId(), List.of());
+            if (others.isEmpty()) {
+                return others;
+            }
+            var start = displayTime.startOf(day);
+            var end = displayTime.endOf(day);
+            return others.stream().filter(other -> (other.startsAt() == null || other.startsAt().isBefore(end))
+                    && (other.endsAt() == null || other.endsAt().isAfter(start))).toList();
+        }
+
+        /** 팔린 광고는 비율이 모두 같아(EVEN_SHARE), 직접 올린 배너는 비율을 더해 그 몇 개 몫인지 셉니다. */
         private boolean full(Spot spot, LocalDate day) {
-            return on(spot.getId(), day) >= spot.getSeats();
+            int shares = own(spot, day).stream().mapToInt(BannerRooms.Other::share).sum();
+            return sold(spot, day) + Math.ceilDiv(shares, Banner.EVEN_SHARE) >= spot.getSeats();
+        }
+
+        int soldToday(Spot spot) {
+            return sold(spot, today);
+        }
+
+        int ownToday(Spot spot) {
+            return own(spot, today).size();
+        }
+
+        boolean fullToday(Spot spot) {
+            return full(spot, today);
         }
 
         boolean free(Spot spot, LocalDate start, int weeks) {
@@ -104,11 +149,6 @@ class SpotSeats {
         /** 달력에서 줄을 그을 날들. */
         List<LocalDate> fullDays(Spot spot) {
             return today.datesUntil(today.plusDays(LAST + 1L).plusWeeks(WEEKS.getLast())).filter(day -> full(spot, day)).toList();
-        }
-
-        /** 오늘부터 {@code weeks}주 동안 찬 칸(한 칸은 광고 하나의 1주). */
-        long weeksTaken(Spot spot, int weeks) {
-            return Math.round(today.datesUntil(today.plusWeeks(weeks)).mapToInt(day -> on(spot.getId(), day)).sum() / 7.0);
         }
     }
 }

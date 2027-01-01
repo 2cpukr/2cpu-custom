@@ -59,7 +59,7 @@ public class SpotOrders {
         if (open(memberId).isPresent()) {
             throw new BusinessException(HttpStatus.CONFLICT, "이미 확인하거나 입금을 기다리는 신청이 있습니다.");
         }
-        var taken = seats.hold(places.selling().stream().map(place -> place.spot().getId()).toList(), null);
+        var taken = seats.hold(places.selling());
         var made = new ArrayList<SpotItem>();
         long total = 0;
         for (int i = 0; i < form.getItems().size(); i++) {
@@ -93,7 +93,7 @@ public class SpotOrders {
             throw new BusinessException(HttpStatus.BAD_REQUEST, at + "startsOn", "시작하는 날을 다시 고르세요.");
         }
         if (!taken.free(spot, start, asked.getWeeks())) {
-            throw new BusinessException(HttpStatus.CONFLICT, at + "startsOn", "그 기간은 자리가 찼습니다. 시작하는 날을 다시 고르세요.");
+            throw new BusinessException(HttpStatus.CONFLICT, at + "startsOn", "그 기간은 다 팔렸습니다. 시작하는 날을 다시 고르세요.");
         }
         var picture = picture(spot, asked, before, at);
         // 이미 승인해 내보낸 그대로면 다시 확인하지 않습니다.

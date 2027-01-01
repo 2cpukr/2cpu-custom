@@ -28,17 +28,19 @@ public class MySpots {
     private final SpotPlaces places;
     private final SpotSeats seats;
     private final SpotPictures pictures;
+    private final SpotHidden hidden;
     private final BannerStatsQueryService stats;
     private final SpotSettings settings;
     private final DisplayTime displayTime;
 
     MySpots(SpotOrderRepository orders, SpotItemRepository items, SpotPlaces places, SpotSeats seats, SpotPictures pictures,
-            BannerStatsQueryService stats, SpotSettings settings, DisplayTime displayTime) {
+            SpotHidden hidden, BannerStatsQueryService stats, SpotSettings settings, DisplayTime displayTime) {
         this.orders = orders;
         this.items = items;
         this.places = places;
         this.seats = seats;
         this.pictures = pictures;
+        this.hidden = hidden;
         this.stats = stats;
         this.settings = settings;
         this.displayTime = displayTime;
@@ -66,7 +68,7 @@ public class MySpots {
     public record Counts(long impressions, long average, long clicks, String rate, List<ItemDayStats> days) {
     }
 
-    /** 산 광고 하나. {@code note}는 바꿀 그림을 확인하는 중이거나 돌려받을 돈이 있을 때의 말. */
+    /** 산 광고 하나. {@code note}는 지금 안 나오거나, 바꿀 그림을 확인하는 중이거나 돌려받을 돈이 있을 때의 말. */
     public record Ad(Long id, State state, Picture picture, String name, String period, String linkUrl, String sizes, Counts counts, String note,
                      boolean changeable, boolean again) {
     }
@@ -85,11 +87,12 @@ public class MySpots {
                 .collect(Collectors.groupingBy(SpotItem::getOrderId));
         Map<Long, SpotPlaces.Place> byId = found.isEmpty() ? Map.of()
                 : places.all().stream().collect(Collectors.toMap(place -> place.spot().getId(), Function.identity()));
+        var unseen = hidden.of(byOrder.values().stream().flatMap(List::stream).toList());
         boolean selling = settings.selling() && found.stream().noneMatch(order -> order.open(Instant.now()));
         return found.map(order -> {
             var own = byOrder.getOrDefault(order.getId(), List.of());
             return order.getStatus() == SpotOrder.Status.PAID
-                    ? new Group(null, own.stream().filter(item -> item.getBannerId() != null).map(item -> ad(item, byId.get(item.getSpotId()), selling)).toList())
+                    ? new Group(null, own.stream().filter(item -> item.getBannerId() != null).map(item -> ad(item, byId.get(item.getSpotId()), unseen.containsKey(item.getId()), selling)).toList())
                     : new Group(order(order, own, byId), List.of());
         });
     }
@@ -116,14 +119,14 @@ public class MySpots {
         return item.getStatus() == SpotItem.Status.REFUSED ? "승인 안 됨: " + item.getRefuseReason() : null;
     }
 
-    private Ad ad(SpotItem item, SpotPlaces.Place place, boolean selling) {
+    private Ad ad(SpotItem item, SpotPlaces.Place place, boolean unseen, boolean selling) {
         var today = seats.today();
         boolean live = item.live(today);
         boolean started = !today.isBefore(item.getStartsOn());
         var state = item.getStatus() == SpotItem.Status.STOPPED ? new State("내림", null)
-                : !live ? new State("끝남", null) : started ? new State("게시 중", "good") : new State("시작 전", "wait");
-        var note = item.nextPicture() != null ? "바꿀 그림을 확인하고 있습니다. 그때까지 지금 그림이 나옵니다."
-                : item.getRefund() != null && item.getRefund() > 0 ? SpotNotices.won(item.getRefund()) + "을 돌려드립니다." : null;
+                : !live ? new State("끝남", null) : unseen ? new State("잠시 안 나옴", "wait") : started ? new State("게시 중", "good") : new State("시작 전", "wait");
+        var note = unseen ? "사이트 사정으로 잠시 나오지 않고 있습니다." : item.nextPicture() != null ? "바꿀 그림을 확인하고 있습니다. 그때까지 지금 그림이 나옵니다."
+                : item.getRefund() != null && item.getRefund() > 0 ? SpotNotices.won(item.getRefund()) + (item.refundDue() ? "을 돌려드립니다." : "을 돌려드렸습니다.") : null;
         return new Ad(item.getId(), state, picture(item, place.spot()), place.spot().getName(),
                 SpotNotices.period(item.getStartsOn(), item.getEndsOn()), item.getLinkUrl(),
                 SpotPictures.sizes(place.spot()), started ? counts(item, today) : null, note,
