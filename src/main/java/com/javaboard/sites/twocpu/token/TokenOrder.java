@@ -21,11 +21,7 @@ public class TokenOrder {
 
     /** 기한이 지난 것은 따로 적지 않습니다: 기다리는 채로 {@code expiresAt}이 지난 것입니다. */
     public enum Status {
-        WAITING, AUTO, MANUAL, CANCELED;
-
-        boolean paid() {
-            return this == AUTO || this == MANUAL;
-        }
+        WAITING, AUTO, MANUAL, CANCELED
     }
 
     @Id
