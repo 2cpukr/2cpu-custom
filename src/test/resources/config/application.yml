@@ -29,6 +29,10 @@ javaboard:
     upload-dir: ${java.io.tmpdir}/twocpu-test-attachments-${random.uuid}
   banner:
     upload-dir: ${java.io.tmpdir}/twocpu-test-banners-${random.uuid}
+  # 오늘의 링크: 읽은 목록과 게시판을 기억해 두지 않음(javaboard 테스트 설정과 같음).
+  today-links:
+    kept: 0s
+    boards-kept: 0s
   member-level:
     icon-dir: ${java.io.tmpdir}/twocpu-test-icons-${random.uuid}
   # 모든 주소를 한 주소(127.0.0.1)에서 열어 보므로 요청·실패 한도를 끕니다(javaboard 테스트 설정과 같음).

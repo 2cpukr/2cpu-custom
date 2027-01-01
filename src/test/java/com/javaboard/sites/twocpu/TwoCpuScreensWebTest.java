@@ -6,6 +6,8 @@ import com.javaboard.domain.board.BoardGroup;
 import com.javaboard.domain.board.BoardSettings;
 import com.javaboard.domain.board.DeletedCommentDisplay;
 import com.javaboard.domain.common.ImageType;
+import com.javaboard.domain.link.LinkSummary;
+import com.javaboard.domain.link.PostLink;
 import com.javaboard.domain.logo.SiteLogo;
 import com.javaboard.domain.member.User;
 import com.javaboard.domain.member.UserProfile;
@@ -34,6 +36,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Instant;
 import java.util.List;
 
 import static com.javaboard.support.TextOrder.inOrder;
@@ -120,6 +123,35 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         assertThat(logo.headers().firstValue("Content-Type")).contains("image/svg+xml");
         // 그림 주소를 바로 열면 브라우저가 문서로 읽으므로 선과 색만 있음(스크립트·링크·글꼴 없음).
         assertThat(logo.body()).startsWith("<svg ").doesNotContain("<script", "href", "<style", "<text", "<image");
+    }
+
+    /** 사이드바를 이 사이트가 바꿔 쓰므로, 코어의 오늘의 링크 상자가 거기 있는지 봅니다. 첫 화면에 상자가 있으면 거기서는 숨음. */
+    @Test
+    void theSidebarHasTheLinksOfTheDay() throws Exception {
+        var now = Instant.now();
+        var rows = transactions.execute(status -> {
+            var article = Article.post(boards.findByCode("screens_open").orElseThrow(), users.findByUsername("screens-member").orElseThrow(),
+                    "링크가 있는 글", "https://news.screens.example.com/a", false);
+            entityManager.persist(article);
+            article.startThread();
+            var summary = new LinkSummary("screens-link");
+            summary.tried(now, now, false, "화면신문", "화면 링크 제목", "화면 링크 요약");
+            entityManager.persist(summary);
+            var link = new PostLink(article.getId(), article.getBoard().getId(), "screens-link", "https://news.screens.example.com/a", "news.screens.example.com", now);
+            entityManager.persist(link);
+            return List.of(summary, link);
+        });
+        siteSettings().set("link_summary.enabled", true);
+        try {
+            assertThat(get(browser(), "/boards/screens_open").body())
+                    .satisfies(inOrder("id=\"site-sidebar\"", "id=\"board-menu\"", "id=\"today-links-side\"", "화면 링크 제목", "id=\"site-footer\""));
+            assertThat(get(browser(), "/").body()).contains("id=\"today-links\"", "화면 링크 요약").doesNotContain("id=\"today-links-side\"");
+            siteSettings().set("today_links.home_enabled", false);
+            assertThat(get(browser(), "/").body()).contains("id=\"today-links-side\"").doesNotContain("id=\"today-links\"");
+        } finally {
+            siteSettings().restore();
+            transactions.executeWithoutResult(status -> rows.forEach(row -> entityManager.remove(entityManager.merge(row))));
+        }
     }
 
     /** 관리자 > 로고 관리에서 올린 로고가 기간 동안 2cpu 로고 자리에 나오고, 없어지면 2cpu 로고로 돌아옴. */

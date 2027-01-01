@@ -341,6 +341,17 @@
     [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) > ul > li { margin: 0; }
     [data-theme="2cpu-custom-01"] :is(#recent-posts, #popular-posts, .board-widget) > ul > li > a { min-height: 2rem; padding-top: 0; padding-bottom: 0; }
 }
+/* 오늘의 링크(첫 화면·오른쪽 메뉴의 상자와 그 화면): 띠가 상자 끝까지 가게 하고, 아래는 같은 여백. */
+[data-theme="2cpu-custom-01"] #today-links { padding: 0 0 10px; }
+@media (max-width: 1023.98px) {
+    [data-theme="2cpu-custom-01"] #content #today-links { padding: 0 0 10px; }
+}
+[data-theme="2cpu-custom-01"] #today-links > :not(.border-b) { padding-left: var(--twocpu-inset); padding-right: var(--twocpu-inset); }
+@media (min-width: 1024px) {
+    [data-theme="2cpu-custom-01"] .today-links { padding: 0 0 10px; }
+    [data-theme="2cpu-custom-01"] .today-links > :not(.border-b) { padding-left: var(--twocpu-inset); padding-right: var(--twocpu-inset); }
+    [data-theme="2cpu-custom-01"] #today-links-side > * { padding-left: 14px; padding-right: 14px; }
+}
 @media (min-width: 768px) {
     /* 글쓴이(폭은 글 목록과 같음)와 시각은 세로줄이 맞게, 게시판 이름은 제목 바로 뒤에. 지난해 글의 날짜(2025-12-25)는 길어서 그만큼 넓어짐. */
     [data-theme="2cpu-custom-01"] .recent-board { margin-right: auto; }

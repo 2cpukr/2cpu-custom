@@ -13,6 +13,7 @@
     <section th:replace="~{fragments/sidebar-parts :: profileCard}"></section>
     <th:block th:replace="~{fragments/quick-icons :: row}"></th:block>
     <th:block th:replace="~{fragments/sidebar-parts :: menuNav}"></th:block>
+    <th:block th:with="listed=${@todayLinkBoxes.inSidebar(home != null)}"><th:block th:replace="~{fragments/today-links :: box(${listed}, false)}"></th:block></th:block>
     <!--/* 휴대폰: 바닥글 대신 메뉴 맨 아래의 "사이트 정보"(약관·회사 정보, javaboard 조각). 누를 때 /site-footer에서 받아 펼침. */-->
     <section th:replace="~{fragments/sidebar-parts :: siteInfo}"></section>
     <th:block th:replace="~{fragments/banner :: slot('SIDEBAR_BOTTOM')}"></th:block>
