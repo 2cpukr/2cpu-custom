@@ -82,8 +82,8 @@ class TokenAdminView implements AdminTodoSource {
     private OrderRow row(TokenOrder order, Map<Long, String> members, Instant now) {
         boolean waiting = order.waiting(now);
         return new OrderRow(order.getId(), displayTime.formatMinutes(order.getCreatedAt()),
-                names.shownNameOf(members, order.getUserId()),
-                names.masks(members, order.getUserId()),
+                MemberDisplayNames.maskedNameOf(members, order.getUserId()),
+                MemberDisplayNames.knownNameOf(members, order.getUserId()) != null,
                 waiting ? order.getDepositor() : MemberMask.nickname(order.getDepositor()), order.getAmount(), order.getTokens(),
                 switch (order.getStatus()) {
                     case WAITING -> waiting ? "입금 기다림" : "기한 지남";
@@ -110,7 +110,7 @@ class TokenAdminView implements AdminTodoSource {
                 waiting.stream().map(deposit -> new DepositRow(deposit.getId(), displayTime.formatMinutes(deposit.getReceivedAt()),
                         deposit.getDepositor(), deposit.getAmount(), elsewhere(deposit).orElseGet(() -> reason(deposit, open, now)))).toList(),
                 open.stream().map(order -> new Choice(order.getId(), "%s %,d원 (입금자 %s%s)".formatted(
-                        names.shownNameOf(members, order.getUserId()), order.getAmount(), order.getDepositor(),
+                        MemberDisplayNames.maskedNameOf(members, order.getUserId()), order.getAmount(), order.getDepositor(),
                         order.waiting(now) ? "" : ", 기한 지남"), order.getTokens(), order.getAmount())).toList());
     }
 
