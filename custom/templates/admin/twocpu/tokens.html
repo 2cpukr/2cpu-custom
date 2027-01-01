@@ -122,7 +122,9 @@
                         <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700" th:text="${#numbers.formatInteger(row.tokens(), 1, 'COMMA')}">50</td>
                         <td class="whitespace-nowrap px-4 py-3 text-slate-700"><span th:text="${row.status()}">입금 기다림</span>
                             <button th:if="${row.open()}" data-manage type="button" class="confirm-order ml-1.5 admin-row-button"
-                                    th:attr="data-id=${row.id()},data-said=|${row.depositor()} ${#numbers.formatInteger(row.amount(), 1, 'COMMA')}원|,data-tokens=${#numbers.formatInteger(row.tokens(), 1, 'COMMA')}">입금 확인</button></td>
+                                    th:attr="data-id=${row.id()},data-said=|${row.depositor()} ${#numbers.formatInteger(row.amount(), 1, 'COMMA')}원|,data-tokens=${#numbers.formatInteger(row.tokens(), 1, 'COMMA')}">입금 확인</button>
+                            <button th:if="${row.late()}" data-manage type="button" class="drop-order admin-row-button"
+                                    th:attr="data-id=${row.id()},data-said=|${row.depositor()} ${#numbers.formatInteger(row.amount(), 1, 'COMMA')}원|">빼기</button></td>
                     </tr>
                     <tr th:if="${rows.content.isEmpty()}">
                         <td colspan="6" class="px-4 py-8 text-center text-slate-500">신청이 없습니다.</td>
@@ -197,6 +199,15 @@
             <p class="mt-2 break-keep text-sm text-slate-600"><strong id="confirm-said" class="break-all text-slate-900">입금자 50,000원</strong>이 통장에 들어왔습니까? 토큰 <span id="confirm-tokens">50</span>개를 넣습니다.</p>
             <div th:replace="~{admin/dialogs :: errors('confirm-errors')}"></div>
             <div th:replace="~{admin/dialogs :: confirmActions('confirm-submit', '토큰 넣기')}"></div>
+        </div>
+    </dialog>
+
+    <dialog id="drop-dialog" aria-labelledby="drop-title" class="w-full max-w-md admin-dialog">
+        <div class="p-6">
+            <h2 id="drop-title" class="text-lg font-semibold text-slate-900">신청 빼기</h2>
+            <p class="mt-2 break-keep text-sm text-slate-600">기한이 지난 <strong id="drop-said" class="break-all text-slate-900">입금자 50,000원</strong> 신청을 취소합니다. 통장에 돈이 들어오지 않았을 때만 빼 주세요.</p>
+            <div th:replace="~{admin/dialogs :: errors('drop-errors')}"></div>
+            <div th:replace="~{admin/dialogs :: confirmActions('drop-submit', '빼기')}"></div>
         </div>
     </dialog>
 

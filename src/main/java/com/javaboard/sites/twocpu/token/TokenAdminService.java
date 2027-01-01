@@ -87,6 +87,13 @@ public class TokenAdminService {
         return new Paid(ended.refund());
     }
 
+    /** 기한이 지나도록 돈이 오지 않은 신청을 뺍니다. */
+    @Transactional
+    public void drop(Long orderId) {
+        deposits.drop(orderId);
+        auditRecorder.recordAdminAction(TokenAuditAction.TWOCPU_TOKEN_DROP, String.valueOf(orderId), null);
+    }
+
     @Transactional
     public void dismiss(Long depositId) {
         deposits.dismiss(depositId);

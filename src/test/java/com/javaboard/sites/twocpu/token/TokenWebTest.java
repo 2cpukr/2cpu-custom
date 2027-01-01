@@ -8,6 +8,7 @@ import org.junit.jupiter.api.TestInstance;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 import static com.javaboard.support.TextOrder.inOrder;
@@ -112,6 +113,8 @@ class TokenWebTest extends TokenTestBase {
         assertThat(ledger.balance(seller)).isEqualTo(50);
         assertThat(orders.findById(order.getId()).orElseThrow().getStatus()).isEqualTo(TokenOrder.Status.AUTO);
         assertThat(page(client, "/my/tokens")).contains("토큰 구매 50,000원", "토큰 사기");
+        assertThat(messages(seller)).as("told once").singleElement().asString()
+                .startsWith("토큰이 들어왔습니다").contains("입금 50,000원", "토큰 50개", "남은 토큰은 50개");
         assertThat(deposits.findAll().stream().filter(each -> each.getStatus() == TokenDeposit.Status.WAITING).map(TokenDeposit::getExternalId))
                 .contains("trx_a", "trx_c").doesNotContain("trx_b");
     }
@@ -168,6 +171,7 @@ class TokenWebTest extends TokenTestBase {
         var second = buy(client, seller, 100, "통장에서봄");
         assertThat(post(admin, "orders/" + second.getId() + "/confirm", "")).as("without PaySync").isEqualTo(200);
         assertThat(ledger.balance(seller)).isEqualTo(145);
+        assertThat(messages(seller)).hasSize(2).last().asString().contains("입금 100,000원", "토큰 100개", "남은 토큰은 145개");
 
         noLongerSeller(seller);
         assertThat(page(admin, "/admin/twocpu-tokens")).as("not a seller any more")
@@ -175,6 +179,46 @@ class TokenWebTest extends TokenTestBase {
         assertThat(post(admin, "orders/" + second.getId() + "/personal", "")).isEqualTo(200);
         assertThat(page(admin, "/admin/twocpu-tokens")).as("opened for an hour").contains("골라준판매자")
                 .doesNotContain("/orders/" + second.getId() + "/personal");
+    }
+
+    private List<String> messages(long member) {
+        return jdbcTemplate.queryForList("SELECT title || ': ' || content FROM messages WHERE receiver_id = ? ORDER BY id", String.class, member);
+    }
+
+    private void expired(TokenOrder order, int daysAgo) {
+        jdbcTemplate.update("UPDATE twocpu_token_orders SET expires_at = ? WHERE id = ?",
+                java.sql.Timestamp.from(Instant.now().minus(Duration.ofDays(daysAgo))), order.getId());
+    }
+
+    /** 신청 표에서 이 신청의 단추들. */
+    private String buttons(HttpClient admin, TokenOrder order) throws Exception {
+        var html = page(admin, "/admin/twocpu-tokens");
+        int row = html.indexOf("data-personal-row=\"" + order.getId() + "\"");
+        return html.substring(html.lastIndexOf("<tr", row), html.indexOf("</tr>", row));
+    }
+
+    @Test
+    void anExpiredOrderIsStillConfirmedOrTakenAway() throws Exception {
+        long seller = seller("tkw-expired", "기한지난판매자");
+        var client = signedIn("tkw-expired");
+        var admin = admin();
+        var paid = buy(client, seller, 50, "제때보낸이름");
+        assertThat(buttons(admin, paid)).contains("confirm-order").doesNotContain("drop-order");
+        assertThat(post(admin, "orders/" + paid.getId() + "/drop", "")).as("the member may still pay").isEqualTo(409);
+        expired(paid, 2);
+        assertThat(buttons(admin, paid)).contains("기한 지남", "제때보낸이름", "confirm-order", "drop-order");
+        assertThat(post(admin, "orders/" + paid.getId() + "/confirm", "")).isEqualTo(200);
+        assertThat(ledger.balance(seller)).isEqualTo(50);
+
+        var unpaid = buy(client, seller, 100, "안보낸이름");
+        expired(unpaid, 31);
+        assertThat(buttons(admin, unpaid)).contains("기한 지남").doesNotContain("안보낸이름", "confirm-order", "drop-order");
+        expired(unpaid, 29);
+        assertThat(post(admin, "orders/" + unpaid.getId() + "/drop", "")).isEqualTo(204);
+        assertThat(auditOf("TWOCPU_TOKEN_DROP")).contains(String.valueOf(unpaid.getId())).doesNotContain("안보낸이름");
+        assertThat(buttons(admin, unpaid)).contains("취소").doesNotContain("confirm-order", "drop-order");
+        assertThat(post(admin, "orders/" + unpaid.getId() + "/confirm", "")).isEqualTo(409);
+        assertThat(ledger.balance(seller)).isEqualTo(50);
     }
 
     @Test

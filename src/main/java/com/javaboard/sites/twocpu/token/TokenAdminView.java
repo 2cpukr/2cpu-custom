@@ -14,7 +14,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -32,8 +31,6 @@ class TokenAdminView implements AdminTodoSource {
 
     private static final int PAGE_SIZE = 20;
     private static final int MOST = 100;
-    /** 기한이 지났어도 입금을 이을 수 있는 동안. */
-    private static final Duration LATE = Duration.ofDays(30);
 
     private final TokenOrderRepository orders;
     private final TokenDepositRepository deposits;
@@ -56,8 +53,11 @@ class TokenAdminView implements AdminTodoSource {
         this.others = others;
     }
 
-    /** @param open 아직 돈을 기다려 "입금 확인"을 누를 수 있음 */
-    record OrderRow(Long id, String time, String member, boolean named, String depositor, int amount, int tokens, String status, boolean open) {
+    /**
+     * @param open "입금 확인"을 누를 수 있음(기한이 지났어도 한동안)
+     * @param late 기한이 지나 "빼기"도 누를 수 있음
+     */
+    record OrderRow(Long id, String time, String member, boolean named, String depositor, int amount, int tokens, String status, boolean open, boolean late) {
     }
 
     record DepositRow(Long id, String time, String depositor, long amount, String reason) {
@@ -80,16 +80,17 @@ class TokenAdminView implements AdminTodoSource {
 
     private OrderRow row(TokenOrder order, SellerNames.Shown members, Instant now) {
         boolean waiting = order.waiting(now);
+        boolean open = order.payable(now);
         return new OrderRow(order.getId(), displayTime.formatMinutes(order.getCreatedAt()),
                 members.name(order.getUserId()),
                 members.masks(order.getUserId()),
-                waiting ? order.getDepositor() : MemberMask.nickname(order.getDepositor()), order.getAmount(), order.getTokens(),
+                open ? order.getDepositor() : MemberMask.nickname(order.getDepositor()), order.getAmount(), order.getTokens(),
                 switch (order.getStatus()) {
                     case WAITING -> waiting ? "입금 기다림" : "기한 지남";
                     case AUTO -> "자동 처리";
                     case MANUAL -> "관리자가 처리";
                     case CANCELED -> "취소";
-                }, waiting && order.getUserId() != null);
+                }, open, open && !waiting);
     }
 
     private SellerNames.Shown names(List<TokenOrder> rows) {
@@ -103,7 +104,7 @@ class TokenAdminView implements AdminTodoSource {
             return new Unmatched(0, List.of(), List.of());
         }
         var now = Instant.now();
-        var open = orders.findByStatusAndUserIdNotNullAndExpiresAtAfterOrderByIdDesc(TokenOrder.Status.WAITING, now.minus(LATE), Limit.of(MOST));
+        var open = orders.findByStatusAndUserIdNotNullAndExpiresAtAfterOrderByIdDesc(TokenOrder.Status.WAITING, now.minus(TokenOrder.LATE), Limit.of(MOST));
         var members = names(open);
         return new Unmatched(waiting.size() < MOST ? waiting.size() : deposits.countByStatus(TokenDeposit.Status.WAITING),
                 waiting.stream().map(deposit -> new DepositRow(deposit.getId(), displayTime.formatMinutes(deposit.getReceivedAt()),
@@ -138,7 +139,7 @@ class TokenAdminView implements AdminTodoSource {
                 .map(order -> LogPersonal.named(order.getUserId(), names.known(order.getUserId()), null));
     }
 
-    /** 확인할 입금. 페이싱크를 쓰지 않으면 통장을 봐야 하는 신청도 셉니다. */
+    /** 확인할 입금. 페이싱크를 쓰지 않으면 통장을 봐야 하는 신청도, 기한이 지난 것까지 셉니다. */
     @Override
     @Transactional(readOnly = true)
     public List<AdminTodo> waiting() {
@@ -146,7 +147,8 @@ class TokenAdminView implements AdminTodoSource {
             return List.of();
         }
         long count = deposits.countByStatus(TokenDeposit.Status.WAITING)
-                + (paySync.on() ? 0 : orders.countByStatusAndExpiresAtAfter(TokenOrder.Status.WAITING, Instant.now()));
+                + (paySync.on() ? 0 : orders.countByStatusAndUserIdNotNullAndExpiresAtAfter(
+                        TokenOrder.Status.WAITING, Instant.now().minus(TokenOrder.LATE)));
         return List.of(new AdminTodo("장터 토큰 입금", count, PATH));
     }
 }

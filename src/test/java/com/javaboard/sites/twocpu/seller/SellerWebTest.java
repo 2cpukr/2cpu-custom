@@ -125,7 +125,14 @@ class SellerWebTest extends TokenTestBase {
                 + " VALUES (?, 10, 10000, '이름', 'MANUAL', ?, ?, ?)", member, now(0), now(0), now(8));
         assertThat(row(member)).contains("관리자가 넣음", "data-tokens=\"12\"", "data-refund=\"9000\"");
 
+        assertThat(location(submitForm(client, "/my/tokens/buy", "/my/tokens/buy", Map.of("tokens", 50, "depositor", "다시들어올"))))
+                .isEqualTo("/my/tokens/buy");
         assertThat(press("/" + member + "/remove")).isEqualTo(204);
+        assertThat(lastMessage(member)).startsWith("장터 판매자에서 빠졌습니다")
+                .contains("남은 토큰 12개", "9,000원", "받을 계좌를 운영자에게", "토큰 신청은 취소했습니다");
+        assertThat(jdbcTemplate.queryForList("SELECT status FROM twocpu_token_orders WHERE user_id = ? ORDER BY id", String.class, member))
+                .as("the account is no longer shown").containsExactly("MANUAL", "CANCELED");
+        assertThat(get(client, "/my/tokens/buy").statusCode()).isEqualTo(404);
         assertThat(press("/" + member + "/remove")).isEqualTo(409);
         assertThat(location(postForm(client, "/seller", openTab))).isEqualTo("/seller");
         assertThat(page(client, "/seller")).contains("승인되면 쪽지로 알려 드립니다.");
@@ -139,6 +146,14 @@ class SellerWebTest extends TokenTestBase {
         assertThat(press("/" + member + "/remove")).isEqualTo(204);
         assertThat(press("", "{\"nickname\":\"다시들어올회원\"}")).isEqualTo(204);
         assertThat(page(client, "/seller")).contains("이미 판매자입니다.");
+    }
+
+    @Test
+    void aRemovedSellerWithoutTokensIsToldOnlyThat() throws Exception {
+        long member = member("slw-plain", "토큰없이빠질회원");
+        assertThat(press("", "{\"nickname\":\"토큰없이빠질회원\"}")).isEqualTo(204);
+        assertThat(press("/" + member + "/remove")).isEqualTo(204);
+        assertThat(lastMessage(member)).contains("판매자 안내에서 신청").doesNotContain("토큰", "입금");
     }
 
     private static Timestamp now(int daysAgo) {
