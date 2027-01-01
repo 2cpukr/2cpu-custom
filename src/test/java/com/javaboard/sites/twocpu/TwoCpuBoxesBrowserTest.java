@@ -76,6 +76,12 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
             for (var permission : List.of(AclPermission.LIST, AclPermission.READ)) {
                 entityManager.persist(AclPolicy.allow("BOARD_GROUP", String.valueOf(group.getId()), permission, AclSubjectType.LEVEL, "1"));
             }
+            // 쪽이 여섯인 게시판. 다른 글보다 먼저 써서 첫 화면의 최근 게시글 맨 위에는 오지 않음.
+            var pages = new Board(group, "box_pages", new BoardSettings("쪽 많은 게시판", null, 5, DeletedCommentDisplay.SHOW_TEXT, 50, true));
+            entityManager.persist(pages);
+            for (int n = 1; n <= 30; n++) {
+                write(pages, member, "쪽 글 " + n);
+            }
             var first = write(board(group, "box_one", "상자 하나"), member, "짧은 글");
             write(board(group, "box_two", "상자 둘"), member, "제목이 길어서 한 줄에 다 들어가지 않는 글입니다. ".repeat(4));
             write(board(group, "box_long", "이름이 아주 긴 상자 게시판"), member, "이름이 긴 게시판의 글");
@@ -122,6 +128,33 @@ class TwoCpuBoxesBrowserTest extends BrowserTestSupport {
                     return [Math.round(strip.getBoundingClientRect().height), getComputedStyle(strip).backgroundColor,
                         title.color, title.fontWeight].join(" ");
                 }""");
+    }
+
+    /** 쪽 번호에는 칸의 선도 위의 가로선도 없고, 지금 쪽만 옅은 동그라미에 있습니다. 휴대폰의 칸은 손가락 크기 그대로. */
+    @ParameterizedTest
+    @ValueSource(ints = {1280, 820, 390})
+    void thePageNumbersHaveNoLinesAndThisPageIsInACircle(int width) {
+        openPage(new Browser.NewContextOptions().setViewportSize(width, 800));
+        page.navigate("/boards/box_pages?page=3");
+        var numbers = page.locator(".board-pagination");
+        assertThat(numbers.locator("xpath=..")).hasCSS("border-top-width", "0px");
+        for (var part : numbers.locator("> *").all()) {
+            assertThat(part).hasCSS("border-top-width", "0px");
+            assertThat(part).hasCSS("border-left-width", "0px");
+        }
+        var current = numbers.locator("[aria-current=page]");
+        assertThat(current).hasText("3");
+        assertThat(current).hasCSS("box-shadow", "none");
+        var box = current.boundingBox();
+        if (width >= 640) {
+            assertThat(current).hasCSS("background-color", "rgb(223, 230, 241)");
+            assertThat(box.width).as("as wide as it is tall").isEqualTo(box.height);
+        } else {
+            assertThat((String) current.evaluate("part => getComputedStyle(part).backgroundImage")).contains("rgb(223, 230, 241)");
+            assertThat(box.height).isGreaterThanOrEqualTo(44);
+        }
+        assertThat(numbers.locator("a").first()).hasCSS("background-image", "none");
+        screenshot("2cpu-page-numbers-" + width);
     }
 
     @Test

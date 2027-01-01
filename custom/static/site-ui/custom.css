@@ -115,7 +115,7 @@
    관리자 > 사이트 설정 > 사이트 테마에서 고릅니다(custom/application.yml의 javaboard.site.themes, 처음 값 default-theme).
    다른 테마를 고르면 아래 색·모양은 쓰이지 않고 위의 배치만 남습니다.
    flowbite-2cpu는 2cpu 색의 Flowbite 모양(https://flowbite.com, MIT)입니다. 화면 배치는 그대로 두고 부품 모양만 Flowbite 기본
-   컴포넌트처럼 바꿉니다: 회색(gray) 바탕, 모서리 8px 카드와 1px 테두리, 표 머리 줄, 사각 배지, 이어 붙은 페이지 번호, 회색 입력칸,
+   컴포넌트처럼 바꿉니다: 회색(gray) 바탕, 모서리 8px 카드와 1px 테두리, 표 머리 줄, 사각 배지, 회색 입력칸,
    사이드바 메뉴. 2cpu-custom-01은 그 부품들을 로고의 남색과 각진 모서리로 바꾸고, 상자 제목 줄·메뉴·바닥글에 자기 모양을 더합니다.
    두 테마가 함께 쓰는 부품 모양은 [data-theme*="2cpu"](아이디에 "2cpu"가 든 테마)에 한 번만 적고, 테마마다 다른 값은 변수로 둡니다.
    2cpu 테마를 또 더할 때도 아이디에 "2cpu"를 넣고, 변수와 그 테마에만 있는 모양만 더합니다.
@@ -228,26 +228,31 @@
 }
 [data-theme*="2cpu"] :is(.border, .rich-ask-input):read-write:focus { outline: 2px solid transparent; }
 
-/* 페이지 번호: 테두리로 이어 붙인 한 줄(Flowbite pagination). 지금 쪽은 옅은 대표 색. */
-[data-theme*="2cpu"] .board-pagination { gap: 0; }
-[data-theme*="2cpu"] .board-pagination > a,
-[data-theme*="2cpu"] .board-pagination > span {
-    border: 1px solid var(--jb-slate-300);
-    border-radius: 0;
-    margin-left: -1px;
-    background-color: var(--jb-page);
-    color: var(--jb-slate-500);
-    font-weight: 500;
+/* 쪽 번호(사용자 결정 2027-01-01): 칸의 선과 번호 위의 가로선 없이 번호만, 지금 쪽은 옅은 동그라미. 휴대폰의 칸 너비와 화살표는
+   javaboard site.css가 정하므로 여기서는 동그라미만 더합니다(칸은 손가락 크기 그대로, 동그라미는 그 안에 작게). */
+[data-theme*="2cpu"] #content .border-t:has(> .board-pagination) { border-top: 0; }
+[data-theme*="2cpu"] #content .board-pagination > :is(a, span) { border-radius: 999px; color: var(--jb-slate-500); font-variant-numeric: tabular-nums; }
+[data-theme*="2cpu"] #content .board-pagination > [aria-current="page"] {
+    background: radial-gradient(circle, var(--twocpu-strip, var(--brand-100)) 1.1rem, transparent 1.15rem);
+    box-shadow: none;
+    color: var(--brand-800);
+    font-weight: 700;
 }
-[data-theme*="2cpu"] .board-pagination > :first-child { border-top-left-radius: var(--rounded-btn); border-bottom-left-radius: var(--rounded-btn); margin-left: 0; }
-[data-theme*="2cpu"] .board-pagination > :last-child { border-top-right-radius: var(--rounded-btn); border-bottom-right-radius: var(--rounded-btn); }
-[data-theme*="2cpu"] .board-pagination > a:hover { background-color: var(--twocpu-hover); color: var(--jb-slate-700); }
-[data-theme*="2cpu"] .board-pagination > [aria-current="page"] {
-    background-color: var(--brand-50);
-    color: var(--brand-600);
-    position: relative;
-    z-index: 1;
-    border-color: var(--jb-slate-300);
+@media (hover: hover) {
+    [data-theme*="2cpu"] #content .board-pagination > a:hover { background-color: var(--twocpu-hover); color: var(--brand-800); }
+}
+@media (min-width: 640px) {
+    [data-theme*="2cpu"] #content .board-pagination > * { height: 2.25rem; }
+    [data-theme*="2cpu"] #content .board-pagination > :is(a, [aria-current]):not([rel]) { min-width: 2.25rem; padding: 0 0.5rem; }
+    [data-theme*="2cpu"] #content .board-pagination > [aria-current="page"] { background: var(--twocpu-strip, var(--brand-100)); }
+    [data-theme*="2cpu"] #content .board-pagination > [rel] { gap: 0.25rem; padding: 0 0.625rem; }
+    [data-theme*="2cpu"] #content .board-pagination > [rel="prev"] { margin-right: 0.5rem; }
+    [data-theme*="2cpu"] #content .board-pagination > [rel="next"] { margin-left: 0.5rem; }
+    [data-theme*="2cpu"] #content .board-pagination > [rel="prev"]::before,
+    [data-theme*="2cpu"] #content .board-pagination > [rel="next"]::after {
+        content: ""; width: 1rem; height: 1rem; background-color: currentColor; mask: var(--arrow) center / 1rem no-repeat; }
+    [data-theme*="2cpu"] #content .board-pagination > [rel="prev"] { --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.75 19.5 8.25 12l7.5-7.5'/%3E%3C/svg%3E"); }
+    [data-theme*="2cpu"] #content .board-pagination > [rel="next"] { --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8.25 4.5 7.5 7.5-7.5 7.5'/%3E%3C/svg%3E"); }
 }
 
 /* 오른쪽 메뉴: Flowbite sidebar 항목(마우스를 올리면 옅은 바탕). */
