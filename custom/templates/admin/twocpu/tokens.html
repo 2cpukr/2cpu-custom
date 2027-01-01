@@ -64,7 +64,7 @@
                 <h2 id="tops-title" class="text-base font-semibold text-slate-900"><th:block th:with="reserved=${#lists.size(tops.?[way == '단독 예약'])}" th:text="|지금 광고 ${tops.size() - reserved}개${reserved > 0 ? ', 예약 ' + reserved + '개' : ''}|">지금 광고 4개, 예약 1개</th:block>
                     <span class="text-sm font-normal text-slate-500" th:text="|장터마다 자리 ${topSlots}개 (${topSlots > 1 ? '단독은 ' + (topSlots - 1) + '개까지' : '공유만'})|">장터마다 자리 3개 (단독은 2개까지)</span></h2>
                 <p class="text-sm text-slate-600"><th:block th:if="${topAlone > 0}" th:text="|1주에 ${topSlots > 1 ? '단독 ' + #numbers.formatInteger(topAlone, 1, 'COMMA') + '개, ' : ''}공유 ${#numbers.formatInteger(topShared, 1, 'COMMA')}개 (${topDiscount}% 할인)|">1주에 단독 5,000개, 공유 4,000개 (20% 할인)</th:block><th:block th:if="${topAlone == 0}">새 광고를 받지 않음</th:block>
-                    <a th:if="${@adminMenuAccess.canRead('settings')}" th:href="@{/admin/settings} + '#setting-twocpu.token_top_week'" class="ml-1 font-medium text-indigo-700 hover:underline">설정</a></p>
+                    <a th:if="${@adminMenuAccess.canRead('settings')}" th:href="@{/admin/settings} + '#setting-twocpu.token_top_week'" target="_blank" rel="noopener" class="ml-1 font-medium text-indigo-700 hover:underline">설정<span class="sr-only">(새 탭)</span></a></p>
             </div>
             <div th:unless="${tops.isEmpty()}" class="overflow-x-auto" tabindex="0" role="region" aria-label="지금 광고 표">
                 <table class="admin-table">

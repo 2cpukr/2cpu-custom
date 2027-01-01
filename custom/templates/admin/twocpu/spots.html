@@ -19,7 +19,7 @@
                 <button data-manage type="button" id="open-place"
                         class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">상품 더하기</button>
             </div>
-            <p class="admin-head-note">회원이 <a th:href="@{/spots}" class="font-medium text-indigo-600 hover:underline">광고센터</a>에서 신청하면 여기에서 승인합니다. 입금이 확인되면 배너가 저절로 올라가고 끝나는 날에 내려갑니다. 환불할 돈을 보내는 일과 세금계산서 발행은 직접 해 주세요.</p>
+            <p class="admin-head-note">회원이 <a th:href="@{/spots}" target="_blank" rel="noopener" class="font-medium text-indigo-600 hover:underline">광고센터<span class="sr-only">(새 탭)</span></a>에서 신청하면 여기에서 승인합니다. 입금이 확인되면 배너가 저절로 올라가고 끝나는 날에 내려갑니다. 환불할 돈을 보내는 일과 세금계산서 발행은 직접 해 주세요.</p>
         </header>
 
         <section class="admin-card" aria-labelledby="reviews-title">
@@ -75,7 +75,7 @@
                             <th:block th:if="${item.hidden() == null}" th:text="${item.state()}">게시 중</th:block>
                             <th:block th:unless="${item.hidden() == null}"><span class="inline-flex whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">안 나옴</span>
                                 <span class="text-slate-600" th:text="${item.hidden()}">위치 꺼짐</span>
-                                <a th:if="${item.fix() != null}" th:href="@{${item.fix()}}" class="font-medium text-indigo-600 hover:underline">고치러 가기</a></th:block>
+                                <a th:if="${item.fix() != null}" th:href="@{${item.fix()}}" target="_blank" rel="noopener" class="font-medium text-indigo-600 hover:underline">고치러 가기<span class="sr-only">(새 탭)</span></a></th:block>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3">
                             <button th:if="${item.live()}" data-manage type="button" class="stop-item admin-row-button"
@@ -126,7 +126,7 @@
                     <tr th:each="place : ${places}" class="place-row hover:bg-slate-50/60">
                         <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${place.name()}">머리글 큰 배너</td>
                         <td class="whitespace-nowrap px-4 py-3 text-slate-700">
-                            <a th:if="${place.groupHref() != null}" th:href="@{${place.groupHref()}}" class="font-medium text-indigo-600 hover:underline" th:text="${place.group()}">머리글 큰</a>
+                            <a th:if="${place.groupHref() != null}" th:href="@{${place.groupHref()}}" target="_blank" rel="noopener" class="font-medium text-indigo-600 hover:underline" th:text="${place.group()}">머리글 큰</a>
                             <th:block th:if="${place.groupHref() == null}" th:text="${place.group()}">머리글 큰</th:block>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="|${#numbers.formatInteger(place.won(), 1, 'COMMA')}원|">70,000원</td>
@@ -138,7 +138,7 @@
                             <span th:case="'STOPPED'" class="inline-flex whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">못 팖</span>
                             <span th:case="'FULL'" class="inline-flex whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">다 참</span>
                             <span th:if="${place.why() != null}" th:text="${place.why()}">위치 꺼짐</span>
-                            <a th:if="${place.fix() != null}" th:href="@{${place.fix()}}" class="font-medium text-indigo-600 hover:underline">고치러 가기</a>
+                            <a th:if="${place.fix() != null}" th:href="@{${place.fix()}}" target="_blank" rel="noopener" class="font-medium text-indigo-600 hover:underline">고치러 가기<span class="sr-only">(새 탭)</span></a>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3">
                             <button data-manage type="button" class="edit-place admin-row-button"
