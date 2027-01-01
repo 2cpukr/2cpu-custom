@@ -20,7 +20,7 @@
                 <button data-manage type="button" id="open-add"
                         class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">판매자 넣기</button>
             </div>
-            <p class="admin-head-note">회원이 <a th:href="@{/seller}" class="font-medium text-indigo-600 hover:underline">판매자 안내</a>에서 신청하면 여기에서 승인합니다. 승인하거나 거절하면 회원에게 쪽지가 갑니다. 신청하지 않은 회원은 "판매자 넣기"로 바로 넣습니다.</p>
+            <p class="admin-head-note">회원이 <a th:href="@{/seller}" target="_blank" rel="noopener" class="font-medium text-indigo-600 hover:underline">판매자 안내<span class="sr-only">(새 탭)</span></a>에서 신청하면 여기에서 승인합니다. 승인하거나 거절하면 회원에게 쪽지가 갑니다. 신청하지 않은 회원은 "판매자 넣기"로 바로 넣습니다.</p>
         </header>
         <p th:if="${closed != null}" class="sellers-closed break-keep text-sm text-amber-800" th:text="${closed}">장터 게시판의 스킨 설정에서 회원그룹을 고르세요.</p>
 

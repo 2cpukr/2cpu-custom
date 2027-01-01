@@ -127,7 +127,7 @@ class SpotFollowTest extends SpotTestBase {
 
         slot("on", false);
         assertThat(page(client, "/spots/my")).contains("잠시 안 나옴", "사이트 사정으로 잠시 나오지 않고 있습니다.");
-        assertThat(admin("/admin/twocpu-spots")).satisfies(inOrder(">안 나옴<", "위치 꺼짐", "/admin/banner-slots", "고치러 가기", "못 팖", "위치 꺼짐"));
+        assertThat(admin("/admin/twocpu-spots")).satisfies(inOrder(">안 나옴<", "위치 꺼짐", "/admin/banner-slots\" target=\"_blank\"", "고치러 가기", "못 팖", "위치 꺼짐"));
         assertThat(todos()).contains("안 나오는 배너 광고");
         assertThat(admin("/admin/banner-groups")).contains("지금은 못 팖");
         assertThat(page(client, "/spots")).as("not sold where nobody would see it").doesNotContain("목록 위");
