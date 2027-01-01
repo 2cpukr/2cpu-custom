@@ -103,10 +103,7 @@
     .token-depositor > ul { order: 3; }
 }
 
-/* 판매자 안내(templates/seller.html): 제목 띠 아래를 가는 선으로 나눈 부분들, 글은 제목과 같은 자리에서 시작. PC에서 파는 물건 칸은 글 너비만큼만. */
-:where(.seller-guide) > * { padding: 1rem var(--twocpu-inset, 1.25rem); word-break: keep-all; }
-:where(.seller-guide) > p { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-.seller-guide > section { border-top: 1px solid var(--twocpu-line, #e2e8f0); }
+/* 판매자 안내(templates/seller.html, 상자 모양은 javaboard의 .parts-box): PC에서 파는 물건 칸은 글 너비만큼만. */
 @media (min-width: 640px) {
     .seller-form #goods { max-width: 28.75rem; }
 }
@@ -155,7 +152,7 @@
     --jb-slate-50: #e9eef5; --jb-slate-100: #e6ebf2; --jb-slate-200: #d0d8e4; --jb-slate-300: #b4bfcf;
     --jb-slate-400: #626e84; --jb-slate-500: #566175; --jb-slate-600: #465166; --jb-slate-700: #273248;
     --jb-slate-800: #1f293b; --jb-slate-900: #1a2333; --jb-slate-950: #0f1624;
-    --rounded-box: 4px; --rounded-btn: 3px; --twocpu-inset: 1rem;
+    --rounded-box: 4px; --rounded-btn: 3px; --twocpu-inset: 1rem; --box-inset: var(--twocpu-inset);
     --twocpu-back: var(--jb-page); --twocpu-line: #c3ccd9; --twocpu-edge: #b4bfcf; --twocpu-field: var(--jb-page); --twocpu-hover: #e5ebf4;
     --twocpu-shadow: none;
     --twocpu-strip: #dfe6f1; --twocpu-navy: #22345f;
