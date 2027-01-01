@@ -17,10 +17,13 @@ public class SellerRequest {
     static final int GOODS = 100;
 
     public enum Status {
-        WAITING, APPROVED,
+        WAITING,
+        /** 전에 판매자였던 회원의 기다리는 신청. */
+        RETURNING,
+        APPROVED,
         /** {@link SellerRequests#AGAIN_DAYS}일 동안 다시 신청할 수 없음. */
         REFUSED,
-        /** 관리자가 판매자에서 뺌. 관리자만 다시 넣을 수 있음. */
+        /** 관리자가 판매자에서 뺌. 다시 신청할 수 있음. */
         REMOVED
     }
 
@@ -47,13 +50,17 @@ public class SellerRequest {
     }
 
     void apply(String goods) {
-        change(Status.WAITING);
+        change(status == Status.APPROVED || status == Status.REMOVED ? Status.RETURNING : Status.WAITING);
         this.goods = goods;
     }
 
     void end(Status how) {
         change(how);
         this.goods = null;
+    }
+
+    boolean isWaiting() {
+        return status == Status.WAITING || status == Status.RETURNING;
     }
 
     private void change(Status status) {

@@ -54,7 +54,7 @@ class SellerWebTest extends TokenTestBase {
     /** 이 회원 줄의 단추들까지. */
     private String row(long member) throws Exception {
         var html = adminPage();
-        int url = html.indexOf(API + "/" + member + "/personal");
+        int url = html.indexOf("data-id=\"" + member + "\"");
         assertThat(url).as("the member is on the screen").isPositive();
         return html.substring(html.lastIndexOf("<tr", url), html.indexOf("</tr>", url));
     }
@@ -80,7 +80,7 @@ class SellerWebTest extends TokenTestBase {
         assertThat(get(signedIn("slw-good"), "/my/tokens/buy").statusCode()).isEqualTo(404);
         var client = applied("slw-good", "서버와 네트워크 장비");
         assertThat(page(client, "/seller")).contains("승인되면 쪽지로 알려 드립니다.", "신청 취소").doesNotContain("name=\"goods\"");
-        assertThat(row(member)).contains("승인", "거절", "서버와 네트워크 장비").doesNotContain("승인받을회원");
+        assertThat(row(member)).contains("승인", "거절", "서버와 네트워크 장비", "승인받을회원").doesNotContain("전에 판매자였음");
 
         assertThat(press("/" + member + "/approve")).isEqualTo(204);
         assertThat(jdbcTemplate.queryForList("SELECT target_id FROM admin_audit_logs WHERE action = 'TWOCPU_SELLER_APPROVE'", String.class))
@@ -114,7 +114,7 @@ class SellerWebTest extends TokenTestBase {
     }
 
     @Test
-    void aRemovedSellerComesBackOnlyThroughAnAdministrator() throws Exception {
+    void aRemovedSellerMayApplyAgainAndIsKnownAsOne() throws Exception {
         long member = member("slw-back", "다시들어올회원");
         var client = signedIn("slw-back");
         var openTab = filledIn(client, "/seller", Map.of("goods", "서버"));
@@ -127,9 +127,16 @@ class SellerWebTest extends TokenTestBase {
 
         assertThat(press("/" + member + "/remove")).isEqualTo(204);
         assertThat(press("/" + member + "/remove")).isEqualTo(409);
-        assertThat(page(client, "/seller")).contains("이 계정으로는 신청할 수 없습니다.");
         assertThat(location(postForm(client, "/seller", openTab))).isEqualTo("/seller");
-        assertThat(status(member)).isEqualTo("REMOVED");
+        assertThat(page(client, "/seller")).contains("승인되면 쪽지로 알려 드립니다.");
+        assertThat(row(member)).contains("전에 판매자였음", "서버");
+        assertThat(location(submitForm(client, "/seller", "/seller/cancel", Map.of()))).isEqualTo("/seller");
+        assertThat(status(member)).as("taking it back does not hide that").isEqualTo("REMOVED");
+        applied("slw-back", "서버");
+        assertThat(row(member)).contains("전에 판매자였음");
+        assertThat(press("/" + member + "/approve")).isEqualTo(204);
+        assertThat(row(member)).contains("seller-row", "신청 승인");
+        assertThat(press("/" + member + "/remove")).isEqualTo(204);
         assertThat(press("", "{\"nickname\":\"다시들어올회원\"}")).isEqualTo(204);
         assertThat(page(client, "/seller")).contains("이미 판매자입니다.");
     }
@@ -148,13 +155,15 @@ class SellerWebTest extends TokenTestBase {
         assertThat(submitForm(client, "/seller", "/seller", Map.of("goods", " ")).body()).contains("파는 물건을 입력하세요.");
     }
 
+    /** 판매자는 사업자라 신청 표와 판매자 표 모두 닉네임이 그대로 보이고 "개인정보 보기"가 없음. */
     @Test
-    void onlyMembersOnTheScreenAreNamed() throws Exception {
-        long stranger = member("slw-other", "화면에없는회원");
-        assertThat(press("/" + stranger + "/personal")).isEqualTo(404);
-        long asking = member("slw-named", "이름볼회원");
+    void sellersAreNamedInFull() throws Exception {
+        long member = member("slw-named", "이름볼회원");
         applied("slw-named", "키보드");
-        assertThat(sendJson("POST", API + "/" + asking + "/personal", ADMIN, PASSWORD, "{}").body()).contains("이름볼회원");
+        assertThat(row(member)).contains("request-row", ">이름볼회원</span>");
+        assertThat(press("/" + member + "/approve")).isEqualTo(204);
+        assertThat(row(member)).contains("seller-row", ">이름볼회원</td>");
+        assertThat(adminPage()).doesNotContain("개인정보 보기", "가려서 보입니다");
     }
 
     @Test
