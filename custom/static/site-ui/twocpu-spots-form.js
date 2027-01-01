@@ -6,7 +6,17 @@
     const clear = root => root.querySelectorAll("[data-error]").forEach(line => {
         line.hidden = true;
         line.textContent = "";
+        mark(line);
     });
+
+    /** 잘못이 적힌 줄의 칸을 빨갛게, 줄이 비면 도로. 화면 전체의 잘못(data-error="")에는 칸이 없습니다. */
+    const mark = line => {
+        const box = line.dataset.error
+            && line.parentElement.querySelector(":is(input, select):not([type=checkbox], [type=radio], [type=hidden])");
+        if (box) {
+            box.setAttribute("aria-invalid", String(!line.hidden));
+        }
+    };
 
     /** name의 칸 아래에 적습니다. 그런 칸이 없으면 false. */
     const tell = (root, name, text) => {
@@ -16,6 +26,7 @@
         }
         line.textContent = text;
         line.hidden = !text;
+        mark(line);
         return true;
     };
 
@@ -105,6 +116,7 @@
                 whole(wrong.length > 0 ? [wrong[0][1]].flat()[0] : problem?.detail || "보내지 못했습니다. 로그인이 끝났으면 다시 로그인해 주세요.");
             }
             form.querySelector("[data-error]:not([hidden])")?.scrollIntoView({ block: "center" });
+            form.querySelector("[aria-invalid=true]")?.focus({ preventScroll: true });
         } catch {
             button.disabled = false;
             whole("보내지 못했습니다. 인터넷 연결을 확인해 주세요.");
