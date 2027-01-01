@@ -14,6 +14,8 @@ public enum TokenAuditAction implements AuditActionType {
     TWOCPU_TOKEN_GRANT("/api/admin/twocpu/tokens/grants", "MEMBER"),
     /** 통장에서 본 입금으로 신청에 토큰을 넣음. */
     TWOCPU_TOKEN_CONFIRM("/api/admin/twocpu/tokens/orders/{id}/confirm", "TWOCPU_TOKEN_ORDER"),
+    /** 기한이 지난 신청을 뺌. */
+    TWOCPU_TOKEN_DROP("/api/admin/twocpu/tokens/orders/{id}/drop", "TWOCPU_TOKEN_ORDER"),
     /** 안 맞은 입금을 신청에 이음. */
     TWOCPU_TOKEN_ASSIGN("/api/admin/twocpu/tokens/deposits/{id}/assign", "TWOCPU_TOKEN_DEPOSIT"),
     /** 토큰과 상관없는 입금을 목록에서 뺌. */

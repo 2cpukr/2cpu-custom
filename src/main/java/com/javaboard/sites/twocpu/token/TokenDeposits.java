@@ -2,6 +2,7 @@ package com.javaboard.sites.twocpu.token;
 
 import com.javaboard.exception.BusinessException;
 import com.javaboard.service.member.MemberLookup;
+import com.javaboard.service.message.MessageService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import org.springframework.http.HttpStatus;
@@ -16,7 +17,7 @@ import java.util.function.BooleanSupplier;
 /**
  * 들어온 돈을 신청에 잇고 토큰을 넣습니다. 금액과 이름이 같은 신청이 꼭 하나일 때만 저절로 넣고, 없거나 둘 이상이면 관리자가 고를
  * 때까지 남깁니다. 계좌로 돈을 받는 다른 신청({@link OtherDeposits}, 배너 광고)도 함께 견줍니다. 신청 하나에는 한 번만
- * 들어갑니다(회원 행, 신청 행 순서로 잡음).
+ * 들어갑니다(회원 행, 신청 행 순서로 잡음). 토큰이 들어가면 산 회원에게 쪽지로 알립니다.
  */
 @Service
 class TokenDeposits {
@@ -25,15 +26,17 @@ class TokenDeposits {
     private final TokenOrderRepository orders;
     private final TokenLedger ledger;
     private final MemberLookup members;
+    private final MessageService messages;
     private final EntityManager entityManager;
     private final List<OtherDeposits> others;
 
     TokenDeposits(TokenDepositRepository deposits, TokenOrderRepository orders, TokenLedger ledger, MemberLookup members,
-                  EntityManager entityManager, List<OtherDeposits> others) {
+                  MessageService messages, EntityManager entityManager, List<OtherDeposits> others) {
         this.deposits = deposits;
         this.orders = orders;
         this.ledger = ledger;
         this.members = members;
+        this.messages = messages;
         this.entityManager = entityManager;
         this.others = others;
     }
@@ -96,6 +99,18 @@ class TokenDeposits {
         return order;
     }
 
+    /** 기한이 지나도록 돈이 오지 않은 신청을 확인할 것에서 뺍니다. 기한이 남은 신청은 회원만 취소합니다. */
+    @Transactional
+    public void drop(Long orderId) {
+        var order = order(orderId);
+        members.hold(order.getUserId());
+        entityManager.refresh(order, LockModeType.PESSIMISTIC_WRITE);
+        if (order.getStatus() != TokenOrder.Status.WAITING || order.waiting(Instant.now())) {
+            throw new BusinessException(HttpStatus.CONFLICT, "기한이 지난 신청만 뺄 수 있습니다. 화면을 새로 고쳐 주세요.");
+        }
+        order.cancel();
+    }
+
     /** 토큰과 상관없는 입금을 목록에서 뺍니다. */
     @Transactional
     public void dismiss(Long depositId) {
@@ -125,6 +140,14 @@ class TokenDeposits {
             return false;
         }
         order.pay(how, tokens, amount);
-        return ledger.change(order.getUserId(), tokens, "토큰 구매 %,d원".formatted(amount));
+        if (!ledger.change(order.getUserId(), tokens, "토큰 구매 %,d원".formatted(amount))) {
+            return false;
+        }
+        messages.sendFromSite(order.getUserId(), "토큰이 들어왔습니다", """
+                입금 %,d원을 확인해 토큰 %,d개를 넣었습니다. 이제 남은 토큰은 %,d개입니다.
+
+                장터에 글을 쓰거나 끌어 올리면 저절로 씁니다. 내역은 마이페이지의 "토큰"에서 볼 수 있습니다."""
+                .formatted(amount, tokens, ledger.balance(order.getUserId())), null);
+        return true;
     }
 }

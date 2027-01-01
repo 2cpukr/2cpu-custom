@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+import java.time.Duration;
 import java.time.Instant;
 
 /** 토큰 사기 신청 하나: 얼마를 어떤 이름으로 보낼지. 입금이 확인되면 토큰이 들어갑니다. */
@@ -18,6 +19,9 @@ import java.time.Instant;
 public class TokenOrder {
 
     static final int DEPOSITOR = 40;
+
+    /** 기한이 지났어도 관리자가 입금을 이을 수 있는 동안. */
+    static final Duration LATE = Duration.ofDays(30);
 
     /** 기한이 지난 것은 따로 적지 않습니다: 기다리는 채로 {@code expiresAt}이 지난 것입니다. */
     public enum Status {
@@ -72,6 +76,11 @@ public class TokenOrder {
 
     boolean waiting(Instant now) {
         return status == Status.WAITING && now.isBefore(expiresAt);
+    }
+
+    /** 관리자가 "입금 확인"을 누를 수 있음: 기다리는 것과, 기한이 지났어도 {@link #LATE} 안의 것. */
+    boolean payable(Instant now) {
+        return status == Status.WAITING && userId != null && now.isBefore(expiresAt.plus(LATE));
     }
 
     void cancel() {

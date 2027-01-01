@@ -3,6 +3,7 @@
 [actions]
 TWOCPU_TOKEN_GRANT = 장터 토큰 주기·빼기
 TWOCPU_TOKEN_CONFIRM = 장터 토큰 입금 확인
+TWOCPU_TOKEN_DROP = 장터 토큰 신청 빼기
 TWOCPU_TOKEN_ASSIGN = 장터 토큰 입금의 회원 고르기
 TWOCPU_TOKEN_DISMISS = 장터 토큰 입금 빼기
 TWOCPU_TOKEN_TOP_END = 장터 광고 내리기
