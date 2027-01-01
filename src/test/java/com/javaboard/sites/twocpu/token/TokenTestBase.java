@@ -76,6 +76,9 @@ public abstract class TokenTestBase extends WebIntegrationTest {
         boardPoints.save(rules);
         siteSettings().set("point.enabled", true);
         siteSettings().set("point.login", 0);
+        siteSettings().set(TokenSettings.PER_POST.key(), 1);
+        siteSettings().set(TokenSettings.WON.key(), 1000);
+        siteSettings().put(TokenSettings.PACKAGES_KEY, "50,100,200");
         siteSettings().put(TokenSettings.ACCOUNT_KEY, "국민은행 000000-00-000000 투씨피유");
         return board;
     }

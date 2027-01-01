@@ -3,16 +3,15 @@
 // 관리자 "장터 토큰"(custom/templates/admin/twocpu/tokens.html): 토큰 주기·빼기, 안 맞은 입금의 회원 고르기와 빼기, 입금 확인.
 (() => {
     const request = window.adminApi.client("../api/admin/twocpu/tokens");
-    const MOST = 10_000;
     const find = selector => document.querySelector(selector);
     const number = value => value.toLocaleString("ko-KR");
     const post = (path, json) => request(path, { method: "POST", ...(json ? { json } : {}) });
 
-    /** 칸에 적은 토큰: 1~10,000의 정수가 아니면 보내지 않음. */
+    /** 칸에 적은 토큰: 1 이상의 정수가 아니면 보내지 않음. */
     function tokens(box) {
         const value = Number(box.value);
-        if (!Number.isInteger(value) || value < 1 || value > MOST) {
-            throw { status: 400, message: `토큰은 1~${number(MOST)}개 사이의 숫자로 적어 주세요.` };
+        if (!Number.isInteger(value) || value < 1) {
+            throw { status: 400, message: "토큰은 1 이상의 숫자로 적어 주세요." };
         }
         return value;
     }
@@ -84,7 +83,7 @@
         name: find("#confirm-said"),
         nameKey: "said",
         opening: button => {
-            find("#confirm-tokens").textContent = button.dataset.tokens;
+            find("#confirm-tokens").textContent = number(Number(button.dataset.tokens));
         },
         errors: find("#confirm-errors"),
         confirm: find("#confirm-submit"),

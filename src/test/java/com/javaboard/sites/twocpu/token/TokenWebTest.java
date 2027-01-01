@@ -179,7 +179,7 @@ class TokenWebTest extends TokenTestBase {
         assertThat(post(admin, "grants", grant(-4))).isEqualTo(200);
         assertThat(post(admin, "grants", grant(-7))).isEqualTo(409);
         assertThat(post(admin, "grants", grant(0))).isEqualTo(400);
-        assertThat(post(admin, "grants", grant(10_001))).isEqualTo(400);
+        assertThat(post(admin, "grants", grant(TokenSettings.MOST_TOKENS + 1))).isEqualTo(400);
         assertThat(ledger.balance(seller)).isEqualTo(6);
         assertThat(auditOf("TWOCPU_TOKEN_GRANT")).contains("tokens=-4").doesNotContain("환불");
         assertThat(page(signedIn("tkw-grant"), "/my/tokens")).satisfies(inOrder("6개", "환불", "-4", "환불", "+10"));

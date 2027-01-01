@@ -33,7 +33,7 @@ class SellerGuide {
                     + (percent == 100 ? " 값은 새 글과 같습니다." : percent == 0 ? " 값은 들지 않습니다." : " 값은 새 글의 " + percent + "%입니다.")
                     + (days > 0 ? " 글을 쓴 지 " + days + "일 뒤부터 됩니다." : ""));
             if (tokens.selling()) {
-                gains.add("글값을 포인트 대신 토큰으로 낼 수 있습니다. 글 하나에 토큰 %d개, %,d원입니다."
+                gains.add("글값을 포인트 대신 토큰으로 낼 수 있습니다. 글 하나에 토큰 %,d개, %,d원입니다."
                         .formatted(tokens.perPost(), (long) tokens.perPost() * tokens.won()));
             }
             var differences = new ArrayList<String>();
