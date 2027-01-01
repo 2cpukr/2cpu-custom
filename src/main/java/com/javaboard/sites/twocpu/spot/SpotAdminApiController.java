@@ -67,6 +67,11 @@ class SpotAdminApiController {
         service.stop(id);
     }
 
+    @PostMapping("/items/{id}/refund")
+    void refundSent(@PathVariable Long id) {
+        service.refundSent(id);
+    }
+
     @PostMapping("/orders/{id}/confirm")
     void confirm(@PathVariable Long id) {
         payments.confirm(id);

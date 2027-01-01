@@ -166,7 +166,7 @@ class SpotWebTest extends SpotTestBase {
         assertThat(press("/items/" + item + "/stop")).isEqualTo(409);
         assertThat(lastMessage(member)).contains("70,000원");
         assertThat(page(client, "/spots/my")).contains("내림", "70,000원을 돌려드립니다.");
-        assertThat(adminPage()).contains("내림, 70,000원 환불");
+        assertThat(adminPage()).contains("70,000원 돌려줄 것");
 
         // 이미 내보낸 그림 그대로 다시: 확인 없이 바로 입금을 기다립니다. 내린 것은 아니므로 다시 봅니다.
         var again = apply(client, "spw-change", 70000, Map.of(), new Ad(top, day(51), 1, "바꾼 그림", null, item));

@@ -49,6 +49,16 @@ class SpotNotices {
                 .collect(Collectors.joining("\n")) + WHERE);
     }
 
+    void started(SpotOrder order, SpotItem item) {
+        send(order, "광고가 시작됐습니다", name(item) + " 광고가 나오고 있습니다. " + DAY.format(item.getEndsOn()) + "까지 나옵니다." + WHERE);
+    }
+
+    /** @param selling 그 상품을 지금도 파는지 */
+    void ending(SpotOrder order, SpotItem item, boolean selling) {
+        send(order, "광고가 곧 끝납니다", name(item) + " 광고가 " + DAY.format(item.getEndsOn()) + "에 끝납니다."
+                + (selling ? "\n\n더 내려면 광고센터의 \"내 광고\"에서 \"1주 더\"를 눌러 주세요." : WHERE));
+    }
+
     void pictureChanged(SpotOrder order, SpotItem item) {
         send(order, "광고 그림을 바꿨습니다", name(item) + " 광고가 이제 새 그림으로 나옵니다." + WHERE);
     }

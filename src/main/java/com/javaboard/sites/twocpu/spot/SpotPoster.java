@@ -46,7 +46,7 @@ class SpotPoster {
                 || !approved.stream().allMatch(item -> pictures.exists(item.getImageFile()))) {
             return false;
         }
-        var taken = seats.hold(spotIds, order.getId());
+        var taken = seats.holdFor(order, spotIds);
         for (var item : approved) {
             var spot = taken.spot(item.getSpotId()).orElseThrow();
             var today = seats.today();
@@ -55,6 +55,9 @@ class SpotPoster {
             taken.add(spot.getId(), item.getStartsOn(), item.getEndsOn());
             item.placed(banners.place(spot.getGroupId(), name(item), item.picture(),
                     displayTime.startOf(item.getStartsOn()), displayTime.endOf(item.getEndsOn())));
+            if (item.getStartsOn().equals(today)) {
+                item.toldStart(); // 입금을 확인했다는 쪽지로 압니다.
+            }
         }
         order.pay();
         notices.paid(order, approved);

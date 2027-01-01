@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
@@ -83,6 +84,18 @@ public class SpotItem {
     /** 내렸을 때 돌려줄 돈. */
     private Integer refund;
 
+    /** 돌려줄 돈을 보낸 때. */
+    @Column(name = "refund_sent_at")
+    private Instant refundSentAt;
+
+    /** 시작했다고 회원에게 알린 때. */
+    @Column(name = "start_told_at")
+    private Instant startToldAt;
+
+    /** 곧 끝난다고 회원에게 알린 때. */
+    @Column(name = "end_told_at")
+    private Instant endToldAt;
+
     protected SpotItem() {
     }
 
@@ -155,9 +168,31 @@ public class SpotItem {
         ask(null);
     }
 
+    /** 내렸고, 돌려줄 돈을 아직 보내지 않았습니다. */
+    boolean refundDue() {
+        return refund != null && refund > 0 && refundSentAt == null;
+    }
+
+    void refundSent() {
+        refundSentAt = Instant.now();
+    }
+
+    void toldStart() {
+        startToldAt = Instant.now();
+    }
+
+    void toldEnd() {
+        endToldAt = Instant.now();
+    }
+
     /** 돈을 받고 올려, 아직 끝나지 않은 광고. */
     boolean live(LocalDate today) {
         return bannerId != null && status == Status.APPROVED && !today.isAfter(endsOn);
+    }
+
+    /** 지금 사이트에 나와야 하는 광고. */
+    boolean showing(LocalDate today) {
+        return live(today) && !today.isBefore(startsOn);
     }
 
     public Long getId() { return id; }
@@ -175,4 +210,6 @@ public class SpotItem {
     public Long getBannerId() { return bannerId; }
     public LocalDate getStoppedOn() { return stoppedOn; }
     public Integer getRefund() { return refund; }
+    public Instant getStartToldAt() { return startToldAt; }
+    public Instant getEndToldAt() { return endToldAt; }
 }

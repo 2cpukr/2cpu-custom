@@ -21,6 +21,9 @@ interface SpotOrderRepository extends JpaRepository<SpotOrder, Long> {
 
     List<SpotOrder> findByStatusAndUserIdNotNullAndExpiresAtAfter(SpotOrder.Status status, Instant now);
 
+    /** 기한 안에서 입금을 기다리는 수. */
+    long countByStatusAndUserIdNotNullAndExpiresAtAfter(SpotOrder.Status status, Instant now);
+
     /** 돈을 받지 않은 오래된 신청에 든 광고, 그다음 그 신청. */
     @Modifying
     @Query("delete from SpotItem i where i.orderId in (select o.id from SpotOrder o where o.paidAt is null and o.createdAt < :before "

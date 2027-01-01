@@ -1,6 +1,6 @@
 "use strict";
 
-// 관리자 "배너 판매"(custom/templates/admin/twocpu/spots.html): 승인·거절, 입금 확인, 내리기, 세금계산서, 파는 자리.
+// 관리자 "배너 판매"(custom/templates/admin/twocpu/spots.html): 승인·거절, 입금 확인, 내리기, 환불, 세금계산서, 광고 상품.
 (() => {
     const request = window.adminApi.client("../api/admin/twocpu/spots");
     const find = selector => document.querySelector(selector);
@@ -64,6 +64,17 @@
         doneMessage: () => "광고를 내렸습니다."
     });
 
+    window.adminDialogs.confirmEach({
+        buttons: ".refund-item",
+        dialog: find("#refund-dialog"),
+        name: find("#refund-said"),
+        nameKey: "said",
+        errors: find("#refund-errors"),
+        confirm: find("#refund-submit"),
+        action: id => post(`items/${id}/refund`),
+        doneMessage: () => "돈을 돌려보냈다고 적었습니다."
+    });
+
     // 사업자등록번호와 이메일은 누를 때 읽음(감사 로그에 남음).
     window.adminDialogs.confirmEach({
         buttons: ".issue-tax",
@@ -101,12 +112,12 @@
     window.adminDialogs.editor({
         dialog: find("#place-dialog"),
         title: find("#place-title"),
-        titles: { create: "자리 더하기", edit: "자리 수정" },
+        titles: { create: "상품 더하기", edit: "상품 수정" },
         createButton: "#open-place",
         editButtons: ".edit-place",
         errors: find("#place-errors"),
         submit: find("#place-submit"),
-        labels: { groupId: "배너 그룹", name: "자리 이름", width: "그림 너비", height: "그림 높이", weekWon: "1주 값", seats: "번갈아 나올 광고" },
+        labels: { groupId: "배너 그룹", name: "상품 이름", width: "그림 너비", height: "그림 높이", weekWon: "1주 값", seats: "번갈아 나올 광고" },
         fill: (fields, data) => {
             fields.seats.value = data?.seats ?? 4;
             fields.open.value = data?.open ?? "true";
@@ -130,6 +141,6 @@
                 open: fields.open.value === "true"
             });
         },
-        doneMessage: fields => `${fields.name.value} 자리를 저장했습니다.`
+        doneMessage: fields => `${fields.name.value} 상품을 저장했습니다.`
     });
 })();

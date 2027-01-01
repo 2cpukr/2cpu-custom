@@ -1,13 +1,9 @@
 package com.javaboard.sites.twocpu.spot;
 
 import com.javaboard.dto.member.LogPersonal;
-import com.javaboard.security.menu.AdminMenuAccess;
-import com.javaboard.service.admin.dashboard.AdminTodo;
-import com.javaboard.service.admin.dashboard.AdminTodoSource;
 import com.javaboard.service.banner.BannerImageStore;
 import com.javaboard.service.banner.PlacedBanners;
 import com.javaboard.service.member.MemberDisplayNames;
-import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,10 +19,9 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** 관리자 "배너 판매" 화면의 확인할 광고와 신청 내역, 대시보드의 할 일. 회원의 닉네임은 가리고 "개인정보 보기"로 엽니다. */
+/** 관리자 "배너 판매" 화면의 확인할 광고와 신청 내역. 회원의 닉네임은 가리고 "개인정보 보기"로 엽니다. */
 @Component
-@Order(65)
-class SpotAdminView implements AdminTodoSource {
+class SpotAdminView {
 
     static final String MENU = "twocpu-spots";
     static final String PATH = "/admin/" + MENU;
@@ -39,16 +34,18 @@ class SpotAdminView implements AdminTodoSource {
     private final SpotRepository spots;
     private final SpotSeats seats;
     private final MemberDisplayNames names;
-    private final AdminMenuAccess menuAccess;
+    private final SpotHidden hidden;
+    private final SpotFix fix;
 
     SpotAdminView(SpotOrderRepository orders, SpotItemRepository items, SpotRepository spots, SpotSeats seats, MemberDisplayNames names,
-                  AdminMenuAccess menuAccess) {
+                  SpotHidden hidden, SpotFix fix) {
         this.orders = orders;
         this.items = items;
         this.spots = spots;
         this.seats = seats;
         this.names = names;
-        this.menuAccess = menuAccess;
+        this.hidden = hidden;
+        this.fix = fix;
     }
 
     /** @param change 이미 나오는 광고의 바꿀 그림이면 참 */
@@ -58,11 +55,16 @@ class SpotAdminView implements AdminTodoSource {
     record Reviews(long total, List<ReviewRow> rows) {
     }
 
-    /** @param refund 내렸을 때 돌려준 돈이나, 지금 내리면 돌려줄 돈 */
-    record ItemRow(Long id, String name, String period, int won, String state, boolean live, int refund) {
+    /**
+     * @param hidden 나와야 하는데 안 나오는 까닭. 잘 나오면 {@code null}이고, {@code fix}는 고칠 화면(없으면 {@code null})
+     * @param live   아직 끝나지 않아 내릴 수 있는지
+     * @param refund 내렸을 때 돌려줄(돌려준) 돈이나, 지금 내리면 돌려줄 돈
+     * @param due    내렸고, 그 돈을 아직 보내지 않았는지
+     */
+    record ItemRow(Long id, String name, String period, int won, String state, String hidden, String fix, boolean live, int refund, boolean due) {
     }
 
-    /** @param tax 세금계산서: 발행할 것, 발행함, 받지 않으면 {@code null} */
+    /** @param tax 세금계산서: 발행할 것, 발행함, 고쳐 발행할 것 등. 받지 않으면 {@code null} */
     record OrderRow(Long id, String member, String depositor, int amount, boolean payable, String tax, boolean taxDue, List<ItemRow> items) {
     }
 
@@ -91,13 +93,33 @@ class SpotAdminView implements AdminTodoSource {
         var members = names.of(found.stream().map(SpotOrder::getUserId).filter(Objects::nonNull).toList());
         var byId = spots();
         var today = seats.today();
+        var unseen = hidden.of(byOrder.values().stream().flatMap(List::stream).toList());
         return found.map(order -> new OrderRow(order.getId(), order.getUserId() == null ? null : MemberDisplayNames.maskedNameOf(members, order.getUserId()),
                 order.getDepositor(), order.getAmount(), order.getStatus() == SpotOrder.Status.WAITING && order.getUserId() != null,
-                !order.wantsTax() ? null : order.getTaxIssuedAt() != null ? "발행함" : order.getStatus() == SpotOrder.Status.PAID ? "발행할 것" : "입금 뒤",
-                order.wantsTax() && order.getTaxIssuedAt() == null && order.getStatus() == SpotOrder.Status.PAID,
-                byOrder.getOrDefault(order.getId(), List.of()).stream().map(item -> new ItemRow(item.getId(), byId.get(item.getSpotId()).getName(),
-                        SpotNotices.period(item.getStartsOn(), item.getEndsOn()), item.getWon(), state(order, item, today), item.live(today),
-                        item.getRefund() != null ? item.getRefund() : item.refundOn(today))).toList()));
+                tax(order, kept(order, byOrder)), order.taxDue(kept(order, byOrder)),
+                byOrder.getOrDefault(order.getId(), List.of()).stream().map(item -> {
+                    var spot = byId.get(item.getSpotId());
+                    var why = unseen.get(item.getId());
+                    return new ItemRow(item.getId(), spot.getName(), SpotNotices.period(item.getStartsOn(), item.getEndsOn()), item.getWon(),
+                            state(order, item, today), why, why == null ? null : fix.href(why, spot.getGroupId()), item.live(today),
+                            item.getRefund() != null ? item.getRefund() : item.refundOn(today), item.refundDue());
+                }).toList()));
+    }
+
+    /** 받은 돈에서 돌려준(돌려줄) 것을 뺀 돈. 세금계산서는 이 금액으로 발행합니다. */
+    private static int kept(SpotOrder order, Map<Long, List<SpotItem>> byOrder) {
+        return order.getAmount() - byOrder.getOrDefault(order.getId(), List.of()).stream().map(SpotItem::getRefund).filter(Objects::nonNull)
+                .mapToInt(Integer::intValue).sum();
+    }
+
+    private static String tax(SpotOrder order, int kept) {
+        if (!order.wantsTax()) {
+            return null;
+        }
+        if (order.getTaxIssuedAt() != null) {
+            return order.taxDue(kept) ? "고쳐 발행할 것" : "발행함";
+        }
+        return order.getStatus() != SpotOrder.Status.PAID ? "입금 뒤" : kept > 0 ? "발행할 것" : "없음";
     }
 
     private static String state(SpotOrder order, SpotItem item, LocalDate today) {
@@ -127,19 +149,14 @@ class SpotAdminView implements AdminTodoSource {
                 .map(order -> LogPersonal.named(order.getUserId(), order.getUserId() == null ? null : names.known(order.getUserId()), null));
     }
 
-    /** 세금계산서에 적을 것. */
+    /** 세금계산서에 적을 것. 금액은 돌려준 돈을 뺀 것입니다. */
     record Tax(String businessNo, String email, String depositor, int amount) {
     }
 
     @Transactional(readOnly = true)
     public Optional<Tax> tax(Long orderId) {
         return orders.findById(orderId).filter(SpotOrder::wantsTax).map(order -> new Tax(
-                order.getBusinessNo().replaceFirst("(\\d{3})(\\d{2})(\\d{5})", "$1-$2-$3"), order.getTaxEmail(), order.getDepositor(), order.getAmount()));
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<AdminTodo> waiting() {
-        return menuAccess.canRead(MENU) ? List.of(new AdminTodo("배너 광고 확인", items.countToReview(), PATH)) : List.of();
+                order.getBusinessNo().replaceFirst("(\\d{3})(\\d{2})(\\d{5})", "$1-$2-$3"), order.getTaxEmail(), order.getDepositor(),
+                Math.toIntExact(order.getAmount() - items.sumRefunds(orderId))));
     }
 }

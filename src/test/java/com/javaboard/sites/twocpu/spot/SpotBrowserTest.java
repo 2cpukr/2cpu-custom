@@ -15,7 +15,7 @@ import org.springframework.http.HttpStatus;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** 광고센터에서 두 자리를 골라 한 번에 신청하고, 관리자가 승인하고 입금을 확인하기까지 화면의 버튼으로. 아이디는 "browser-spot-"으로 시작. */
+/** 광고센터에서 두 자리를 골라 한 번에 신청하고, 관리자가 승인하고 입금을 확인하고 환불하기까지 화면의 버튼으로. 아이디는 "browser-spot-"으로 시작. */
 @BrowserTest
 class SpotBrowserTest extends BrowserTestSupport {
 
@@ -97,5 +97,15 @@ class SpotBrowserTest extends BrowserTestSupport {
         assertThat(page.locator("#confirm-said")).hasText("브라우저상사 220,000원");
         page.locator("#confirm-submit").click();
         assertThat(page.locator(".stop-item")).hasCount(2);
+
+        // 하나를 내리고, 돌려줄 돈을 보냈다고 적습니다.
+        page.locator(".stop-item").first().click();
+        assertThat(page.locator("#stop-refund")).hasText("60,000");
+        page.locator("#stop-submit").click();
+        assertThat(page.locator(".order-rows")).containsText("60,000원 돌려줄 것");
+        page.locator(".refund-item").click();
+        assertThat(page.locator("#refund-said")).hasText("브라우저상사 60,000원");
+        page.locator("#refund-submit").click();
+        assertThat(page.locator(".order-rows")).containsText("60,000원 돌려줌");
     }
 }
