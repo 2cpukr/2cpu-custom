@@ -6,9 +6,9 @@ import com.javaboard.exception.BusinessException;
 import com.javaboard.service.audit.AuditRecorder;
 import com.javaboard.service.member.MemberAdminService;
 import com.javaboard.service.member.MemberLookup;
-import com.javaboard.service.message.MessageService;
+import com.javaboard.sites.twocpu.token.TokenRefunds;
 import com.javaboard.sites.twocpu.token.TokenSellers;
-import com.javaboard.sites.twocpu.token.TokenSettings;
+import com.javaboard.sites.twocpu.token.TokenShop;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * 관리자가 "장터 판매자"에서 하는 일: 신청 승인·거절, 판매자 넣기·빼기. 모두 업무와 같은 트랜잭션에서 감사 로그에 남기고
- * ({@link SellerAuditAction}), 신청의 결과는 사이트가 보내는 쪽지로 알립니다.
+ * ({@link SellerAuditAction}), 신청의 결과와 뺀 것은 쪽지로 알립니다({@link SellerNotices}).
  */
 @Service
 public class SellerAdminService {
@@ -25,21 +25,24 @@ public class SellerAdminService {
     private final SellerRequestRepository requests;
     private final SellerRequests applying;
     private final TokenSellers sellers;
-    private final TokenSettings tokens;
+    private final TokenRefunds refunds;
+    private final TokenShop shop;
     private final MemberLookup members;
     private final MemberAdminService memberGroups;
-    private final MessageService messages;
+    private final SellerNotices notices;
     private final AuditRecorder auditRecorder;
 
-    SellerAdminService(SellerRequestRepository requests, SellerRequests applying, TokenSellers sellers, TokenSettings tokens,
-                       MemberLookup members, MemberAdminService memberGroups, MessageService messages, AuditRecorder auditRecorder) {
+    SellerAdminService(SellerRequestRepository requests, SellerRequests applying, TokenSellers sellers, TokenRefunds refunds,
+                       TokenShop shop, MemberLookup members, MemberAdminService memberGroups, SellerNotices notices,
+                       AuditRecorder auditRecorder) {
         this.requests = requests;
         this.applying = applying;
         this.sellers = sellers;
-        this.tokens = tokens;
+        this.refunds = refunds;
+        this.shop = shop;
         this.members = members;
         this.memberGroups = memberGroups;
-        this.messages = messages;
+        this.notices = notices;
         this.auditRecorder = auditRecorder;
     }
 
@@ -48,17 +51,14 @@ public class SellerAdminService {
         var request = waiting(memberId);
         memberGroups.updateGroups(memberId, groups(), List.of());
         request.end(SellerRequest.Status.APPROVED);
-        messages.sendFromSite(memberId, "장터 판매자가 되었습니다", "판매자 신청이 승인되었습니다. 이제 장터에 올린 글을 끌어 올릴 수 있습니다."
-                + (tokens.selling() ? "\n\n글값은 포인트나 토큰으로 냅니다. 토큰은 마이페이지의 \"토큰\"에서 \"토큰 사기\"로 신청한 뒤 안내하는 계좌로"
-                + " 입금하면 들어옵니다." : ""), null);
+        notices.approved(memberId);
         audit(SellerAuditAction.TWOCPU_SELLER_APPROVE, memberId);
     }
 
     @Transactional
     public void refuse(Long memberId) {
         waiting(memberId).end(SellerRequest.Status.REFUSED);
-        messages.sendFromSite(memberId, "판매자 신청이 승인되지 않았습니다",
-                SellerRequests.AGAIN_DAYS + "일 뒤에 다시 신청할 수 있습니다.", null);
+        notices.refused(memberId);
         audit(SellerAuditAction.TWOCPU_SELLER_REFUSE, memberId);
     }
 
@@ -89,6 +89,7 @@ public class SellerAdminService {
         audit(SellerAuditAction.TWOCPU_SELLER_ADD, memberId);
     }
 
+    /** 판매자에서 뺍니다. 기다리던 토큰 신청은 취소하고, 남은 토큰과 돌려줄 돈을 쪽지로 알립니다. */
     @Transactional
     public void remove(Long memberId) {
         var request = applying.locked(memberId).orElseGet(() -> new SellerRequest(memberId));
@@ -98,6 +99,8 @@ public class SellerAdminService {
         memberGroups.updateGroups(memberId, List.of(), groups());
         request.end(SellerRequest.Status.REMOVED);
         requests.save(request);
+        boolean canceled = shop.close(memberId);
+        notices.removed(memberId, refunds.of(List.of(memberId)).getOrDefault(memberId, TokenRefunds.Left.NONE), canceled);
         audit(SellerAuditAction.TWOCPU_SELLER_REMOVE, memberId);
     }
 

@@ -43,6 +43,12 @@ class TokenAdminApiController {
         return service.confirm(id);
     }
 
+    @PostMapping("/orders/{id}/drop")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void drop(@PathVariable Long id) {
+        service.drop(id);
+    }
+
     @PostMapping("/deposits/{id}/assign")
     TokenAdminService.Paid assign(@PathVariable Long id, @Valid @RequestBody TokenAssignRequest request) {
         return service.assign(id, request);

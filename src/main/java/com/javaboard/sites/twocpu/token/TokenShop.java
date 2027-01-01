@@ -126,4 +126,23 @@ public class TokenShop {
             }
         });
     }
+
+    /**
+     * 판매자에서 빠진 회원의 돈이 들어오지 않은 신청을 기한이 지난 것까지 모두 취소합니다.
+     *
+     * @return 입금이 아직 올 수 있던 신청이 있었는지
+     */
+    @Transactional
+    public boolean close(Long memberId) {
+        members.hold(memberId);
+        boolean open = false;
+        for (var order : orders.findByUserIdAndStatus(memberId, TokenOrder.Status.WAITING)) {
+            entityManager.refresh(order, LockModeType.PESSIMISTIC_WRITE);
+            if (order.getStatus() == TokenOrder.Status.WAITING) {
+                open |= order.payable(Instant.now());
+                order.cancel();
+            }
+        }
+        return open;
+    }
 }

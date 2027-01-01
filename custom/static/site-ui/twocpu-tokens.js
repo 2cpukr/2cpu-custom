@@ -1,6 +1,6 @@
 "use strict";
 
-// 관리자 "장터 토큰"(custom/templates/admin/twocpu/tokens.html): 토큰 주기·빼기, 안 맞은 입금의 회원 고르기와 빼기, 입금 확인, 광고 내리기.
+// 관리자 "장터 토큰"(custom/templates/admin/twocpu/tokens.html): 토큰 주기·빼기, 안 맞은 입금의 회원 고르기와 빼기, 입금 확인, 기한이 지난 신청 빼기, 광고 내리기.
 (() => {
     const request = window.adminApi.client("../api/admin/twocpu/tokens");
     const find = selector => document.querySelector(selector);
@@ -89,6 +89,16 @@
         confirm: find("#confirm-submit"),
         action: id => post(`orders/${id}/confirm`),
         doneMessage: () => "토큰을 넣었습니다."
+    });
+    window.adminDialogs.confirmEach({
+        buttons: ".drop-order",
+        dialog: find("#drop-dialog"),
+        name: find("#drop-said"),
+        nameKey: "said",
+        errors: find("#drop-errors"),
+        confirm: find("#drop-submit"),
+        action: id => post(`orders/${id}/drop`),
+        doneMessage: () => "신청을 뺐습니다."
     });
     window.adminDialogs.confirmEach({
         buttons: ".end-top",

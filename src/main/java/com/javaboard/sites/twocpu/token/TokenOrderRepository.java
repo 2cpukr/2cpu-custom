@@ -33,7 +33,9 @@ interface TokenOrderRepository extends JpaRepository<TokenOrder, Long> {
     /** 이 금액을 기다리는 신청들. */
     List<TokenOrder> findByStatusAndAmountAndExpiresAtAfter(TokenOrder.Status status, int amount, Instant now);
 
-    long countByStatusAndExpiresAtAfter(TokenOrder.Status status, Instant now);
+    long countByStatusAndUserIdNotNullAndExpiresAtAfter(TokenOrder.Status status, Instant after);
+
+    List<TokenOrder> findByUserIdAndStatus(Long userId, TokenOrder.Status status);
 
     /** 관리자가 입금을 이을 수 있는 신청: 기다리는 것과, 기한이 지났어도 {@code after} 뒤의 것. */
     List<TokenOrder> findByStatusAndUserIdNotNullAndExpiresAtAfterOrderByIdDesc(TokenOrder.Status status, Instant after, Limit most);
