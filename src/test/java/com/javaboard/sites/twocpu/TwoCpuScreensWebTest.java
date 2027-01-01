@@ -145,8 +145,9 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         try {
             assertThat(get(browser(), "/boards/screens_open").body())
                     .satisfies(inOrder("id=\"site-sidebar\"", "id=\"board-menu\"", "id=\"today-links-side\"", "화면 링크 제목", "id=\"site-footer\""));
+            siteSettings().set("home.rows", "recent2\nlinks");
             assertThat(get(browser(), "/").body()).contains("id=\"today-links\"", "화면 링크 요약").doesNotContain("id=\"today-links-side\"");
-            siteSettings().set("today_links.home_enabled", false);
+            siteSettings().set("home.rows", "");
             assertThat(get(browser(), "/").body()).contains("id=\"today-links-side\"").doesNotContain("id=\"today-links\"");
         } finally {
             siteSettings().restore();
