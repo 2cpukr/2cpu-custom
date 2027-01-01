@@ -59,6 +59,41 @@
             </div>
         </section>
 
+        <section th:unless="${tops.isEmpty() and topAlone == 0}" class="admin-card" aria-labelledby="tops-title">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4">
+                <h2 id="tops-title" class="text-base font-semibold text-slate-900"><th:block th:with="reserved=${#lists.size(tops.?[way == '단독 예약'])}" th:text="|지금 광고 ${tops.size() - reserved}개${reserved > 0 ? ', 예약 ' + reserved + '개' : ''}|">지금 광고 4개, 예약 1개</th:block>
+                    <span class="text-sm font-normal text-slate-500" th:text="|장터마다 자리 ${topSlots}개 (${topSlots > 1 ? '단독은 ' + (topSlots - 1) + '개까지' : '공유만'})|">장터마다 자리 3개 (단독은 2개까지)</span></h2>
+                <p class="text-sm text-slate-600"><th:block th:if="${topAlone > 0}" th:text="|1주에 ${topSlots > 1 ? '단독 ' + #numbers.formatInteger(topAlone, 1, 'COMMA') + '개, ' : ''}공유 ${#numbers.formatInteger(topShared, 1, 'COMMA')}개 (${topDiscount}% 할인)|">1주에 단독 5,000개, 공유 4,000개 (20% 할인)</th:block><th:block th:if="${topAlone == 0}">새 광고를 받지 않음</th:block>
+                    <a th:if="${@adminMenuAccess.canRead('settings')}" th:href="@{/admin/settings} + '#setting-twocpu.token_top_week'" class="ml-1 font-medium text-indigo-700 hover:underline">설정</a></p>
+            </div>
+            <div th:unless="${tops.isEmpty()}" class="overflow-x-auto" tabindex="0" role="region" aria-label="지금 광고 표">
+                <table class="admin-table">
+                    <thead class="admin-table-head">
+                    <tr>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">글</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">회원</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">방법</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">기간</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3 text-right">낸 토큰</th>
+                        <th scope="col" class="px-4 py-3"><span class="sr-only">할 일</span></th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                    <tr th:each="row : ${tops}" class="top-row hover:bg-slate-50/60">
+                        <td class="px-4 py-3 text-slate-700"><a th:href="@{${row.url()}}" target="_blank" rel="noopener" class="break-all text-indigo-600 hover:underline" th:text="${row.title()}">글 제목</a></td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${row.member()}">회원</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${row.way()}">단독</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-slate-600" th:text="${row.period()}">01-01 ~ 01-08</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700" th:text="${#numbers.formatInteger(row.tokens(), 1, 'COMMA')}">5,000</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                            <button data-manage type="button" class="end-top admin-row-button" th:attr="data-id=${row.id()},data-said=${row.title()},data-tokens=${row.rest()}">내리기</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <section class="admin-card" aria-labelledby="orders-title">
             <div class="border-b border-slate-200 px-5 py-4">
                 <h2 id="orders-title" class="text-base font-semibold text-slate-900">신청과 내역</h2>
@@ -161,6 +196,15 @@
             <p class="mt-2 break-keep text-sm text-slate-600"><strong id="confirm-said" class="break-all text-slate-900">입금자 50,000원</strong>이 통장에 들어왔습니까? 토큰 <span id="confirm-tokens">50</span>개를 넣습니다.</p>
             <div th:replace="~{admin/dialogs :: errors('confirm-errors')}"></div>
             <div th:replace="~{admin/dialogs :: confirmActions('confirm-submit', '토큰 넣기')}"></div>
+        </div>
+    </dialog>
+
+    <dialog id="top-dialog" aria-labelledby="top-title" class="w-full max-w-md admin-dialog">
+        <div class="p-6">
+            <h2 id="top-title" class="text-lg font-semibold text-slate-900">광고 내리기</h2>
+            <p class="mt-2 break-keep text-sm text-slate-600"><strong id="top-said" class="break-all text-slate-900">글 제목</strong> 광고를 내리고 남은 토큰 <span id="top-tokens">5</span>개를 돌려줍니다. 글은 그대로 있고, 판매자에게 쪽지로 알립니다.</p>
+            <div th:replace="~{admin/dialogs :: errors('top-errors')}"></div>
+            <div th:replace="~{admin/dialogs :: confirmActions('top-submit', '내리기')}"></div>
         </div>
     </dialog>
 

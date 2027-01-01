@@ -6,6 +6,7 @@ import com.javaboard.exception.BusinessException;
 import com.javaboard.security.AdminAccounts;
 import com.javaboard.service.audit.AuditRecorder;
 import com.javaboard.service.member.MemberLookup;
+import com.javaboard.service.message.MessageService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,12 +17,16 @@ public class TokenAdminService {
 
     private final TokenDeposits deposits;
     private final TokenLedger ledger;
+    private final MarketTops tops;
+    private final MessageService messages;
     private final MemberLookup members;
     private final AdminAccounts admins;
     private final AuditRecorder auditRecorder;
 
     TokenAdminService(TokenDeposits deposits, TokenLedger ledger, MemberLookup members, AdminAccounts admins,
-                      AuditRecorder auditRecorder) {
+                      AuditRecorder auditRecorder, MarketTops tops, MessageService messages) {
+        this.tops = tops;
+        this.messages = messages;
         this.deposits = deposits;
         this.ledger = ledger;
         this.members = members;
@@ -70,6 +75,16 @@ public class TokenAdminService {
         auditRecorder.recordAdminAction(TokenAuditAction.TWOCPU_TOKEN_ASSIGN, String.valueOf(depositId),
                 "order=" + request.orderId() + ", tokens=" + request.tokens());
         return new Paid(request.tokens());
+    }
+
+    /** 장터 맨 위 광고를 내립니다. 남은 기간과 겹친 만큼의 토큰을 돌려주고 쪽지로 알립니다. */
+    @Transactional
+    public Paid endTop(Long topId) {
+        var ended = tops.end(topId, true).orElseThrow(() -> new BusinessException(HttpStatus.CONFLICT, "이미 끝난 광고입니다."));
+        messages.sendFromSite(ended.userId(), "장터 광고를 내렸습니다", "관리자가 장터 맨 위의 광고를 내렸습니다."
+                + (ended.refund() > 0 ? " 토큰 %,d개를 돌려드렸습니다.".formatted(ended.refund()) : ""), null);
+        auditRecorder.recordAdminAction(TokenAuditAction.TWOCPU_TOKEN_TOP_END, String.valueOf(topId), "tokens=" + ended.refund());
+        return new Paid(ended.refund());
     }
 
     @Transactional
