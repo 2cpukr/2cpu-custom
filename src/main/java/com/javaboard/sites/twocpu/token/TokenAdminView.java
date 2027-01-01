@@ -44,15 +44,17 @@ class TokenAdminView implements AdminTodoSource {
     private final DisplayTime displayTime;
     private final PaySync paySync;
     private final AdminMenuAccess menuAccess;
+    private final List<OtherDeposits> others;
 
     TokenAdminView(TokenOrderRepository orders, TokenDepositRepository deposits, MemberDisplayNames names, DisplayTime displayTime,
-                   PaySync paySync, AdminMenuAccess menuAccess) {
+                   PaySync paySync, AdminMenuAccess menuAccess, List<OtherDeposits> others) {
         this.orders = orders;
         this.deposits = deposits;
         this.names = names;
         this.displayTime = displayTime;
         this.paySync = paySync;
         this.menuAccess = menuAccess;
+        this.others = others;
     }
 
     /** @param open 아직 돈을 기다려 "입금 확인"을 누를 수 있음 */
@@ -106,10 +108,17 @@ class TokenAdminView implements AdminTodoSource {
         var members = names(open);
         return new Unmatched(waiting.size() < MOST ? waiting.size() : deposits.countByStatus(TokenDeposit.Status.WAITING),
                 waiting.stream().map(deposit -> new DepositRow(deposit.getId(), displayTime.formatMinutes(deposit.getReceivedAt()),
-                        deposit.getDepositor(), deposit.getAmount(), reason(deposit, open, now))).toList(),
+                        deposit.getDepositor(), deposit.getAmount(), elsewhere(deposit).orElseGet(() -> reason(deposit, open, now)))).toList(),
                 open.stream().map(order -> new Choice(order.getId(), "%s %,d원 (입금자 %s%s)".formatted(
                         MemberDisplayNames.maskedNameOf(members, order.getUserId()), order.getAmount(), order.getDepositor(),
                         order.waiting(now) ? "" : ", 기한 지남"), order.getTokens(), order.getAmount())).toList());
+    }
+
+    /** 같은 이름으로 돈을 기다리는 다른 신청(배너 광고)이 있으면 그 화면에서 볼 수 있게. */
+    private Optional<String> elsewhere(TokenDeposit deposit) {
+        return others.stream().filter(other -> other.waitingDeposits().stream()
+                        .anyMatch(order -> DepositorName.same(order.depositor(), deposit.getDepositor())))
+                .map(other -> "같은 이름의 %s 신청이 있음".formatted(other.name())).findFirst();
     }
 
     private static String reason(TokenDeposit deposit, List<TokenOrder> open, Instant now) {
