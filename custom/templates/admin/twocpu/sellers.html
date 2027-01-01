@@ -52,7 +52,7 @@
                         <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${row.joined()}">2025-11-26</td>
                         <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${#numbers.formatInteger(row.posts(), 1, 'COMMA')}">24</td>
                         <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${#numbers.formatInteger(row.reports(), 1, 'COMMA')}">0</td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                        <td class="whitespace-nowrap px-4 py-3">
                             <button data-manage type="button" class="approve-request admin-row-button" th:attr="data-id=${row.id()},data-name=${row.member()}">승인</button>
                             <button data-manage type="button" class="refuse-request admin-row-button" th:attr="data-id=${row.id()},data-name=${row.member()}">거절</button>
                         </td>
@@ -89,7 +89,7 @@
                         <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${row.since()}">12-31 14:10</td>
                         <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${row.how()}">신청 승인</td>
                         <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700" th:text="${#numbers.formatInteger(row.tokens(), 1, 'COMMA')}">49</td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                        <td class="whitespace-nowrap px-4 py-3">
                             <button data-manage type="button" class="remove-seller admin-row-button"
                                     th:attr="data-id=${row.id()},data-name=${row.member()},data-tokens=${row.tokens()},data-refund=${row.refund()}">빼기</button>
                         </td>

@@ -46,7 +46,7 @@
                         <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${row.depositor()}">입금자</td>
                         <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700" th:text="|${#numbers.formatInteger(row.amount(), 1, 'COMMA')}원|">50,000원</td>
                         <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${row.reason()}">같은 이름의 신청이 없음</td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                        <td class="whitespace-nowrap px-4 py-3">
                             <button data-manage type="button" class="assign-deposit admin-row-button" th:attr="data-id=${row.id()},data-amount=${row.amount()},data-said=${said}">회원 고르기</button>
                             <button data-manage type="button" class="dismiss-deposit admin-row-button" th:attr="data-id=${row.id()},data-said=${said}">빼기</button>
                         </td>
@@ -85,7 +85,7 @@
                         <td class="whitespace-nowrap px-4 py-3 text-slate-700" th:text="${row.way()}">단독</td>
                         <td class="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-slate-600" th:text="${row.period()}">01-01 ~ 01-08</td>
                         <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700" th:text="${#numbers.formatInteger(row.tokens(), 1, 'COMMA')}">5,000</td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                        <td class="whitespace-nowrap px-4 py-3">
                             <button data-manage type="button" class="end-top admin-row-button" th:attr="data-id=${row.id()},data-said=${row.title()},data-tokens=${row.rest()}">내리기</button>
                         </td>
                     </tr>

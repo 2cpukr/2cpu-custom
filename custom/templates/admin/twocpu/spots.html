@@ -87,7 +87,7 @@
                             </th:block>
                         </td>
                         <td th:if="${at.first}" th:rowspan="${at.size}" class="whitespace-nowrap px-4 py-3 align-top text-slate-700" th:text="${row.tax()}">발행할 것</td>
-                        <td th:if="${at.first}" th:rowspan="${at.size}" class="whitespace-nowrap px-4 py-3 text-right align-top">
+                        <td th:if="${at.first}" th:rowspan="${at.size}" class="whitespace-nowrap px-4 py-3 align-top">
                             <button th:if="${row.payable()}" data-manage type="button" class="confirm-order admin-row-button"
                                     th:attr="data-id=${row.id()},data-said=|${row.depositor()} ${#numbers.formatInteger(row.amount(), 1, 'COMMA')}원|">입금 확인</button>
                             <button th:if="${row.taxDue()}" data-manage type="button" class="issue-tax admin-row-button" th:attr="data-id=${row.id()}">발행하기</button>
@@ -139,7 +139,7 @@
                             <span th:if="${place.why() != null}" th:text="${place.why()}">위치 꺼짐</span>
                             <a th:if="${place.fix() != null}" th:href="@{${place.fix()}}" class="font-medium text-indigo-600 hover:underline">고치러 가기</a>
                         </td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                        <td class="whitespace-nowrap px-4 py-3">
                             <button data-manage type="button" class="edit-place admin-row-button"
                                     th:attr="data-id=${place.id()},data-group=${place.groupId()},data-name=${place.name()},data-width=${place.width()},data-height=${place.height()},data-won=${place.won()},data-seats=${place.seats()},data-open=${place.open()}">수정</button>
                         </td>
