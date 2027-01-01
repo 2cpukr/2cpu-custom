@@ -187,8 +187,8 @@ public class MemberImportStep implements LegacyImportStep {
             boolean bioShown = member.bioPublic() && !bio.isBlank();
             target.update("""
                     insert into user_profiles (user_id, nickname, nickname_key, nickname_changed_at, email, email_verified,
-                        email_verified_at, bio_shown, signature_shown, mcp_hidden, created_at, updated_at)
-                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, false, ?, ?)""",
+                        email_verified_at, bio_shown, signature_shown, mcp_hidden, links_told_only, created_at, updated_at)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, false, false, ?, ?)""",
                     userId, nickname, NicknameLook.key(nickname), member.nicknameChanged(), email,
                     email != null && member.emailVerified() != null, email == null ? null : member.emailVerified(),
                     bioShown, !signature.isBlank(), created, created);
