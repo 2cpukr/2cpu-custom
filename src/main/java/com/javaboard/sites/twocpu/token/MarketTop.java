@@ -6,13 +6,15 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 import java.time.Duration;
 import java.time.Instant;
 
 /** 장터 맨 위 광고 하나: 어느 글을 언제부터 언제까지, 단독인지 공유인지, 토큰 몇 개로. 늘리면 같은 줄의 끝과 토큰이 늘어납니다. */
 @Entity
-@Table(name = "twocpu_market_tops")
+@Table(name = "twocpu_market_tops",
+        uniqueConstraints = @UniqueConstraint(name = "uk_twocpu_market_tops_place", columnNames = {"board_id", "place"}))
 public class MarketTop {
 
     /** 한 번에 사는 기간. */
