@@ -22,15 +22,17 @@ class TokenSettingsTest {
     void aTokenStartsAtOneWon() {
         assertThat(definitions.get(TokenSettings.WON.key()).defaultValue()).isEqualTo("1");
         assertThat(definitions.get(TokenSettings.PER_POST.key()).defaultValue()).isEqualTo("1000");
+        assertThat(definitions.get(TokenSettings.TOP_WEEK.key()).defaultValue()).isEqualTo("5000");
+        assertThat(TopShare.sharedPrice(5_000, 20)).isEqualTo(4_000);
         assertThat(definitions.get(TokenSettings.PACKAGES_KEY).defaultValue()).isEqualTo("10000,50000");
     }
 
     @Test
     void onlyWhatIsNoCountIsRefused() {
-        for (var key : new String[]{TokenSettings.PER_POST.key(), TokenSettings.WON.key(), TokenSettings.PACKAGES_KEY}) {
+        for (var key : new String[]{TokenSettings.PER_POST.key(), TokenSettings.WON.key(), TokenSettings.PACKAGES_KEY, TokenSettings.TOP_WEEK.key()}) {
             var definition = definitions.get(key);
             assertThat(definition.normalizer().apply("1000000")).as(key).contains("1000000");
-            assertThat(definition.normalizer().apply("0")).as(key).isEmpty();
+            assertThat(definition.normalizer().apply("0").isPresent()).as(key).isEqualTo(key.equals(TokenSettings.TOP_WEEK.key()));
             assertThat(definition.normalizer().apply("천")).as(key).isEmpty();
             assertThat(definition.description() + definition.invalidMessage()).as(key).doesNotContain("~");
         }

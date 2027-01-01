@@ -21,9 +21,6 @@ import java.util.Optional;
 @Service
 public class TokenShop {
 
-    /** 신청 하나의 돈. 값과 개수를 함께 아주 크게 정한 묶음은 팔지 않습니다(계산이 넘치지 않게). */
-    private static final long MOST_WON = 1_000_000_000;
-
     private static final int PAGE_SIZE = 20;
 
     private final TokenOrderRepository orders;
@@ -46,6 +43,9 @@ public class TokenShop {
         this.displayTime = displayTime;
         this.entityManager = entityManager;
     }
+
+    /** 한 번에 살 수 있는 돈. 토큰 값과 개수를 함께 크게 정해도 넘지 않습니다. */
+    private static final long MOST_WON = 1_000_000_000;
 
     /** 고를 수 있는 묶음 하나. */
     public record Choice(int tokens, long won) {

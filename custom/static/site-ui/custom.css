@@ -89,6 +89,14 @@
 .token-choice > input { flex: none; width: 1rem; height: 1rem; accent-color: var(--brand-600); }
 .token-choice:has(:checked) { border-color: var(--brand-600); background: var(--brand-50); }
 .token-choice:has(:focus-visible) { outline: 2px solid var(--brand-500); outline-offset: 1px; }
+/* 광고하기의 공유와 단독: 상자 둘, 단추의 토큰 수는 고른 쪽. */
+.top-ways { display: grid; gap: 0.5rem; }
+.top-ways > .token-choice { align-items: flex-start; }
+.top-ways input { margin-top: 0.25rem; }
+.top-ways b { display: block; font-weight: 600; color: #0f172a; }
+.top-price { margin-left: auto; text-align: right; white-space: nowrap; }
+.top-ways > .token-choice:has(:disabled) { opacity: 0.6; cursor: default; }
+.token-top:has([value="true"]:checked) .when-shared, .token-top:not(:has([value="true"]:checked)) .when-alone { display: none; }
 .token-order { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: 0.5rem 0.75rem; }
 .token-account { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; overflow-wrap: anywhere; }
 @media (min-width: 640px) {
@@ -101,6 +109,11 @@
     .token-depositor > input { order: 1; max-width: 20rem; margin: 0.375rem 0 0.25rem; }
     .token-depositor .press-note { order: 2; }
     .token-depositor > ul { order: 3; }
+    .top-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* 광고하기(templates/my/token-top.html)의 설명은 표 아래에. */
+    .token-top > .token-ask { display: contents; }
+    .token-top .press-note { order: 1; max-width: none; }
+    .token-top > :last-child { order: 2; }
 }
 
 /* 판매자 안내(templates/seller.html, 상자 모양은 javaboard의 .parts-box): PC에서 파는 물건 칸은 글 너비만큼만. */

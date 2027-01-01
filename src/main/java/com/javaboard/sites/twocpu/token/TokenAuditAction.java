@@ -17,7 +17,9 @@ public enum TokenAuditAction implements AuditActionType {
     /** 안 맞은 입금을 신청에 이음. */
     TWOCPU_TOKEN_ASSIGN("/api/admin/twocpu/tokens/deposits/{id}/assign", "TWOCPU_TOKEN_DEPOSIT"),
     /** 토큰과 상관없는 입금을 목록에서 뺌. */
-    TWOCPU_TOKEN_DISMISS("/api/admin/twocpu/tokens/deposits/{id}/dismiss", "TWOCPU_TOKEN_DEPOSIT");
+    TWOCPU_TOKEN_DISMISS("/api/admin/twocpu/tokens/deposits/{id}/dismiss", "TWOCPU_TOKEN_DEPOSIT"),
+    /** 장터 맨 위 광고를 내리고 남은 토큰을 돌려줌. */
+    TWOCPU_TOKEN_TOP_END("/api/admin/twocpu/tokens/tops/{id}/end", "TWOCPU_TOKEN_TOP");
 
     private final String path;
     private final String targetType;
