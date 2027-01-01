@@ -387,6 +387,9 @@
     border-radius: var(--rounded-box); box-shadow: inset 0 0 0 1px var(--twocpu-navy); font-weight: 700;
 }
 [data-theme="2cpu-custom-01"] #profile-card { padding: 12px 14px 8px; }
+/* 메일의 링크로 여는 이메일 인증 상자: 그림과 하나뿐인 버튼을 로그인 버튼처럼 남색으로(사용자 결정 2027-01-01). */
+[data-theme="2cpu-custom-01"] #verify-email svg { color: var(--twocpu-navy); }
+[data-theme="2cpu-custom-01"] #verify-email :is(a, button).bg-indigo-600 { box-shadow: inset 0 0 0 1px var(--twocpu-navy); font-weight: 700; }
 /* 같은 그룹 게시판 줄(휴대폰): 선을 안쪽에 그려 윗선이 잘리지 않게(코어의 바깥 선은 옆으로 밀리는 칸에 가림). */
 [data-theme="2cpu-custom-01"] .board-tabs a:not([aria-current]) { box-shadow: inset 0 0 0 1px var(--twocpu-edge); }
 
