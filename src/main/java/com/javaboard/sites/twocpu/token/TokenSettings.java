@@ -21,8 +21,12 @@ import java.util.stream.Collectors;
 @Component
 public class TokenSettings implements SiteSettingDefinitions {
 
-    public static final NumberSetting PER_POST = new NumberSetting("twocpu.token_per_post", 1, 1, 100);
-    public static final NumberSetting WON = new NumberSetting("twocpu.token_won", 1_000, 1, 100_000);
+    /** 계산이 넘치지 않게만 막는 크기(개수와 값 모두). 이보다 작은 한도는 두지 않습니다(사용자 결정 2027-01-01). */
+    static final int MOST_TOKENS = 50_000_000;
+
+    /** 처음에는 토큰 한 개가 1원입니다(사용자 결정 2027-01-01). */
+    public static final NumberSetting PER_POST = new NumberSetting("twocpu.token_per_post", 1_000, 1, MOST_TOKENS);
+    public static final NumberSetting WON = new NumberSetting("twocpu.token_won", 1, 1, MOST_TOKENS);
     public static final String PACKAGES_KEY = "twocpu.token_packages";
     public static final String ACCOUNT_KEY = "twocpu.token_account";
     public static final NumberSetting WAITING_DAYS = new NumberSetting("twocpu.token_waiting_days", 3, 1, 30);
@@ -38,11 +42,9 @@ public class TokenSettings implements SiteSettingDefinitions {
             + TOKENS + "개가 그대로 남아 있습니다.\n\n아래 링크에서 로그인하면 토큰을 계속 쓸 수 있고, 환불을 신청할 수도 있습니다.\n\n" + LOGIN_LINK
             + "\n\n" + PURGE_DATE + "까지 한 번도 오지 않으시면 개인정보 보호를 위해 탈퇴 처리하고, 남은 토큰도 사라집니다.";
 
-    private static final String DEFAULT_PACKAGES = "50,100,200";
+    private static final String DEFAULT_PACKAGES = "10000,50000";
     private static final int MOST_PACKAGES = 6;
-    /** 한 번에 사거나 넣을 수 있는 토큰. */
-    static final int MOST_TOKENS = 10_000;
-    private static final Pattern PACKAGES = Pattern.compile("\\s*\\d{1,5}(\\s*,\\s*\\d{1,5})*\\s*");
+    private static final Pattern PACKAGES = Pattern.compile("\\s*\\d{1,8}(\\s*,\\s*\\d{1,8})*\\s*");
 
     private final CachedSetting<Integer> perPost;
     private final CachedSetting<Integer> won;
@@ -55,7 +57,7 @@ public class TokenSettings implements SiteSettingDefinitions {
     public TokenSettings(SettingCache cache) {
         this.perPost = cache.number(PER_POST);
         this.won = cache.number(WON);
-        this.packages = cache.of(PACKAGES_KEY, TokenSettings::packages, List.of(50, 100, 200));
+        this.packages = cache.of(PACKAGES_KEY, TokenSettings::packages, List.of(10_000, 50_000));
         this.account = cache.of(ACCOUNT_KEY, value -> Optional.of(value.strip()), "");
         this.waitingDays = cache.number(WAITING_DAYS);
         this.idleSubject = cache.of(IDLE_SUBJECT_KEY, EmailVerificationSettings::subject, DEFAULT_IDLE_SUBJECT);
@@ -80,12 +82,12 @@ public class TokenSettings implements SiteSettingDefinitions {
     @Override
     public List<SiteSettingDefinition> siteSettings() {
         return List.of(
-                PER_POST.definition("장터에 글을 쓰거나 끌어 올릴 때 드는 토큰(1~100). 모자라면 포인트로 냄", "글 하나에 드는 토큰은 1~100개여야 합니다."),
-                WON.definition("토큰 한 개의 값(원, 1~100000). 이미 한 신청은 그때 값 그대로", "토큰 한 개의 값은 1~100000원이어야 합니다."),
+                PER_POST.definition("장터에 글을 쓰거나 끌어 올릴 때 드는 토큰. 모자라면 포인트로 냄", "1 이상의 숫자로 적어 주세요."),
+                WON.definition("토큰 한 개의 값(원). 이미 한 신청은 그때 값 그대로", "1 이상의 숫자로 적어 주세요."),
                 new SiteSettingDefinition(PACKAGES_KEY, "STRING", DEFAULT_PACKAGES,
-                        "판매자가 고를 수 있는 토큰 개수. 쉼표로 나눠 여섯 가지까지(예: 50,100,200)",
+                        "판매자가 고를 수 있는 토큰 개수. 쉼표로 나눠 여섯 가지까지(예: 10000,50000)",
                         value -> packages(value).map(list -> list.stream().map(String::valueOf).collect(Collectors.joining(","))),
-                        "토큰 개수는 1~10000을 쉼표로 나눠 여섯 가지까지 적어 주세요."),
+                        "1 이상의 숫자를 쉼표로 나눠 여섯 가지까지 적어 주세요."),
                 SiteSettingDefinition.text(ACCOUNT_KEY, "", "입금을 받을 계좌(예: 국민은행 000000-00-000000 예금주). 비우면 토큰을 팔지 않음"),
                 WAITING_DAYS.definition("신청한 뒤 입금을 기다리는 날(1~30). 지난 신청에는 저절로 넣지 않음", "입금을 기다리는 날은 1~30일이어야 합니다."),
                 new SiteSettingDefinition(IDLE_SUBJECT_KEY, "STRING", DEFAULT_IDLE_SUBJECT,

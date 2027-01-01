@@ -21,6 +21,9 @@ import java.util.Optional;
 @Service
 public class TokenShop {
 
+    /** 신청 하나의 돈. 값과 개수를 함께 아주 크게 정한 묶음은 팔지 않습니다(계산이 넘치지 않게). */
+    private static final long MOST_WON = 1_000_000_000;
+
     private static final int PAGE_SIZE = 20;
 
     private final TokenOrderRepository orders;
@@ -96,7 +99,8 @@ public class TokenShop {
             throw new BusinessException(HttpStatus.NOT_FOUND, "페이지를 찾을 수 없습니다.");
         }
         long won = settings.won();
-        return settings.packages().stream().map(tokens -> new Choice(tokens, tokens * won)).toList();
+        return settings.packages().stream().map(tokens -> new Choice(tokens, tokens * won))
+                .filter(choice -> choice.won() <= MOST_WON).toList();
     }
 
     @Transactional

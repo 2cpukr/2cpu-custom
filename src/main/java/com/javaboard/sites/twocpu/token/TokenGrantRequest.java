@@ -15,5 +15,5 @@ record TokenGrantRequest(
         @PlainText(message = "사유에 줄바꿈이나 제어 문자는 넣을 수 없습니다.")
         @NotBlank(message = "사유를 입력하세요.") @Size(max = 100, message = "사유는 100자 이하로 입력하세요.") String reason) {
 
-    private static final String RANGE = "토큰은 1~10,000개 사이여야 합니다.";
+    private static final String RANGE = "토큰은 1 이상의 숫자로 적어 주세요.";
 }

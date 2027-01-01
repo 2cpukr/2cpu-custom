@@ -59,6 +59,18 @@ class TokenRefundsTest extends TokenTestBase {
     }
 
     @Test
+    void tokensOfOneWonEachAreWorthWhatWasPaid() {
+        long member = seller("rfd-won", "환불일원이");
+        var order = transaction.execute(status -> orders.save(
+                new TokenOrder(member, 50_000, 50_000, "환불일원", Instant.now().plus(Duration.ofDays(1)))));
+        arriving.confirm(order.getId());
+        give(member, -1_000);
+        assertLeft(member, 49_000, 49_000);
+        daysPass(member, 8);
+        assertLeft(member, 49_000, 44_100);
+    }
+
+    @Test
     void givenTokensGoFirstThenTheOldestBought() {
         long member = seller("rfd-mixed", "환불섞인이");
         give(member, 20);

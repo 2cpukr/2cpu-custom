@@ -10,5 +10,5 @@ record TokenAssignRequest(
         @NotNull(message = "넣을 토큰을 입력하세요.") @Min(value = 1, message = RANGE)
         @Max(value = TokenSettings.MOST_TOKENS, message = RANGE) Integer tokens) {
 
-    private static final String RANGE = "토큰은 1~10,000개 사이여야 합니다.";
+    private static final String RANGE = "토큰은 1 이상의 숫자로 적어 주세요.";
 }
