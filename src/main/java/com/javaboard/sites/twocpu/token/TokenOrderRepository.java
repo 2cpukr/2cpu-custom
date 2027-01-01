@@ -19,6 +19,15 @@ interface TokenOrderRepository extends JpaRepository<TokenOrder, Long> {
     /** 이 회원들이 산(돈을 낸) 토큰, 새로 산 것부터. */
     List<TokenOrder> findByUserIdInAndPaidAtNotNullOrderByPaidAtDescIdDesc(Collection<Long> userIds);
 
+    record Lowest(Long orderId, Long balance) {
+    }
+
+    /** 이 신청들의 돈이 들어온 때부터(그때 넣은 토큰까지 더해) 지금까지 그 회원의 가장 적었던 잔액. */
+    @Query("select new com.javaboard.sites.twocpu.token.TokenOrderRepository$Lowest(o.id, min(h.balanceAfter)) "
+            + "from TokenOrder o join TokenHistory h on h.userId = o.userId and h.createdAt >= o.paidAt "
+            + "where o.id in :orderIds group by o.id")
+    List<Lowest> findLowestBalancesSince(Collection<Long> orderIds);
+
     Optional<TokenOrder> findFirstByUserIdAndStatusAndExpiresAtAfterOrderByIdDesc(Long userId, TokenOrder.Status status, Instant now);
 
     /** 이 금액을 기다리는 신청들. */
