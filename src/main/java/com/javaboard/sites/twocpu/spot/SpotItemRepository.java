@@ -72,5 +72,4 @@ interface SpotItemRepository extends JpaRepository<SpotItem, Long> {
 
     @Query("select i.nextImageFile from SpotItem i where i.nextImageFile is not null")
     List<String> findNextImages();
-
 }

@@ -19,6 +19,10 @@ repositories {
     mavenCentral()
 }
 
+// javaboard build.gradle과 같은 줄입니다. 이 저장소에도 Spring Boot가 정한 버전이 다시 적용되므로 여기에도 둡니다(Spring Boot 4.2.1은
+// 3.1.9를 가져오고, CVE-2026-142547은 3.1.10에서 고쳐짐). javaboard에서 그 줄이 없어지면 함께 지웁니다.
+ext['jackson-bom.version'] = '3.1.10'
+
 dependencies {
     // The core: javaboard from the folder named in settings.gradle, built together with this repository.
     implementation 'com.javaboard:javaboard'
@@ -37,7 +41,7 @@ dependencies {
     // javaboard의 테스트 기반(support/WebIntegrationTest, TestDatabaseGuard)을 함께 씁니다(javaboard src/testFixtures).
     testImplementation(testFixtures('com.javaboard:javaboard'))
     // 브라우저로 화면을 여는 테스트(TwoCpuScreensBrowserTest, javaboard BrowserTestSupport). 버전은 javaboard build.gradle과 같게.
-    testImplementation 'com.microsoft.playwright:playwright:1.66.0'
+    testImplementation 'com.microsoft.playwright:playwright:1.66.1'
     // 테스트는 메모리 H2 DB(src/test/resources/config/application.yml)만 씁니다.
     testRuntimeOnly 'com.h2database:h2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
