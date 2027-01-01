@@ -6,7 +6,6 @@ import com.javaboard.domain.banner.BannerSpot;
 import com.javaboard.dto.banner.BannerGroupAdminView;
 import com.javaboard.service.banner.BannerGroupAdminService;
 import com.javaboard.service.banner.BannerSlotSettings;
-import com.javaboard.sites.twocpu.token.SharedAccount;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,13 +24,13 @@ class SpotPlaces {
     private final SpotRepository spots;
     private final BannerGroupAdminService groups;
     private final BannerSlotSettings slots;
-    private final SharedAccount account;
+    private final SpotSettings settings;
 
-    SpotPlaces(SpotRepository spots, BannerGroupAdminService groups, BannerSlotSettings slots, SharedAccount account) {
+    SpotPlaces(SpotRepository spots, BannerGroupAdminService groups, BannerSlotSettings slots, SpotSettings settings) {
         this.spots = spots;
         this.groups = groups;
         this.slots = slots;
-        this.account = account;
+        this.settings = settings;
     }
 
     /**
@@ -63,7 +62,7 @@ class SpotPlaces {
 
     @Transactional(readOnly = true)
     public List<Place> selling() {
-        return account.open() ? all().stream().filter(Place::selling).toList() : List.of();
+        return settings.selling() ? all().stream().filter(Place::selling).toList() : List.of();
     }
 
     /** 머리글의 자리부터, 그다음은 배너 위치의 순서대로. */

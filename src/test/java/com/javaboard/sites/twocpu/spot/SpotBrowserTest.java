@@ -1,6 +1,5 @@
 package com.javaboard.sites.twocpu.spot;
 
-import com.javaboard.sites.twocpu.token.TokenSettings;
 import com.javaboard.support.BrowserTest;
 import com.javaboard.support.BrowserTestSupport;
 import com.javaboard.support.TestPictures;
@@ -28,14 +27,14 @@ class SpotBrowserTest extends BrowserTestSupport {
     void seed() throws Exception {
         members().member(MEMBER, PASSWORD, "광고사는회원");
         menuAdmin(ADMIN, PASSWORD);
-        siteSettings().put(TokenSettings.ACCOUNT_KEY, "국민은행 000000-00-000000 투씨피유");
+        siteSettings().put(SpotSettings.ACCOUNT_KEY, "국민은행 000000-00-000000 투씨피유");
         place("browser_spot_top", "HOME_TOP", "브라우저 위", 60000);
         place("browser_spot_board", "BOARD_TOP", "브라우저 목록", 80000);
     }
 
     @AfterAll
     void clear() {
-        siteSettings().put(TokenSettings.ACCOUNT_KEY, "");
+        siteSettings().put(SpotSettings.ACCOUNT_KEY, "");
         jdbcTemplate.update("UPDATE banners SET is_active = FALSE");
         jdbcTemplate.update("DELETE FROM banner_group_slots");
     }

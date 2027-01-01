@@ -3,7 +3,6 @@ package com.javaboard.sites.twocpu.spot;
 import com.javaboard.exception.BusinessException;
 import com.javaboard.service.audit.AuditRecorder;
 import com.javaboard.service.settings.DisplayTime;
-import com.javaboard.sites.twocpu.token.SharedAccount;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,17 +17,17 @@ public class SpotReviews {
     private final SpotLocks locks;
     private final SpotDeadline deadline;
     private final SpotNotices notices;
-    private final SharedAccount account;
+    private final SpotSettings settings;
     private final DisplayTime displayTime;
     private final AuditRecorder auditRecorder;
 
-    SpotReviews(SpotItemRepository items, SpotLocks locks, SpotDeadline deadline, SpotNotices notices, SharedAccount account,
+    SpotReviews(SpotItemRepository items, SpotLocks locks, SpotDeadline deadline, SpotNotices notices, SpotSettings settings,
                 DisplayTime displayTime, AuditRecorder auditRecorder) {
         this.items = items;
         this.locks = locks;
         this.deadline = deadline;
         this.notices = notices;
-        this.account = account;
+        this.settings = settings;
         this.displayTime = displayTime;
         this.auditRecorder = auditRecorder;
     }
@@ -68,6 +67,6 @@ public class SpotReviews {
         } else {
             deadline.wait(order, approved);
         }
-        notices.reviewed(order, all, account.account(), displayTime.lastDay(order.getExpiresAt()));
+        notices.reviewed(order, all, settings.account(), displayTime.lastDay(order.getExpiresAt()));
     }
 }

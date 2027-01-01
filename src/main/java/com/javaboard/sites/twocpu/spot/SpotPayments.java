@@ -3,7 +3,7 @@ package com.javaboard.sites.twocpu.spot;
 import com.javaboard.exception.BusinessException;
 import com.javaboard.service.audit.AuditRecorder;
 import com.javaboard.sites.twocpu.token.OtherDeposits;
-import com.javaboard.sites.twocpu.token.SharedAccount;
+import com.javaboard.sites.twocpu.token.BankAlerts;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -19,14 +19,14 @@ public class SpotPayments implements OtherDeposits {
     private final SpotOrderRepository orders;
     private final SpotLocks locks;
     private final SpotPoster poster;
-    private final SharedAccount account;
+    private final BankAlerts alerts;
     private final AuditRecorder auditRecorder;
 
-    SpotPayments(SpotOrderRepository orders, SpotLocks locks, SpotPoster poster, SharedAccount account, AuditRecorder auditRecorder) {
+    SpotPayments(SpotOrderRepository orders, SpotLocks locks, SpotPoster poster, BankAlerts alerts, AuditRecorder auditRecorder) {
         this.orders = orders;
         this.locks = locks;
         this.poster = poster;
-        this.account = account;
+        this.alerts = alerts;
         this.auditRecorder = auditRecorder;
     }
 
@@ -59,7 +59,7 @@ public class SpotPayments implements OtherDeposits {
         if (!poster.post(order)) {
             throw new BusinessException(HttpStatus.CONFLICT, "배너를 올릴 그룹이나 그림이 없습니다. \"파는 자리\"의 배너 그룹을 확인하세요.");
         }
-        account.closeWaiting(order.getDepositor(), order.getAmount());
+        alerts.closeWaiting(order.getDepositor(), order.getAmount());
         auditRecorder.recordAdminAction(SpotAuditAction.TWOCPU_SPOT_CONFIRM, String.valueOf(id), null);
     }
 }

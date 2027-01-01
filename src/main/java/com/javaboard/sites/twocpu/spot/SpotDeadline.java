@@ -1,7 +1,6 @@
 package com.javaboard.sites.twocpu.spot;
 
 import com.javaboard.service.settings.DisplayTime;
-import com.javaboard.sites.twocpu.token.SharedAccount;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -12,18 +11,18 @@ import java.util.List;
 @Component
 class SpotDeadline {
 
-    private final SharedAccount account;
+    private final SpotSettings settings;
     private final DisplayTime displayTime;
 
-    SpotDeadline(SharedAccount account, DisplayTime displayTime) {
-        this.account = account;
+    SpotDeadline(SpotSettings settings, DisplayTime displayTime) {
+        this.settings = settings;
         this.displayTime = displayTime;
     }
 
     /** @param approved 승인된 광고들. 하나는 있어야 합니다. */
     void wait(SpotOrder order, List<SpotItem> approved) {
         var today = LocalDate.parse(displayTime.today());
-        var last = today.plusDays(account.waitingDays());
+        var last = today.plusDays(settings.waitingDays());
         var before = approved.stream().map(SpotItem::getStartsOn).min(Comparator.naturalOrder()).orElseThrow().minusDays(1);
         last = before.isBefore(last) ? before : last;
         var tomorrow = today.plusDays(1);

@@ -5,7 +5,6 @@ import com.javaboard.dto.common.ItemDayStats;
 import com.javaboard.service.banner.BannerImageStore;
 import com.javaboard.service.banner.BannerStatsQueryService;
 import com.javaboard.service.settings.DisplayTime;
-import com.javaboard.sites.twocpu.token.SharedAccount;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -30,18 +29,18 @@ public class MySpots {
     private final SpotSeats seats;
     private final SpotPictures pictures;
     private final BannerStatsQueryService stats;
-    private final SharedAccount account;
+    private final SpotSettings settings;
     private final DisplayTime displayTime;
 
     MySpots(SpotOrderRepository orders, SpotItemRepository items, SpotPlaces places, SpotSeats seats, SpotPictures pictures,
-            BannerStatsQueryService stats, SharedAccount account, DisplayTime displayTime) {
+            BannerStatsQueryService stats, SpotSettings settings, DisplayTime displayTime) {
         this.orders = orders;
         this.items = items;
         this.places = places;
         this.seats = seats;
         this.pictures = pictures;
         this.stats = stats;
-        this.account = account;
+        this.settings = settings;
         this.displayTime = displayTime;
     }
 
@@ -86,7 +85,7 @@ public class MySpots {
                 .collect(Collectors.groupingBy(SpotItem::getOrderId));
         Map<Long, SpotPlaces.Place> byId = found.isEmpty() ? Map.of()
                 : places.all().stream().collect(Collectors.toMap(place -> place.spot().getId(), Function.identity()));
-        boolean selling = account.open() && found.stream().noneMatch(order -> order.open(Instant.now()));
+        boolean selling = settings.selling() && found.stream().noneMatch(order -> order.open(Instant.now()));
         return found.map(order -> {
             var own = byOrder.getOrDefault(order.getId(), List.of());
             return order.getStatus() == SpotOrder.Status.PAID
@@ -109,7 +108,7 @@ public class MySpots {
         };
         return new Order(state, own.stream().map(item -> new Line(picture(item, byId.get(item.getSpotId()).spot()), byId.get(item.getSpotId()).spot().getName(),
                 SpotNotices.period(item.getStartsOn(), item.getEndsOn()), item.getWon(), said(item))).toList(),
-                waiting ? new Pay(order.getAmount(), account.account(), order.getDepositor(), displayTime.lastDay(order.getExpiresAt())) : null,
+                waiting ? new Pay(order.getAmount(), settings.account(), order.getDepositor(), displayTime.lastDay(order.getExpiresAt())) : null,
                 order.open(now));
     }
 

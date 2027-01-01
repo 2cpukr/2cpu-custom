@@ -3,7 +3,7 @@ package com.javaboard.sites.twocpu.token;
 import java.util.List;
 
 /**
- * 토큰 말고 같은 계좌로 돈을 받는 것(배너 광고). 입금 알림이 오면 토큰 신청과 함께 견주어, 금액과 이름이 같은 신청이 모두 합쳐 꼭
+ * 토큰 말고 계좌로 돈을 받는 것(배너 광고). 입금 알림이 오면 토큰 신청과 함께 견주어, 금액과 이름이 같은 신청이 모두 합쳐 꼭
  * 하나일 때만 저절로 처리합니다({@link TokenDeposits}).
  */
 public interface OtherDeposits {
