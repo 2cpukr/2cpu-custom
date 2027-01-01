@@ -17,13 +17,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
- * 관리자 "장터 토큰" 화면에 보이는 것과 대시보드의 할 일. 회원의 닉네임은 가리고("개인정보 보기"로 엶), 입금자 이름은 통장과 견줘야 하는
+ * 관리자 "장터 토큰" 화면에 보이는 것과 대시보드의 할 일. 지금 판매자가 아닌 회원의 닉네임은 가리고({@link SellerNames}), 입금자 이름은 통장과 견줘야 하는
  * 동안(기다리는 신청과 입금)만 그대로 보입니다.
  */
 @Component
@@ -41,16 +38,18 @@ class TokenAdminView implements AdminTodoSource {
     private final TokenOrderRepository orders;
     private final TokenDepositRepository deposits;
     private final MemberDisplayNames names;
+    private final SellerNames sellerNames;
     private final DisplayTime displayTime;
     private final PaySync paySync;
     private final AdminMenuAccess menuAccess;
     private final List<OtherDeposits> others;
 
-    TokenAdminView(TokenOrderRepository orders, TokenDepositRepository deposits, MemberDisplayNames names, DisplayTime displayTime,
-                   PaySync paySync, AdminMenuAccess menuAccess, List<OtherDeposits> others) {
+    TokenAdminView(TokenOrderRepository orders, TokenDepositRepository deposits, MemberDisplayNames names, SellerNames sellerNames,
+                   DisplayTime displayTime, PaySync paySync, AdminMenuAccess menuAccess, List<OtherDeposits> others) {
         this.orders = orders;
         this.deposits = deposits;
         this.names = names;
+        this.sellerNames = sellerNames;
         this.displayTime = displayTime;
         this.paySync = paySync;
         this.menuAccess = menuAccess;
@@ -79,11 +78,11 @@ class TokenAdminView implements AdminTodoSource {
         return found.map(order -> row(order, members, now));
     }
 
-    private OrderRow row(TokenOrder order, Map<Long, String> members, Instant now) {
+    private OrderRow row(TokenOrder order, SellerNames.Shown members, Instant now) {
         boolean waiting = order.waiting(now);
         return new OrderRow(order.getId(), displayTime.formatMinutes(order.getCreatedAt()),
-                names.shownNameOf(members, order.getUserId()),
-                names.masks(members, order.getUserId()),
+                members.name(order.getUserId()),
+                members.masks(order.getUserId()),
                 waiting ? order.getDepositor() : MemberMask.nickname(order.getDepositor()), order.getAmount(), order.getTokens(),
                 switch (order.getStatus()) {
                     case WAITING -> waiting ? "입금 기다림" : "기한 지남";
@@ -93,8 +92,8 @@ class TokenAdminView implements AdminTodoSource {
                 }, waiting && order.getUserId() != null);
     }
 
-    private Map<Long, String> names(List<TokenOrder> rows) {
-        return names.of(rows.stream().map(TokenOrder::getUserId).filter(Objects::nonNull).collect(Collectors.toSet()));
+    private SellerNames.Shown names(List<TokenOrder> rows) {
+        return sellerNames.of(rows.stream().map(TokenOrder::getUserId).toList());
     }
 
     @Transactional(readOnly = true)
@@ -110,7 +109,7 @@ class TokenAdminView implements AdminTodoSource {
                 waiting.stream().map(deposit -> new DepositRow(deposit.getId(), displayTime.formatMinutes(deposit.getReceivedAt()),
                         deposit.getDepositor(), deposit.getAmount(), elsewhere(deposit).orElseGet(() -> reason(deposit, open, now)))).toList(),
                 open.stream().map(order -> new Choice(order.getId(), "%s %,d원 (입금자 %s%s)".formatted(
-                        names.shownNameOf(members, order.getUserId()), order.getAmount(), order.getDepositor(),
+                        members.name(order.getUserId()), order.getAmount(), order.getDepositor(),
                         order.waiting(now) ? "" : ", 기한 지남"), order.getTokens(), order.getAmount())).toList());
     }
 

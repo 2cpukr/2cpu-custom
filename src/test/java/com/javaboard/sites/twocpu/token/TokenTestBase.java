@@ -94,6 +94,11 @@ public abstract class TokenTestBase extends WebIntegrationTest {
         return user.getId();
     }
 
+    /** 판매자 그룹에서 뺍니다. */
+    protected void noLongerSeller(long member) {
+        jdbcTemplate.update("DELETE FROM user_group_members WHERE user_id = ? AND group_id = ?", member, sellers.getId());
+    }
+
     protected HttpClient signedIn(String username) throws Exception {
         var client = browser();
         loginMember(client, username, PASSWORD);

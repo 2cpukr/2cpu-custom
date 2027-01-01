@@ -154,7 +154,7 @@ class TokenWebTest extends TokenTestBase {
         var admin = admin();
         var screen = page(admin, "/admin/twocpu-tokens");
         assertThat(screen).contains("골라줄이름", "신청은 50,000원", "남의돈", "같은 이름의 신청이 없음", "입금 확인")
-                .doesNotContain("골라준판매자");
+                .contains("골라준판매자").doesNotContain("/orders/" + order.getId() + "/personal");
         assertThat(page(admin, "/admin/dashboard")).contains("장터 토큰 입금");
 
         assertThat(post(admin, "deposits/" + wrong + "/assign", "{\"orderId\":" + order.getId() + ",\"tokens\":45}")).isEqualTo(200);
@@ -168,7 +168,13 @@ class TokenWebTest extends TokenTestBase {
         var second = buy(client, seller, 100, "통장에서봄");
         assertThat(post(admin, "orders/" + second.getId() + "/confirm", "")).as("without PaySync").isEqualTo(200);
         assertThat(ledger.balance(seller)).isEqualTo(145);
+
+        noLongerSeller(seller);
+        assertThat(page(admin, "/admin/twocpu-tokens")).as("not a seller any more")
+                .doesNotContain("골라준판매자").contains("/orders/" + second.getId() + "/personal", "지금 판매자가 아닌 회원의 닉네임은");
         assertThat(post(admin, "orders/" + second.getId() + "/personal", "")).isEqualTo(200);
+        assertThat(page(admin, "/admin/twocpu-tokens")).as("opened for an hour").contains("골라준판매자")
+                .doesNotContain("/orders/" + second.getId() + "/personal");
     }
 
     @Test
