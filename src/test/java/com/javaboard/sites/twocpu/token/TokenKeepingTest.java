@@ -1,5 +1,6 @@
 package com.javaboard.sites.twocpu.token;
 
+import com.javaboard.service.mail.MailSettings;
 import com.javaboard.support.InParallel;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,8 @@ class TokenKeepingTest extends TokenTestBase {
     private TokenMemberCleaner cleaner;
     @Autowired
     private TokenHolders holders;
+    @Autowired
+    private TokenIdleNotices notices;
 
     @BeforeAll
     void seed() {
@@ -63,13 +66,57 @@ class TokenKeepingTest extends TokenTestBase {
     }
 
     @Test
-    void whoStillHasTokensIsNotPurgedForNotComing() {
+    void whoStillHasTokensIsKeptForTenYears() {
         long holder = seller("tkk-holder", "토큰남은판매자");
         long spent = seller("tkk-spent", "토큰다쓴판매자");
         give(holder, 2);
         give(spent, 1);
         give(spent, -1);
         assertThat(holders.kept(List.of(holder, spent), Instant.now())).containsExactly(holder);
+
+        var visited = "UPDATE users SET created_at = ?, last_login_at = ? WHERE id = ?";
+        var nineYears = Timestamp.from(Instant.now().minus(Duration.ofDays(9 * 366)));
+        jdbcTemplate.update(visited, nineYears, nineYears, holder);
+        assertThat(holders.kept(List.of(holder), Instant.now())).containsExactly(holder);
+        var tenYears = Timestamp.from(Instant.now().minus(Duration.ofDays(10 * 366)));
+        jdbcTemplate.update(visited, tenYears, null, holder);
+        assertThat(holders.kept(List.of(holder), Instant.now())).isEmpty();
+    }
+
+    @Test
+    void whoStillHasTokensIsToldOnceAfterFiveYears() {
+        long holder = seller("tkk-away", "멀리간판매자");
+        long lately = seller("tkk-lately", "얼마전판매자");
+        give(holder, 1_200);
+        give(lately, 1);
+        jdbcTemplate.update("UPDATE user_profiles SET email = ? WHERE user_id = ?", "tkk-away@example.test", holder);
+        jdbcTemplate.update("UPDATE user_profiles SET email = ? WHERE user_id = ?", "tkk-lately@example.test", lately);
+        visitedDaysAgo(lately, 4 * 365);
+        visitedDaysAgo(holder, 5 * 366);
+
+        siteSettings().put(MailSettings.HOST_KEY, "localhost");
+        siteSettings().put(MailSettings.FROM_KEY, "2cpu <no-reply@example.test>");
+        siteSettings().put(MailSettings.SITE_URL_KEY, "https://board.example.test");
+        assertThat(notices.run()).isEqualTo(1);
+        assertThat(notices.run()).as("한 번만").isZero();
+        // 받는 서버가 없으므로 보낼 함에 남아 있습니다.
+        var mails = jdbcTemplate.queryForList("SELECT payload FROM outbox_jobs WHERE kind = 'MAIL'", String.class);
+        assertThat(mails).singleElement().asString().contains("tkk-away@example.test", "남은 장터 토큰 안내",
+                "토큰 1,200개가 그대로", "https://board.example.test/login", "까지 한 번도").doesNotContain("{토큰}", "{정리날짜}", "{사이트이름}");
+
+        // 왔다가 다시 오래 안 오면 또 알리고, 10년이 다 되면 정리 안내가 대신 갑니다.
+        jdbcTemplate.update("UPDATE twocpu_token_accounts SET idle_told_at = ? WHERE user_id = ?",
+                Timestamp.from(Instant.now().minus(Duration.ofDays(6 * 366))), holder);
+        assertThat(notices.run()).isEqualTo(1);
+        jdbcTemplate.update("UPDATE twocpu_token_accounts SET idle_told_at = NULL WHERE user_id = ?", holder);
+        visitedDaysAgo(holder, 10 * 366);
+        assertThat(notices.run()).isZero();
+        jdbcTemplate.update("DELETE FROM outbox_jobs WHERE kind = 'MAIL'");
+    }
+
+    private void visitedDaysAgo(long member, int days) {
+        var at = Timestamp.from(Instant.now().minus(Duration.ofDays(days)));
+        jdbcTemplate.update("UPDATE users SET created_at = ?, last_login_at = ? WHERE id = ?", at, at, member);
     }
 
     @Test
