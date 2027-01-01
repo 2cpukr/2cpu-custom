@@ -36,12 +36,18 @@ class SellerGuide {
                 gains.add("글값을 포인트 대신 토큰으로 낼 수 있습니다. 글 하나에 토큰 %,d개, %,d원입니다."
                         .formatted(tokens.perPost(), (long) tokens.perPost() * tokens.won()));
             }
+            if (tokens.topWeek() > 0 && tokens.selling()) {
+                gains.add("글을 장터 맨 위에 1주 동안 광고할 수 있습니다. " + (tokens.sellsAlone()
+                        ? "자리를 혼자 쓰면 토큰 %,d개, 다른 광고와 나눠 쓰면 %,d개입니다.".formatted(tokens.topWeek(), tokens.topShared())
+                        : "토큰 %,d개입니다.".formatted(tokens.topShared())));
+            }
             var differences = new ArrayList<String>();
             long refund = rules.number(MarketBoardSkin.REFUND_PERCENT);
             if (refund > 0) {
                 differences.add("거래를 끝내도 낸 포인트의 " + refund + "%를 돌려받지 않습니다.");
             }
-            differences.add("\"일반판매\"를 체크한 회원에게는 글이 보이지 않습니다.");
+            differences.add("\"일반판매\"를 체크한 회원에게는 글이 보이지 않습니다."
+                    + (tokens.topWeek() > 0 ? " 장터 맨 위의 광고는 보입니다." : ""));
             return List.of(new Section("판매자가 되면", gains), new Section("일반 회원과 다른 점", differences));
         }).orElse(List.of());
     }

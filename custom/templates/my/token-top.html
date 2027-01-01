@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/default :: layout(~{::title}, ~{}, ~{::main})}">
+<head>
+    <title th:text="'장터 맨 위에 광고하기 | ' + ${@generalSiteSettings.title()}">장터 맨 위에 광고하기 | 2cpu</title>
+</head>
+<body>
+<!--/* 판매자가 자기 장터 글을 맨 위에 1주 광고하거나 1주 늘림(sites/twocpu/token/TopController). 설명은 PC에서는 표 아래에 늘, 휴대폰에서는 물음표 뒤에. */-->
+<main id="content" class="my-page">
+    <section class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+        <p class="box-title border-b border-slate-100 px-4 py-3 sm:px-5"><a th:href="@{/boards/{code}(code=${board.code})}" th:text="${board.name}">중고장터</a></p>
+        <!--/* 예약한 뒤: 언제 시작하는지와 취소. */-->
+        <form th:if="${reserved != null}" th:action="@{/my/tokens/top/{code}/{id}/cancel(code=${board.code},id=${id})}" method="post" class="token-top flex flex-col gap-4 px-4 py-5 sm:px-5">
+            <div class="press-note-place token-ask">
+                <h1 class="box-title">단독 광고 예약</h1>
+                <th:block th:replace="~{fragments/form :: pressNotes('top-note', '예약',
+                    ${ {'앞 광고가 일찍 끝나면 예약한 광고도 앞당겨 시작합니다. 시작하면 쪽지로 알려 드립니다.', '시작하기 전에 취소하면 토큰을 모두 돌려드립니다.'} }, 'sm:block')}"></th:block>
+            </div>
+            <dl class="token-order text-sm text-slate-900">
+                <dt class="text-slate-500">글</dt>
+                <dd class="break-words" th:text="${reserved.title()}">델 서버 팝니다</dd>
+                <dt class="text-slate-500">시작</dt>
+                <dd class="tabular-nums" th:text="|${reserved.start()}부터 1주|">01-08 20:22부터 1주</dd>
+                <dt class="text-slate-500">낸 토큰</dt>
+                <dd th:text="|${#numbers.formatInteger(reserved.tokens(), 1, 'COMMA')}개|">5,000개</dd>
+            </dl>
+            <div class="flex justify-end gap-2">
+                <a th:href="@{${postUrl}}" class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50">글로 가기</a>
+                <button type="submit" class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50">예약 취소</button>
+            </div>
+        </form>
+        <form th:if="${reserved == null}" th:with="more=${top.until() != null},next=${top.reserving()},single=${#numbers.formatInteger(top.single(), 1, 'COMMA')},shared=${#numbers.formatInteger(top.shared(), 1, 'COMMA')}"
+              th:action="@{/my/tokens/top/{code}/{id}(code=${board.code},id=${id})}" method="post" class="token-top flex flex-col gap-4 px-4 py-5 sm:px-5">
+            <div class="press-note-place token-ask">
+                <h1 class="box-title" th:text="${more} ? '장터 광고 늘리기' : '장터 맨 위에 광고하기'">장터 맨 위에 광고하기</h1>
+                <th:block th:replace="~{fragments/form :: pressNotes('top-note', '광고',
+                    ${next == null ? {'공유는 공유 광고가 많을수록 보이는 시간이 나뉩니다.', '완료나 미판매로 끝내거나 글을 지우면 광고도 끝나고, 남은 기간의 토큰은 돌려드리지 않습니다.'}
+                        : {'공유는 공유 광고가 많을수록 보이는 시간이 나뉩니다.', '예약은 시작하기 전에 취소하면 토큰을 모두 돌려드립니다. 앞 광고가 일찍 끝나면 앞당겨 시작합니다.', '완료나 미판매로 끝내거나 글을 지우면 광고도 끝나고, 남은 기간의 토큰은 돌려드리지 않습니다.'}}, 'sm:block')}"></th:block>
+            </div>
+            <p th:if="${refused}" role="alert" class="text-sm text-rose-700" th:text="${refused}">토큰이 모자랍니다.</p>
+            <dl class="token-order text-sm text-slate-900">
+                <dt class="text-slate-500">글</dt>
+                <dd class="break-words" th:text="${top.title()}">델 서버 팝니다</dd>
+                <dt th:unless="${top.blocked()}" class="text-slate-500">기간</dt>
+                <dd th:unless="${top.blocked()}" class="tabular-nums"><span th:class="${next == null ? '' : 'when-shared'}" th:text="|1주 (${top.period()})|">1주 (01-01 19:50 ~ 01-08 19:50)</span><span
+                        th:if="${next != null}" class="when-alone" th:text="|1주 (${next.period()})|">1주 (01-08 19:50 ~ 01-15 19:50)</span></dd>
+                <dt th:if="${more}" class="text-slate-500">방법</dt>
+                <dd th:if="${more}"><span th:text="${top.alone() ? '단독' : '공유'}">공유</span> <span class="text-slate-500" th:text="|토큰 ${top.alone() ? single : shared}개|">토큰 4,000개</span></dd>
+                <dt class="text-slate-500">남은 토큰</dt>
+                <dd th:text="|${#numbers.formatInteger(top.balance(), 1, 'COMMA')}개|">49,000개</dd>
+                <dt class="text-slate-500">지금 광고</dt>
+                <dd><span th:text="|단독 ${top.singles()}개, 공유 ${top.shares()}개|">단독 1개, 공유 3개</span> <span class="text-slate-500" th:text="|자리 ${top.slots()}개|">자리 3개</span></dd>
+            </dl>
+            <fieldset th:unless="${more}" class="top-ways">
+                <legend class="sr-only">방법</legend>
+                <label class="token-choice">
+                    <input type="radio" name="alone" value="false" checked>
+                    <span class="top-way"><b>공유</b><span>다른 공유 광고와 돌아가며 보입니다.</span></span>
+                    <span class="top-price"><b th:text="|${shared}개|">4,000개</b><span th:if="${top.discount() > 0}" th:text="|${top.discount()}% 할인|">20% 할인</span></span>
+                </label>
+                <label th:if="${top.offersAlone()}" class="token-choice">
+                    <input type="radio" name="alone" value="true" th:disabled="${!top.canAlone()}">
+                    <span class="top-way"><b th:text="${next == null ? '단독' : '단독 예약'}">단독</b><span
+                            th:text="${!top.canAlone() ? '토큰이 모자랍니다.' : (next == null ? '한 자리에 1주 내내 보입니다.' : next.start() + '부터 보입니다.')}">한 자리에 1주 내내 보입니다.</span></span>
+                    <span class="top-price"><b th:text="|${single}개|">5,000개</b></span>
+                </label>
+            </fieldset>
+            <input th:if="${more}" type="hidden" name="until" th:value="${top.until()}">
+            <input th:if="${next != null}" type="hidden" name="reserve" th:value="${next.at()}">
+            <p th:if="${top.blocked() and refused == null}" class="text-sm text-slate-600">다음 예약이 있어 늘릴 수 없습니다.</p>
+            <p th:if="${!top.blocked() and !top.enough() and refused == null}" class="text-sm text-rose-700">토큰이 모자랍니다.</p>
+            <div class="flex justify-end gap-2">
+                <a th:href="@{${postUrl}}" class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50" th:text="${top.blocked() ? '글로 가기' : '취소'}">취소</a>
+                <button th:if="${top.enough() and !top.blocked()}" type="submit" class="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-500"><th:block
+                        th:if="${more}" th:text="|토큰 ${top.alone() ? single : shared}개로 1주 늘리기|">토큰 4,000개로 1주 늘리기</th:block><th:block th:unless="${more}"><span class="when-shared" th:text="|토큰 ${shared}개로 광고하기|">토큰 4,000개로 광고하기</span><span class="when-alone" th:text="|토큰 ${single}개로 ${next == null ? '광고하기' : '예약하기'}|">토큰 5,000개로 광고하기</span></th:block></button>
+                <a th:if="${!top.enough() and !top.blocked() and selling}" th:href="@{/my/tokens/buy}" class="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-500">토큰 사기</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

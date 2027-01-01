@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * 관리자 "사이트 설정"의 "장터 토큰" 그룹: 글 하나에 드는 토큰, 토큰 한 개의 값, 살 수 있는 묶음, 받을 계좌, 입금을 기다리는 날.
+ * 관리자 "사이트 설정"의 "장터 토큰" 그룹: 글 하나에 드는 토큰, 맨 위 광고의 토큰과 수, 토큰 한 개의 값, 살 수 있는 묶음, 받을 계좌, 입금을 기다리는 날.
  * 계좌와 값이 바뀌면 돈이 다른 곳으로 가므로 최고 관리자만 보고 바꿉니다.
  */
 @Component
@@ -26,6 +26,11 @@ public class TokenSettings implements SiteSettingDefinitions {
 
     /** 처음에는 토큰 한 개가 1원입니다(사용자 결정 2027-01-01). */
     public static final NumberSetting PER_POST = new NumberSetting("twocpu.token_per_post", 1_000, 1, MOST_TOKENS);
+    /** 장터 맨 위 단독 광고 1주. 0이면 새 광고를 받지 않습니다. */
+    public static final NumberSetting TOP_WEEK = new NumberSetting("twocpu.token_top_week", 5_000, 0, MOST_TOKENS);
+    /** 공유 광고가 단독보다 얼마나 싼지(%). */
+    public static final NumberSetting TOP_DISCOUNT = new NumberSetting("twocpu.token_top_discount", 20, 0, 90);
+    public static final NumberSetting TOP_SLOTS = new NumberSetting("twocpu.token_top_slots", 3, 1, 10);
     public static final NumberSetting WON = new NumberSetting("twocpu.token_won", 1, 1, MOST_TOKENS);
     public static final String PACKAGES_KEY = "twocpu.token_packages";
     public static final String ACCOUNT_KEY = "twocpu.token_account";
@@ -47,6 +52,9 @@ public class TokenSettings implements SiteSettingDefinitions {
     private static final Pattern PACKAGES = Pattern.compile("\\s*\\d{1,8}(\\s*,\\s*\\d{1,8})*\\s*");
 
     private final CachedSetting<Integer> perPost;
+    private final CachedSetting<Integer> topWeek;
+    private final CachedSetting<Integer> topDiscount;
+    private final CachedSetting<Integer> topSlots;
     private final CachedSetting<Integer> won;
     private final CachedSetting<List<Integer>> packages;
     private final CachedSetting<String> account;
@@ -56,6 +64,9 @@ public class TokenSettings implements SiteSettingDefinitions {
 
     public TokenSettings(SettingCache cache) {
         this.perPost = cache.number(PER_POST);
+        this.topWeek = cache.number(TOP_WEEK);
+        this.topDiscount = cache.number(TOP_DISCOUNT);
+        this.topSlots = cache.number(TOP_SLOTS);
         this.won = cache.number(WON);
         this.packages = cache.of(PACKAGES_KEY, TokenSettings::packages, List.of(10_000, 50_000));
         this.account = cache.of(ACCOUNT_KEY, value -> Optional.of(value.strip()), "");
@@ -83,6 +94,9 @@ public class TokenSettings implements SiteSettingDefinitions {
     public List<SiteSettingDefinition> siteSettings() {
         return List.of(
                 PER_POST.definition("장터에 글을 쓰거나 끌어 올릴 때 드는 토큰. 모자라면 포인트로 냄", "1 이상의 숫자로 적어 주세요."),
+                TOP_WEEK.definition("판매자가 자기 글을 장터 맨 위에 1주 단독으로 광고할 때 드는 토큰. 0이면 새 광고를 받지 않음", "0 이상의 숫자로 적어 주세요."),
+                TOP_DISCOUNT.definition("공유 광고의 할인(%). 공유는 자리를 나눠 돌아가며 보이는 광고. 끝수는 내리고 한 개는 받음(5,000개에 20%면 4,000개). 지금 몇 개인지는 장터 토큰 화면에 보임", "0~90 사이의 숫자로 적어 주세요."),
+                TOP_SLOTS.definition("장터마다 맨 위에 함께 보이는 광고 수. 한 자리는 늘 공유 광고의 것이라 단독은 하나 적게 팔고, 1이면 공유만 팖", "1~10 사이의 숫자로 적어 주세요."),
                 WON.definition("토큰 한 개의 값(원). 이미 한 신청은 그때 값 그대로", "1 이상의 숫자로 적어 주세요."),
                 new SiteSettingDefinition(PACKAGES_KEY, "STRING", DEFAULT_PACKAGES,
                         "판매자가 고를 수 있는 토큰 개수. 쉼표로 나눠 여섯 가지까지(예: 10000,50000)",
@@ -115,6 +129,13 @@ public class TokenSettings implements SiteSettingDefinitions {
     }
 
     public int perPost() { return perPost.get(); }
+    public int topWeek() { return topWeek.get(); }
+    int topDiscount() { return topDiscount.get(); }
+    /** 공유 광고 1주의 토큰. 광고를 받지 않으면 0. */
+    public int topShared() { return topWeek() == 0 ? 0 : TopShare.sharedPrice(topWeek(), topDiscount()); }
+    /** 자리가 하나뿐이면 단독은 팔지 않습니다. */
+    public boolean sellsAlone() { return TopShare.alonePlaces(topSlots()) > 0; }
+    int topSlots() { return topSlots.get(); }
     public int won() { return won.get(); }
     List<Integer> packages() { return packages.get(); }
     String account() { return account.get(); }

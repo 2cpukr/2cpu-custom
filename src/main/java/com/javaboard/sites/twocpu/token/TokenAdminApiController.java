@@ -48,6 +48,11 @@ class TokenAdminApiController {
         return service.assign(id, request);
     }
 
+    @PostMapping("/tops/{id}/end")
+    TokenAdminService.Paid endTop(@PathVariable Long id) {
+        return service.endTop(id);
+    }
+
     @PostMapping("/deposits/{id}/dismiss")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void dismiss(@PathVariable Long id) {
