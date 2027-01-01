@@ -33,6 +33,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +58,8 @@ class LegacyImportWebTest extends WebIntegrationTest {
     static final String SOURCE = "jdbc:h2:mem:legacy-g4;MODE=MySQL;DB_CLOSE_DELAY=-1;"
             + "INIT=RUNSCRIPT FROM 'classpath:legacy/g4-schema.sql'";
 
+    @Autowired
+    private MovedMembers moved;
     @Autowired
     private LegacyImporter importer;
     @Autowired
@@ -136,6 +140,11 @@ class LegacyImportWebTest extends WebIntegrationTest {
                 .isEqualTo("안녕하세요");
         assertThat(jdbcTemplate.queryForObject("select points from users where username = 'alice1'", Long.class))
                 .isEqualTo(1500L);
+
+        // 오래 안 온 회원 정리는 옮긴 날부터 셉니다.
+        long alice = jdbcTemplate.queryForObject("select id from users where username = 'alice1'", Long.class);
+        assertThat(moved.kept(List.of(alice, -1L), Instant.now().minus(Duration.ofDays(365)))).containsExactly(alice);
+        assertThat(moved.kept(List.of(alice), Instant.now().plus(Duration.ofDays(1)))).as("옮긴 지 그만큼 지남").isEmpty();
 
         // 글: 비회원 글은 빠지고, 옛 목록 순서(오래된 스레드가 뒤), 답글 위치, 공지·비밀, 말머리, 본문 글자.
         long boardId = boards.findByCode("free").orElseThrow().getId();

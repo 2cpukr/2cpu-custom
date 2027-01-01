@@ -197,6 +197,7 @@ public class MemberImportStep implements LegacyImportStep {
                         insert into member_bios (user_id, content, is_public, signature, created_at, updated_at)
                         values (?, ?, ?, ?, ?, ?)""", userId, bio, member.bioPublic(), signature, created, created);
             }
+            target.update("insert into twocpu_moved_members (user_id, moved_at) values (?, ?)", userId, context.clock().now());
             context.ids().remember(LegacyKind.MEMBER, member.username(), userId);
             taken.usernames().add(member.username());
             taken.nicknames().add(nickname);
