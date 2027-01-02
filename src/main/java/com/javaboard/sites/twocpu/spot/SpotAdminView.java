@@ -65,7 +65,7 @@ class SpotAdminView {
     }
 
     /** @param tax 세금계산서: 발행할 것, 발행함, 고쳐 발행할 것 등. 받지 않으면 {@code null} */
-    record OrderRow(Long id, String member, String depositor, int amount, boolean payable, String tax, boolean taxDue, List<ItemRow> items) {
+    record OrderRow(Long id, String member, boolean named, String depositor, int amount, boolean payable, String tax, boolean taxDue, List<ItemRow> items) {
     }
 
     @Transactional(readOnly = true)
@@ -94,7 +94,8 @@ class SpotAdminView {
         var byId = spots();
         var today = seats.today();
         var unseen = hidden.of(byOrder.values().stream().flatMap(List::stream).toList());
-        return found.map(order -> new OrderRow(order.getId(), order.getUserId() == null ? null : MemberDisplayNames.maskedNameOf(members, order.getUserId()),
+        return found.map(order -> new OrderRow(order.getId(), order.getUserId() == null ? null : names.shownNameOf(members, order.getUserId()),
+                names.masks(members, order.getUserId()),
                 order.getDepositor(), order.getAmount(), order.getStatus() == SpotOrder.Status.WAITING && order.getUserId() != null,
                 tax(order, kept(order, byOrder)), order.taxDue(kept(order, byOrder)),
                 byOrder.getOrDefault(order.getId(), List.of()).stream().map(item -> {

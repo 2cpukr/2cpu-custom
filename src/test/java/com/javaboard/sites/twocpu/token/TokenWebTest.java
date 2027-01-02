@@ -157,7 +157,7 @@ class TokenWebTest extends TokenTestBase {
         var admin = admin();
         var screen = page(admin, "/admin/twocpu-tokens");
         assertThat(screen).contains("골라줄이름", "신청은 50,000원", "남의돈", "같은 이름의 신청이 없음", "입금 확인")
-                .doesNotContain("골라준판매자");
+                .contains("골라준판매자").doesNotContain("/orders/" + order.getId() + "/personal");
         assertThat(page(admin, "/admin/dashboard")).contains("장터 토큰 입금");
 
         assertThat(post(admin, "deposits/" + wrong + "/assign", "{\"orderId\":" + order.getId() + ",\"tokens\":45}")).isEqualTo(200);
@@ -172,7 +172,13 @@ class TokenWebTest extends TokenTestBase {
         assertThat(post(admin, "orders/" + second.getId() + "/confirm", "")).as("without PaySync").isEqualTo(200);
         assertThat(ledger.balance(seller)).isEqualTo(145);
         assertThat(messages(seller)).hasSize(2).last().asString().contains("입금 100,000원", "토큰 100개", "남은 토큰은 145개");
+
+        noLongerSeller(seller);
+        assertThat(page(admin, "/admin/twocpu-tokens")).as("not a seller any more")
+                .doesNotContain("골라준판매자").contains("/orders/" + second.getId() + "/personal", "지금 판매자가 아닌 회원의 닉네임은");
         assertThat(post(admin, "orders/" + second.getId() + "/personal", "")).isEqualTo(200);
+        assertThat(page(admin, "/admin/twocpu-tokens")).as("opened for an hour").contains("골라준판매자")
+                .doesNotContain("/orders/" + second.getId() + "/personal");
     }
 
     private List<String> messages(long member) {
@@ -187,7 +193,7 @@ class TokenWebTest extends TokenTestBase {
     /** 신청 표에서 이 신청의 단추들. */
     private String buttons(HttpClient admin, TokenOrder order) throws Exception {
         var html = page(admin, "/admin/twocpu-tokens");
-        int row = html.indexOf("/api/admin/twocpu/tokens/orders/" + order.getId() + "/personal");
+        int row = html.indexOf("data-personal-row=\"" + order.getId() + "\"");
         return html.substring(html.lastIndexOf("<tr", row), html.indexOf("</tr>", row));
     }
 

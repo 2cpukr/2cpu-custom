@@ -3,7 +3,6 @@ package com.javaboard.sites.twocpu.token;
 import com.javaboard.domain.board.ArticleSummary;
 import com.javaboard.dto.board.PostLinks;
 import com.javaboard.repository.board.ArticleSummaryRepository;
-import com.javaboard.service.member.MemberDisplayNames;
 import com.javaboard.service.settings.DisplayTime;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,17 +11,17 @@ import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** 관리자 "장터 토큰"의 "지금 광고". 회원의 닉네임은 가립니다. */
+/** 관리자 "장터 토큰"의 "지금 광고". 지금 판매자가 아닌 회원의 닉네임은 가립니다. */
 @Component
 class TopAdminView {
 
     private final MarketTopRepository tops;
     private final ArticleSummaryRepository articles;
-    private final MemberDisplayNames names;
+    private final SellerNames names;
     private final DisplayTime displayTime;
     private final RunningTops shown;
 
-    TopAdminView(MarketTopRepository tops, ArticleSummaryRepository articles, MemberDisplayNames names, DisplayTime displayTime, RunningTops shown) {
+    TopAdminView(MarketTopRepository tops, ArticleSummaryRepository articles, SellerNames names, DisplayTime displayTime, RunningTops shown) {
         this.shown = shown;
         this.tops = tops;
         this.articles = articles;
@@ -43,11 +42,11 @@ class TopAdminView {
         }
         var posts = articles.findOnBoards(running.stream().map(MarketTop::getBoardId).collect(Collectors.toSet()),
                 running.stream().map(MarketTop::getArticleId).toList()).stream().collect(Collectors.toMap(ArticleSummary::getId, post -> post));
-        var members = names.of(running.stream().map(MarketTop::getUserId).collect(Collectors.toSet()));
+        var members = names.of(running.stream().map(MarketTop::getUserId).toList());
         return running.stream().filter(top -> posts.containsKey(top.getArticleId())).map(top -> {
             var post = posts.get(top.getArticleId());
             return new Row(top.getId(), post.getTitle(), PostLinks.post(post.getBoard().getCode(), post.getId()),
-                    MemberDisplayNames.maskedNameOf(members, top.getUserId()),
+                    members.name(top.getUserId()),
                     top.isWaiting() ? "단독 예약" : top.isAlone() ? "단독" : "공유", period(top, post), top.getTokens(), TopShare.rest(top, now));
         }).toList();
     }
