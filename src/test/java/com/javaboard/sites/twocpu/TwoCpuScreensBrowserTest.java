@@ -175,7 +175,7 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
             assertThat((String) page.locator("[data-slot=HEADER_LARGE] img").evaluate(
                     "picture => `${picture.naturalWidth} ${picture.clientWidth}x${picture.clientHeight}`")).isEqualTo("0 466x60");
         } finally {
-            for (var table : List.of("banners", "banner_group_slots", "banner_groups")) {
+            for (var table : List.of("banner_group_banners", "banners", "banner_group_slots", "banner_groups")) {
                 jdbcTemplate.update("DELETE FROM " + table);
             }
         }
