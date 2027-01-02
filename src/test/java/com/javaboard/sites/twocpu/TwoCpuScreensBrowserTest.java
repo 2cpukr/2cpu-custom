@@ -165,7 +165,7 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
         var group = sendJson("POST", "/api/admin/banner-groups", ADMIN, PASSWORD, """
                 {"code":"side_header","name":"머리글","slots":["HEADER_LARGE"],"active":true}""");
         var banner = sendJson("POST", "/api/admin/banners", ADMIN, PASSWORD, """
-                {"groupId":%d,"name":"머리글 배너","type":"IMAGE","imageFile":"%s","sortOrder":0,"active":true}""".formatted(
+                {"groupIds":[%d],"name":"머리글 배너","type":"IMAGE","imageFile":"%s","sortOrder":0,"active":true}""".formatted(
                 JsonPath.parse(group.body()).read("$.id", Long.class), JsonPath.parse(image.body()).read("$.imageFile", String.class)));
         assertThat(banner.statusCode()).as(banner.body()).isEqualTo(201);
         try {
@@ -175,7 +175,7 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
             assertThat((String) page.locator("[data-slot=HEADER_LARGE] img").evaluate(
                     "picture => `${picture.naturalWidth} ${picture.clientWidth}x${picture.clientHeight}`")).isEqualTo("0 466x60");
         } finally {
-            for (var table : List.of("banners", "banner_group_slots", "banner_groups")) {
+            for (var table : List.of("banner_group_banners", "banners", "banner_group_slots", "banner_groups")) {
                 jdbcTemplate.update("DELETE FROM " + table);
             }
         }
