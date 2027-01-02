@@ -73,7 +73,6 @@
                 <a th:href="@{${postUrl}}" class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50" th:text="${top.blocked() ? '글로 가기' : '취소'}">취소</a>
                 <button th:if="${top.enough() and !top.blocked()}" type="submit" class="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-500"><th:block
                         th:if="${more}" th:text="|토큰 ${top.alone() ? single : shared}개로 1주 늘리기|">토큰 4,000개로 1주 늘리기</th:block><th:block th:unless="${more}"><span class="when-shared" th:text="|토큰 ${shared}개로 광고하기|">토큰 4,000개로 광고하기</span><span class="when-alone" th:text="|토큰 ${single}개로 ${next == null ? '광고하기' : '예약하기'}|">토큰 5,000개로 광고하기</span></th:block></button>
-                <a th:if="${!top.enough() and !top.blocked() and selling}" th:href="@{/my/tokens/buy}" class="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-500">토큰 사기</a>
             </div>
         </form>
     </section>

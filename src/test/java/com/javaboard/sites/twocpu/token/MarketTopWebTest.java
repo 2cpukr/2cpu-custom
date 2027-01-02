@@ -103,7 +103,7 @@ class MarketTopWebTest extends TokenTestBase {
         var client = signedIn("tkt-seller");
         long post = write(client, "광고할 서버");
         assertThat(page(client, post(post))).satisfies(inOrder("끌어 올리기", top(post), "광고하기"));
-        assertThat(page(client, top(post))).contains("토큰이 모자랍니다.", "/my/tokens/buy").doesNotContain("토큰 4개로");
+        assertThat(page(client, top(post))).contains("토큰이 모자랍니다.").doesNotContain("토큰 4개로", "/my/tokens/buy");
         assertThat(submitForm(client, top(post), top(post), Map.of()).body()).contains("role=\"alert\"", "토큰이 모자랍니다.");
         give(member, 4);
         assertThat(page(client, top(post))).satisfies(inOrder("장터 맨 위에 광고하기", "광고할 서버", "1주 (", "남은 토큰", "4개", "지금 광고", "단독 0개, 공유 0개",
