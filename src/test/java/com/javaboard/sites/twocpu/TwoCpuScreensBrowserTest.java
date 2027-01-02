@@ -5,12 +5,17 @@ import com.javaboard.domain.board.Board;
 import com.javaboard.domain.board.BoardGroup;
 import com.javaboard.domain.board.BoardSettings;
 import com.javaboard.domain.board.DeletedCommentDisplay;
+import com.javaboard.domain.common.ImageType;
+import com.javaboard.domain.logo.SiteLogo;
 import com.javaboard.domain.security.AclPermission;
 import com.javaboard.domain.security.AclPolicy;
 import com.javaboard.domain.security.AclSubjectType;
 import com.javaboard.repository.board.ArticleRepository;
 import com.javaboard.repository.board.BoardGroupRepository;
 import com.javaboard.repository.board.BoardRepository;
+import com.javaboard.repository.logo.SiteLogoRepository;
+import com.javaboard.service.logo.SiteLogosChangedEvent;
+import com.javaboard.service.settings.siteicon.SiteIconStore;
 import com.javaboard.support.BrowserTest;
 import com.javaboard.support.BrowserTestSupport;
 import com.javaboard.support.TestPictures;
@@ -23,6 +28,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.Map;
@@ -54,6 +61,18 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
     @Autowired
     private ArticleRepository articles;
 
+    @Autowired
+    private SiteLogoRepository logos;
+
+    @Autowired
+    private SiteIconStore pictures;
+
+    @Autowired
+    private ApplicationEventPublisher events;
+
+    @Autowired
+    private TransactionTemplate transactions;
+
     @BeforeAll
     void seed() {
         var member = members().member(MEMBER, PASSWORD, "사이드회원");
@@ -83,6 +102,42 @@ class TwoCpuScreensBrowserTest extends BrowserTestSupport {
         assertThat(page.locator("#site-header img.twocpu-logo")).isVisible();
         assertThat(page.locator("#site-header img.twocpu-logo")).hasCSS("height", "32px");
         expectNoSidewaysScroll("phone " + path);
+    }
+
+    /** 관리자 > 로고 관리에서 휴대폰 그림을 따로 올리면 휴대폰에서만 그 그림이, 같은 높이로 나옵니다. */
+    @Test
+    void aPhoneShowsItsOwnLogoPicture() throws Exception {
+        String pc = pictures.store(TestPictures.png(600, 112), ImageType.PNG);
+        String phone = pictures.store(TestPictures.png(300, 120), ImageType.PNG);
+        var logo = new SiteLogo();
+        logo.show("휴대폰 그림 따로", pc, phone, null, null, true);
+        changeLogos(() -> logos.save(logo));
+        try {
+            expectLogo(1280, pc, "56px");
+            context.close();
+            expectLogo(390, phone, "32px");
+        } finally {
+            changeLogos(() -> logos.deleteById(logo.getId()));
+        }
+    }
+
+    private void expectLogo(int width, String picture, String height) {
+        openPage(new Browser.NewContextOptions().setViewportSize(width, 800));
+        page.navigate("/");
+        var logo = page.locator("#site-header img.twocpu-logo");
+        assertThat(logo).isVisible();
+        assertThat(logo).hasCSS("height", height);
+        assertThat((String) logo.evaluate("shown => shown.currentSrc")).endsWith(picture);
+        expectNoSidewaysScroll("logo " + width);
+        screenshot("2cpu-own-logo-" + width);
+    }
+
+    /** 관리자 화면처럼 바꾸고 알림(기억해 둔 로고를 다시 읽음). */
+    private void changeLogos(Runnable change) {
+        transactions.executeWithoutResult(status -> {
+            change.run();
+            events.publishEvent(new SiteLogosChangedEvent());
+        });
     }
 
     /** 머리글 작은 배너는 큰 배너 바로 왼쪽, 큰 배너가 없으면 오른쪽 끝입니다(빈 자리도 그리는 관리자 미리보기 화면으로 봄). */

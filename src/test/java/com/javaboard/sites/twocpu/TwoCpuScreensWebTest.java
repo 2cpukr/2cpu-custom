@@ -174,15 +174,22 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         }
     }
 
-    /** 관리자 > 로고 관리에서 올린 로고가 기간 동안 2cpu 로고 자리에 나오고, 없어지면 2cpu 로고로 돌아옴. */
+    /** 관리자 > 로고 관리에서 올린 로고가 기간 동안 2cpu 로고 자리에 나오고(휴대폰 그림은 휴대폰에서만), 없어지면 2cpu 로고로 돌아옴. */
     @Test
     void aLogoWithAPeriodTakesThePlaceOfTheSitesOwn() throws Exception {
         String picture = pictures.store(TestPictures.png(300, 60), ImageType.PNG);
+        String phonePicture = pictures.store(TestPictures.png(150, 60), ImageType.PNG);
+        String shown = "src=\"/site-icons/" + picture + "\" alt=\"2cpu.co.kr\" class=\"twocpu-logo\"";
         var logo = new SiteLogo();
         logo.show("설날", picture, null, null, true);
         changeLogos(() -> logos.save(logo));
         try {
-            assertThat(get(browser(), "/").body()).contains("src=\"/site-icons/" + picture + "\" alt=\"2cpu.co.kr\" class=\"twocpu-logo\"");
+            assertThat(get(browser(), "/").body()).contains(shown).doesNotContain("<source");
+
+            logo.show("설날", picture, phonePicture, null, null, true);
+            changeLogos(() -> logos.save(logo));
+            assertThat(get(browser(), "/").body()).contains(shown,
+                    "<source media=\"(max-width: 639px)\" srcset=\"/site-icons/" + phonePicture + "\">");
         } finally {
             changeLogos(logos::deleteAll);
         }
