@@ -22,7 +22,7 @@ class SpotFix {
         return switch (why) {
             case NO_ACCOUNT -> on("settings", "#setting-" + SpotSettings.ACCOUNT_KEY);
             case "위치 꺼짐", "앞 배너에 가려짐", SpotPlaces.ONE_ONLY -> on(BannerSlotPageController.MENU, "");
-            case "그룹 꺼짐", "나올 곳 없음" -> on(BannerGroupAdminService.MENU, "#group-" + groupId);
+            case "그룹 꺼짐", "그룹 시작 전", "그룹 기간 끝남", "나올 곳 없음" -> on(BannerGroupAdminService.MENU, "#group-" + groupId);
             default -> null;
         };
     }

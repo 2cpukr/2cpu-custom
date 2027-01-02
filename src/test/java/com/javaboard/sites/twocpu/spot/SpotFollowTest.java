@@ -7,6 +7,7 @@ import com.javaboard.service.banner.BannerImageStore;
 import com.javaboard.service.banner.PlacedBanners;
 import com.javaboard.sites.twocpu.token.BankAlerts;
 import com.javaboard.support.TestPictures;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.net.http.HttpClient;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 import static com.javaboard.support.TextOrder.inOrder;
@@ -92,6 +94,36 @@ class SpotFollowTest extends SpotTestBase {
     private void own(String name) {
         var file = images.storeWithSmaller(TestPictures.png(728, 90), ImageType.PNG);
         transaction.executeWithoutResult(status -> placed.place(group, name, new PlacedBanners.Picture(file, name, "https://own.example"), null, null));
+    }
+
+    private void turn(long group, boolean on) throws Exception {
+        assertThat(sendJson("PUT", "/api/admin/banner-groups/" + group + "/on", admin(), PASSWORD, "{\"on\":" + on + "}").statusCode()).isEqualTo(204);
+    }
+
+    /** 배너 그룹을 복사해 바꿔 켜면 팔린 광고와 상품이 새 그룹으로 옮겨 계속 나오고, 되돌리면 돌아옵니다. */
+    @Test
+    void soldAdsFollowTheGroupThatTakesOver() throws Exception {
+        long member = member("spf-move", "옮김회원");
+        long item = bought(signedIn("spf-move"), member, "옮김", 2, 1, Map.of());
+        var made = sendJson("POST", "/api/admin/banner-groups", admin(), PASSWORD, """
+                {"name":"새 그룹","slots":["BOARD_TOP"],"active":false,"copyOf":%d}""".formatted(group));
+        assertThat(made.statusCode()).as(made.body()).isEqualTo(201);
+        long copy = JsonPath.parse(made.body()).read("$.id", Long.class);
+        turn(group, false);
+        assertThat(hidden.of(items.findAllById(List.of(item)))).as("아직 이어받은 그룹이 없음").containsValue("그룹 꺼짐");
+        turn(copy, true);
+        assertThat(groups(item)).containsExactly(copy, copy);
+        assertThat(hidden.of(items.findAllById(List.of(item)))).isEmpty();
+        assertThat(admin("/admin/twocpu-spots")).contains("/admin/banner-groups#group-" + copy);
+        turn(copy, false);
+        turn(group, true);
+        assertThat(groups(item)).containsExactly(group, group);
+    }
+
+    /** 광고의 배너가 있는 그룹과 상품이 파는 그룹. */
+    private List<Long> groups(long item) {
+        return List.of(jdbcTemplate.queryForObject("SELECT banner_group_id FROM banners WHERE id = ?", Long.class, banner(item)),
+                jdbcTemplate.queryForObject("SELECT group_id FROM twocpu_spots WHERE id = ?", Long.class, spot));
     }
 
     /** 광고 상품 표에서 이 상품의 줄(다른 테스트의 상품도 함께 있음). */
