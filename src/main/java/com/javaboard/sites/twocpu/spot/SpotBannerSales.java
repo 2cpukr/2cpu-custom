@@ -16,13 +16,16 @@ class SpotBannerSales implements BannerSales {
     private final SpotPlaces places;
     private final SpotSeats seats;
     private final SpotSettings settings;
+    private final SpotFix fix;
 
-    SpotBannerSales(SpotRepository spots, SpotItemRepository items, SpotPlaces places, SpotSeats seats, SpotSettings settings) {
+    SpotBannerSales(SpotRepository spots, SpotItemRepository items, SpotPlaces places, SpotSeats seats, SpotSettings settings,
+                    SpotFix fix) {
         this.spots = spots;
         this.items = items;
         this.places = places;
         this.seats = seats;
         this.settings = settings;
+        this.fix = fix;
     }
 
     @Override
@@ -39,8 +42,14 @@ class SpotBannerSales implements BannerSales {
     @Override
     @Transactional(readOnly = true)
     public Collection<Offer> offers() {
-        return places.all().stream().filter(place -> place.spot().isOpen()).map(place -> new Offer(place.spot().getGroupId(),
-                place.selling() && settings.selling() ? "파는 중, 1주 " + SpotNotices.won(place.spot().getWeekWon()) : "지금은 못 팖")).toList();
+        return places.all().stream().filter(place -> place.spot().isOpen()).map(this::offer).toList();
+    }
+
+    private Offer offer(SpotPlaces.Place place) {
+        var group = place.spot().getGroupId();
+        var stopped = place.selling() ? settings.selling() ? null : SpotFix.NO_ACCOUNT : place.stopped();
+        return stopped == null ? new Offer(group, "파는 중, 1주 " + SpotNotices.won(place.spot().getWeekWon()))
+                : new Offer(group, "멈춤", SpotFix.sentence(stopped), fix.of(stopped, group));
     }
 
     /** 상품이 새 배너 그룹을 팝니다. 그 그룹을 이미 다른 상품이 팔면 그대로 둡니다(배너 그룹 하나는 상품 하나로만 팖). */
