@@ -11,6 +11,7 @@ import com.javaboard.service.settings.DisplayTime;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -27,6 +28,7 @@ class SpotPlaces {
 
     static final String CLOSED = "안 팖";
     static final String NO_GROUP = "지운 배너 그룹";
+    static final String ENDING = "그룹 기간 곧 끝남";
     static final String ONE_ONLY = "맨 앞 배너만 나오는 위치라 1개만 팔 수 있음";
 
     private final SpotRepository spots;
@@ -53,8 +55,9 @@ class SpotPlaces {
      * @param where 나오는 화면(예: 모든 화면 (PC))
      * @param stopped 팔지 못하는 까닭. 팔 수 있으면 {@code null}
      * @param others 그 배너 그룹에 관리자가 직접 올려 번갈아 나오는 배너
+     * @param until 그 배너 그룹이 나오는 마지막 때(바로 이어받을 복사한 그룹이 있으면 그 끝). 그때까지만 팝니다. 계속 나오면 {@code null}
      */
-    record Place(Spot spot, String group, BannerSlot slot, String where, String stopped, List<BannerRooms.Other> others) {
+    record Place(Spot spot, String group, BannerSlot slot, String where, String stopped, List<BannerRooms.Other> others, Instant until) {
         boolean selling() {
             return stopped == null;
         }
@@ -97,13 +100,20 @@ class SpotPlaces {
         var group = byId.get(spot.getGroupId());
         var room = around.get(spot.getGroupId());
         if (group == null || room == null) {
-            return new Place(spot, NO_GROUP, null, "", spot.isOpen() ? NO_GROUP : CLOSED, List.of());
+            return new Place(spot, NO_GROUP, null, "", spot.isOpen() ? NO_GROUP : CLOSED, List.of(), null);
         }
         var off = slots.off();
         var shown = group.spots().stream().filter(each -> !off.contains(each.slot())).toList();
         var slot = group.slots().stream().findFirst().orElse(null);
         return new Place(spot, group.name(), slot, where(shown.isEmpty() ? group.spots() : shown),
-                !spot.isOpen() ? CLOSED : room.hidden() != null ? room.hidden() : room.fixed() && spot.getSeats() > 1 ? ONE_ONLY : null, room.others());
+                !spot.isOpen() ? CLOSED : room.hidden() != null ? room.hidden() : room.fixed() && spot.getSeats() > 1 ? ONE_ONLY
+                        : ending(room.until()) ? ENDING : null, room.others(), room.until());
+    }
+
+    /** 지금 신청해도 가장 짧은 광고가 다 나오기 전에 그룹이 끝나는지. */
+    private boolean ending(Instant until) {
+        var today = LocalDate.parse(displayTime.today());
+        return until != null && displayTime.endOf(today.plusDays(SpotSeats.FIRST).plusWeeks(SpotSeats.WEEKS.getFirst()).minusDays(1)).isAfter(until);
     }
 
     private static String where(List<BannerSpot> shown) {

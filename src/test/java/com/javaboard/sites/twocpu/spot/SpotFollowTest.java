@@ -128,6 +128,36 @@ class SpotFollowTest extends SpotTestBase {
         assertThat(hidden.of(items.findAllById(List.of(item)))).isEmpty();
     }
 
+    /** 끝나는 날이 있는 그룹의 광고는 그날까지만 팔고, 바로 이어받을 복사한 그룹이 있으면 그 끝까지 팝니다. */
+    @Test
+    void adsAreSoldOnlyUntilTheGroupEnds() throws Exception {
+        long until = group("spf_until", "COMMENTS_BOTTOM");
+        long sold = spot(until, "끝나는 자리", 10000, 2);
+        member("spf-until", "끝나는날회원");
+        var client = signedIn("spf-until");
+        var first = seats.today().plusDays(SpotSeats.FIRST);
+        end(until, first.plusDays(7));
+        assertThat(apply(client, "끝", 20000, Map.of(), Ad.of(sold, first, 2, "두 주")).body()).contains("이 자리는 " + first.plusDays(6) + "까지만 팝니다.");
+        assertThat(apply(client, "끝", 10000, Map.of(), Ad.of(sold, first.plusDays(1), 1, "하루 넘김")).statusCode()).isEqualTo(409);
+        assertThat(page(client, "/spots/apply?spot=" + sold)).contains(first.plusDays(7).toString()).doesNotContain(first.plusDays(6) + ",");
+
+        var made = sendJson("POST", "/api/admin/banner-groups", admin(), PASSWORD, """
+                {"name":"이어받을 그룹","slots":["COMMENTS_BOTTOM"],"active":true,"copyOf":%d,"startsAt":"%sT00:00"}""".formatted(until, first.plusDays(7)));
+        assertThat(made.statusCode()).as(made.body()).isEqualTo(201);
+        assertThat(apply(client, "끝", 20000, Map.of(), Ad.of(sold, first, 2, "두 주")).statusCode()).as("이어받을 그룹까지").isEqualTo(204);
+
+        turn(JsonPath.parse(made.body()).read("$.id", Long.class), false);
+        end(until, first.plusDays(6));
+        assertThat(admin("/admin/banner-groups")).satisfies(inOrder(">멈춤<", "1주 광고를 다 내기 전에 그룹이 끝납니다.", "#group-" + until, "기간 바꾸러 가기"));
+        assertThat(page(client, "/spots")).doesNotContain("끝나는 자리");
+    }
+
+    /** 그룹이 {@code to}일 0시에 끝나게 합니다. */
+    private void end(long group, LocalDate to) throws Exception {
+        assertThat(sendJson("PUT", "/api/admin/banner-groups/" + group, admin(), PASSWORD, """
+                {"name":"끝나는 그룹","slots":["COMMENTS_BOTTOM"],"active":true,"endsAt":"%sT00:00"}""".formatted(to)).statusCode()).isEqualTo(200);
+    }
+
     /** 입금 계좌가 없으면 배너 그룹 목록에서 바로 적으러 갑니다. */
     @Test
     void theGroupListSaysThatThereIsNoAccount() throws Exception {

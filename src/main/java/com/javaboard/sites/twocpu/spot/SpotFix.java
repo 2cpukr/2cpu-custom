@@ -23,7 +23,7 @@ class SpotFix {
         return switch (why) {
             case NO_ACCOUNT -> on("settings", "#setting-" + SpotSettings.ACCOUNT_KEY);
             case "위치 꺼짐", "앞 배너에 가려짐", SpotPlaces.ONE_ONLY -> on(BannerSlotPageController.MENU, "");
-            case "그룹 꺼짐", "그룹 시작 전", "그룹 기간 끝남", "나올 곳 없음" -> on(BannerGroupAdminService.MENU, "#group-" + groupId);
+            case "그룹 꺼짐", "그룹 시작 전", "그룹 기간 끝남", SpotPlaces.ENDING, "나올 곳 없음" -> on(BannerGroupAdminService.MENU, "#group-" + groupId);
             default -> null;
         };
     }
@@ -38,6 +38,7 @@ class SpotFix {
             case "그룹 꺼짐" -> "그룹을 켜면 다시 팝니다.";
             case "그룹 시작 전" -> "그룹이 나오기 시작하면 팝니다.";
             case "그룹 기간 끝남" -> "그룹의 기간이 끝났습니다.";
+            case SpotPlaces.ENDING -> "1주 광고를 다 내기 전에 그룹이 끝납니다.";
             case "나올 곳 없음" -> "나올 곳이 없습니다.";
             default -> why;
         };
@@ -50,7 +51,7 @@ class SpotFix {
             case "위치 꺼짐" -> "위치 켜러 가기";
             case "앞 배너에 가려짐" -> "번갈아 나오게 바꾸러 가기";
             case SpotPlaces.ONE_ONLY -> "팔 개수 바꾸러 가기";
-            case "그룹 기간 끝남" -> "기간 바꾸러 가기";
+            case "그룹 기간 끝남", SpotPlaces.ENDING -> "기간 바꾸러 가기";
             case "나올 곳 없음" -> "자리 고르러 가기";
             default -> null;
         };

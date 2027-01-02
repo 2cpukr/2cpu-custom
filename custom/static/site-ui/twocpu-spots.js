@@ -70,7 +70,7 @@
                 cell.disabled = day < ad.earliest || day > last || taken.has(day);
                 cell.toggleAttribute("data-full", taken.has(day));
                 cell.toggleAttribute("data-on", day >= ad.start && day <= end());
-                cell.setAttribute("aria-label", `${month}월 ${Number(day.slice(8))}일${taken.has(day) ? ", 다 팔림" : ""}`);
+                cell.setAttribute("aria-label", `${month}월 ${Number(day.slice(8))}일${taken.has(day) ? ", 고를 수 없음" : ""}`);
                 cell.setAttribute("aria-pressed", String(day === ad.start));
                 cells.push(cell);
             }
