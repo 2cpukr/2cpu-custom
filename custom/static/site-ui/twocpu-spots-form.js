@@ -9,11 +9,25 @@
         mark(line);
     });
 
-    /** 잘못이 적힌 줄의 칸을 빨갛게, 줄이 비면 도로. 화면 전체의 잘못(data-error="")에는 칸이 없습니다. */
+    /** 줄 바로 위의 칸(고르는 단추들이면 그 묶음). 화면 전체의 잘못(data-error="")에는 칸이 없습니다. */
+    const boxOf = line => {
+        for (let part = line.dataset.error && line.previousElementSibling; part; part = part.previousElementSibling) {
+            const box = part.matches("fieldset, input, select") ? part : part.querySelector("input:not([type=hidden]), select");
+            if (box) {
+                return box;
+            }
+        }
+        return null;
+    };
+
+    /** 잘못이 적힌 줄의 칸을 빨갛게, 줄이 비면 도로. 까닭은 커서가 있는 칸 밑의 상자로 보입니다(javaboard field-refusals.js). */
+    let lines = 0;
     const mark = line => {
-        const box = line.dataset.error
-            && line.parentElement.querySelector(":is(input, select):not([type=checkbox], [type=radio], [type=hidden])");
+        const box = boxOf(line);
         if (box) {
+            line.id ||= `spot-error-${++lines}`;
+            const others = (box.getAttribute("aria-describedby") ?? "").split(" ").filter(id => id && id !== line.id);
+            box.setAttribute("aria-describedby", [...line.hidden ? [] : [line.id], ...others].join(" "));
             box.setAttribute("aria-invalid", String(!line.hidden));
         }
     };
@@ -115,8 +129,10 @@
             if (!problem?.errors || wrong.length > 0) {
                 whole(wrong.length > 0 ? [wrong[0][1]].flat()[0] : problem?.detail || "보내지 못했습니다. 로그인이 끝났으면 다시 로그인해 주세요.");
             }
-            form.querySelector("[data-error]:not([hidden])")?.scrollIntoView({ block: "center" });
-            form.querySelector("[aria-invalid=true]")?.focus({ preventScroll: true });
+            const first = form.querySelector("[data-error]:not([hidden])");
+            const box = first && boxOf(first);
+            (box ?? first)?.scrollIntoView({ block: "center" });
+            (box?.matches("fieldset") ? box.querySelector("input:checked") : box)?.focus({ preventScroll: true });
         } catch {
             button.disabled = false;
             whole("보내지 못했습니다. 인터넷 연결을 확인해 주세요.");
