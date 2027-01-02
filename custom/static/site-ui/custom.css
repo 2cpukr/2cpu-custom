@@ -25,6 +25,12 @@
 /* 바닥글 첫 줄 항목 사이의 세로줄(예전 2cpu처럼). */
 .twocpu-footer-top > * + *::before { content: "|"; margin-right: 0.5rem; color: #94a3b8; }
 
+/* 메뉴 아래의 오늘·이번 달 방문자 수(fragments/sidebar): 메뉴와 같은 상자에 바닥글과 같은 작고 옅은 글자, 좌우는 메뉴 글자와 맞춤.
+   좁은 화면에서는 코어 site.css가 숨깁니다(#site-stats). */
+#site-stats { padding: 12px 15px; font-size: var(--jb-mark-size); line-height: 1.7; color: var(--jb-slate-500); }
+#site-stats p { display: flex; justify-content: space-between; gap: 0.5rem; }
+#site-stats span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 /* 휴대폰 메뉴 안 "사이트 정보"(javaboard sidebar-parts :: siteInfo): 좁은 메뉴 안에서는 첫 줄 항목을 세로줄 없이 한 줄에 하나씩
    (줄이 바뀌며 세로줄이 맨 앞에 오지 않게). 휴대폰 화면의 모양은 javaboard phone-sheet.css·phone-pages.css에 있습니다. */
 #site-info .twocpu-footer-top { flex-direction: column; align-items: flex-start; }

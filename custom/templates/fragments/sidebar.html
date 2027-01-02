@@ -2,7 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
 <!--/* 2cpu 사이드바: javaboard 사이드바 부품(fragments/sidebar-parts)을 그대로 쓰고 배치만 바꿈. 접속 통계(stats)는 빼고
-       바닥글 첫 줄에 접속자 수(fragments/footer). 방문자에게는 로그인 버튼 하나만(회원가입·아이디 찾기는 로그인 화면에 있음). 프로필 이름 줄은
+       현재 접속자 수는 바닥글 첫 줄에(fragments/footer), 오늘·이번 달 방문자 수(관리자 > 방문자 통계의 체크, siteVisits)는 메뉴 아래 상자에(넓은 화면만). 방문자에게는 로그인 버튼 하나만(회원가입·아이디 찾기는 로그인 화면에 있음). 프로필 이름 줄은
        fragments/profile-name(레벨, 다음 줄에 닉네임, 로그인 아이디는 넣지 않음). 휴대폰에서는 로그인·쪽지·알림·게시판이 화면 아래의 막대(javaboard fragments/phone-bar)에 있어 여기 로그인 버튼과 프로필 카드는 숨기고, 바로가기·사이트 정보는 게시판 화면을 열었을 때만 보임(javaboard phone-pages.css),
        메뉴(menuNav)는 그 막대의 게시판으로 엶. */-->
 <aside th:fragment="sidebar" id="site-sidebar" aria-label="로그인, 내 정보와 게시판" class="space-y-4">
@@ -14,6 +14,10 @@
     <th:block th:replace="~{fragments/quick-icons :: row}"></th:block>
     <th:block th:replace="~{fragments/sidebar-parts :: menuNav}"></th:block>
     <th:block th:with="listed=${@todayLinkBoxes.inSidebar(home != null)}"><th:block th:replace="~{fragments/today-links :: box(${listed}, false)}"></th:block></th:block>
+    <section th:if="${siteVisits != null and !@phoneRequest.phone()}" id="site-stats" aria-label="방문자 수" class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+        <p id="today-visitors">오늘 방문자 <span th:text="|${#numbers.formatInteger(siteVisits.today(), 1, 'COMMA')}명|">0명</span></p>
+        <p id="month-visitors">이번 달 방문자 <span th:text="|${#numbers.formatInteger(siteVisits.month(), 1, 'COMMA')}명|">0명</span></p>
+    </section>
     <!--/* 휴대폰: 바닥글 대신 메뉴 맨 아래의 "사이트 정보"(약관·회사 정보, javaboard 조각). 누를 때 /site-footer에서 받아 펼침. */-->
     <section th:replace="~{fragments/sidebar-parts :: siteInfo}"></section>
     <th:block th:replace="~{fragments/banner :: slot('SIDEBAR_BOTTOM')}"></th:block>
