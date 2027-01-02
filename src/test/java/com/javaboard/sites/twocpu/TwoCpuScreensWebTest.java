@@ -125,6 +125,25 @@ class TwoCpuScreensWebTest extends WebIntegrationTest {
         assertThat(logo.body()).startsWith("<svg ").doesNotContain("<script", "href", "<style", "<text", "<image");
     }
 
+    /** 관리자 > 방문자 통계의 체크가 이 사이트의 사이드바에서도 듣는지: 켜면 메뉴 아래에 오늘·이번 달, 끄면 없음. */
+    @Test
+    void theVisitorNumbersStandUnderTheMenuWhenTheAdministratorShowsThem() throws Exception {
+        assertThat(showVisitors(true).statusCode()).isEqualTo(200);
+        try {
+            var html = get(browser(), "/").body();
+            assertThat(html).satisfies(inOrder("id=\"board-menu\"", "id=\"site-stats\"", "id=\"site-footer\""));
+            assertThat(part(html, "site-stats", "</section>")).containsPattern("오늘 방문자 <span>[\\d,]+명</span>")
+                    .containsPattern("이번 달 방문자 <span>[\\d,]+명</span>").doesNotContain("현재 접속자");
+        } finally {
+            assertThat(showVisitors(false).statusCode()).isEqualTo(200);
+        }
+        assertThat(get(browser(), "/").body()).doesNotContain("id=\"site-stats\"");
+    }
+
+    private java.net.http.HttpResponse<String> showVisitors(boolean show) throws Exception {
+        return sendJson("PUT", "/api/admin/visit-stats/sidebar", "screens-admin", PASSWORD, "{\"show\":" + show + "}");
+    }
+
     /** 사이드바를 이 사이트가 바꿔 쓰므로, 코어의 오늘의 링크 상자가 거기 있는지 봅니다. 첫 화면에 상자가 있으면 거기서는 숨음. */
     @Test
     void theSidebarHasTheLinksOfTheDay() throws Exception {
