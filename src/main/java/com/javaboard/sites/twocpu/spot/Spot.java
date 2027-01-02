@@ -68,6 +68,11 @@ public class Spot {
         this.open = open;
     }
 
+    /** 복사한 배너 그룹이 이어받으면 그 그룹에서 팝니다. */
+    void sellIn(Long group) {
+        groupId = group;
+    }
+
     public Long getId() { return id; }
     public Long getGroupId() { return groupId; }
     public String getName() { return name; }

@@ -7,6 +7,7 @@ import com.javaboard.service.banner.BannerImageStore;
 import com.javaboard.service.banner.PlacedBanners;
 import com.javaboard.sites.twocpu.token.BankAlerts;
 import com.javaboard.support.TestPictures;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.net.http.HttpClient;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 import static com.javaboard.support.TextOrder.inOrder;
@@ -94,6 +96,50 @@ class SpotFollowTest extends SpotTestBase {
         transaction.executeWithoutResult(status -> placed.place(group, name, new PlacedBanners.Picture(file, name, "https://own.example"), null, null));
     }
 
+    private void turn(long group, boolean on) throws Exception {
+        assertThat(sendJson("PUT", "/api/admin/banner-groups/" + group + "/on", admin(), PASSWORD, "{\"on\":" + on + "}").statusCode()).isEqualTo(204);
+    }
+
+    /** 배너 그룹을 복사해 바꿔 켜면 팔린 광고와 상품이 새 그룹으로 옮겨 계속 나오고, 되돌리면 돌아옵니다. */
+    @Test
+    void soldAdsFollowTheGroupThatTakesOver() throws Exception {
+        long member = member("spf-move", "옮김회원");
+        long item = bought(signedIn("spf-move"), member, "옮김", 2, 1, Map.of());
+        var made = sendJson("POST", "/api/admin/banner-groups", admin(), PASSWORD, """
+                {"name":"새 그룹","slots":["BOARD_TOP"],"active":false,"copyOf":%d}""".formatted(group));
+        assertThat(made.statusCode()).as(made.body()).isEqualTo(201);
+        long copy = JsonPath.parse(made.body()).read("$.id", Long.class);
+        turn(group, false);
+        assertThat(hidden.of(items.findAllById(List.of(item)))).as("아직 이어받은 그룹이 없음").containsValue("그룹 꺼짐");
+        assertThat(admin("/admin/banner-groups")).contains(">멈춤<", "그룹을 켜면 다시 팝니다.");
+        turn(copy, true);
+        assertThat(groups(item)).containsExactly(copy, copy);
+        assertThat(hidden.of(items.findAllById(List.of(item)))).isEmpty();
+        assertThat(admin("/admin/twocpu-spots")).contains("/admin/banner-groups#group-" + copy);
+        turn(copy, false);
+        turn(group, true);
+        assertThat(groups(item)).containsExactly(group, group);
+    }
+
+    /** 입금 계좌가 없으면 배너 그룹 목록에서 바로 적으러 갑니다. */
+    @Test
+    void theGroupListSaysThatThereIsNoAccount() throws Exception {
+        siteSettings().put(SpotSettings.ACCOUNT_KEY, "");
+        try {
+            assertThat(admin("/admin/banner-groups")).satisfies(inOrder(">멈춤<", "입금 받을 계좌가 없습니다.",
+                    "/admin/settings#setting-" + SpotSettings.ACCOUNT_KEY + "\"", "계좌 적으러 가기"));
+        } finally {
+            siteSettings().put(SpotSettings.ACCOUNT_KEY, "국민은행 000000-00-000000 배너");
+        }
+        assertThat(admin("/admin/banner-groups")).contains("파는 중, 1주").doesNotContain("계좌 적으러 가기");
+    }
+
+    /** 광고의 배너가 있는 그룹과 상품이 파는 그룹. */
+    private List<Long> groups(long item) {
+        return List.of(jdbcTemplate.queryForObject("SELECT banner_group_id FROM banners WHERE id = ?", Long.class, banner(item)),
+                jdbcTemplate.queryForObject("SELECT group_id FROM twocpu_spots WHERE id = ?", Long.class, spot));
+    }
+
     /** 광고 상품 표에서 이 상품의 줄(다른 테스트의 상품도 함께 있음). */
     private String product() throws Exception {
         var page = admin("/admin/twocpu-spots");
@@ -129,7 +175,7 @@ class SpotFollowTest extends SpotTestBase {
         assertThat(page(client, "/spots/my")).contains("잠시 안 나옴", "사이트 사정으로 잠시 나오지 않고 있습니다.");
         assertThat(admin("/admin/twocpu-spots")).satisfies(inOrder(">안 나옴<", "위치 꺼짐", "/admin/banner-slots\" target=\"_blank\"", "고치러 가기", "못 팖", "위치 꺼짐"));
         assertThat(todos()).contains("안 나오는 배너 광고");
-        assertThat(admin("/admin/banner-groups")).contains("지금은 못 팖");
+        assertThat(admin("/admin/banner-groups")).satisfies(inOrder("광고 판매", ">멈춤<", "배너 위치가 꺼져 있습니다.", "/admin/banner-slots\"", "위치 켜러 가기"));
         assertThat(page(client, "/spots")).as("not sold where nobody would see it").doesNotContain("목록 위");
         reminders.run();
         assertThat(lastMessage(member)).as("not told that it is up").doesNotContain("시작");
@@ -158,6 +204,7 @@ class SpotFollowTest extends SpotTestBase {
     void aPlaceKeptToItsFirstBannerIsSoldToOneOnly() throws Exception {
         slot("turns", false);
         assertThat(product()).contains("못 팖", SpotPlaces.ONE_ONLY);
+        assertThat(admin("/admin/banner-groups")).satisfies(inOrder(">멈춤<", "1개만 팔 수 있는 위치입니다.", "/admin/twocpu-spots\"", "팔 개수 바꾸러 가기"));
         assertThat(press("/places/" + spot, place(group, "목록 위", 70000, 1, true))).isEqualTo(204);
         try {
             assertThat(product()).contains("파는 중").doesNotContain("못 팖");
