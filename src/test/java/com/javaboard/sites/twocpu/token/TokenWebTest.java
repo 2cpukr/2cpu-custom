@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
 import java.net.http.HttpClient;
+import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -73,6 +74,32 @@ class TokenWebTest extends TokenTestBase {
         assertThat(ledger.balance(seller)).isEqualTo(2);
         assertThat(points(seller)).isEqualTo(3000);
         siteSettings().set(TokenSettings.PER_POST.key(), 1);
+    }
+
+    /** 글쓰기를 누를 때 알리고, 주소로 바로 들어와도 쓰기 화면을 열지 않음. 사라는 말은 없음. */
+    @Test
+    void whoHasTooFewOfBothIsToldBeforeWriting() throws Exception {
+        long seller = seller("tkw-short", "모자란판매자");
+        var client = signedIn("tkw-short");
+        var form = "/boards/tkw_market/write";
+        jdbcTemplate.update("UPDATE users SET points = 300 WHERE id = ?", seller);
+        assertThat(asked(client, form).body()).isEqualTo("{\"reason\":\"글 하나에 토큰 1개나 포인트 1,000점이 듭니다.\","
+                + "\"then\":\"지금 토큰 0개, 포인트 300점이 있습니다.\"}");
+        var refused = get(client, form);
+        assertThat(refused.statusCode()).isEqualTo(403);
+        assertThat(refused.body()).contains("지금 토큰 0개, 포인트 300점이 있습니다.").doesNotContain("토큰 사기");
+        give(seller, 1);
+        assertThat(asked(client, form).statusCode()).as("a token pays").isEqualTo(204);
+
+        members().member("tkw-poor", PASSWORD, "모자란회원");
+        var other = signedIn("tkw-poor");
+        jdbcTemplate.update("UPDATE users SET points = 300 WHERE username = 'tkw-poor'");
+        assertThat(asked(other, form).body()).as("no seller hears of tokens").contains("글 하나에 포인트 1,000점이", "지금 300점이")
+                .doesNotContain("토큰");
+    }
+
+    private HttpResponse<String> asked(HttpClient client, String path) throws Exception {
+        return client.send(request(path + "?refusal").build(), HttpResponse.BodyHandlers.ofString());
     }
 
     @Test

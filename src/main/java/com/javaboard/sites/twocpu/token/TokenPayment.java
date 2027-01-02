@@ -45,4 +45,16 @@ class TokenPayment implements WritePayment {
         return Optional.of(new WriteCost(balance == 0 ? "토큰이 없어 " : "토큰이 모자라 ", "포인트 %,d점".formatted(price), "을 씁니다.",
                 settings.selling() ? "토큰 사기" : null, TokenController.BUY));
     }
+
+    @Override
+    public boolean covers(Board board, Long memberId, int price) {
+        return sellers.on(board, memberId) && ledger.balance(memberId) >= settings.perPost();
+    }
+
+    /** 토큰도 포인트도 모자란 판매자에게 쓰기 전에 하는 말. 사라고 권하지 않습니다(사용자 결정 2027-01-02). */
+    @Override
+    public Optional<Means> means(Board board, Long memberId, int price) {
+        return sellers.on(board, memberId) ? Optional.of(new Means("토큰 %,d개나".formatted(settings.perPost()),
+                "토큰 %,d개".formatted(ledger.balance(memberId)))) : Optional.empty();
+    }
 }
