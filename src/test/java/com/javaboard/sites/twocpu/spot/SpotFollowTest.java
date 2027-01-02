@@ -28,6 +28,8 @@ import static org.mockito.Mockito.when;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class SpotFollowTest extends SpotTestBase {
 
+    private static final String IN_GROUP = "id IN (SELECT banner_id FROM banner_group_banners WHERE banner_group_id = ?)";
+
     @Autowired
     private SpotReminders reminders;
     @Autowired
@@ -62,7 +64,7 @@ class SpotFollowTest extends SpotTestBase {
     void clear() throws Exception {
         jdbcTemplate.update("DELETE FROM twocpu_spot_items");
         jdbcTemplate.update("DELETE FROM twocpu_spot_orders");
-        jdbcTemplate.update("UPDATE banners SET is_active = FALSE WHERE banner_group_id = ?", group);
+        jdbcTemplate.update("UPDATE banners SET is_active = FALSE WHERE " + IN_GROUP, group);
         slot("on", true);
         slot("turns", true);
     }
@@ -100,7 +102,7 @@ class SpotFollowTest extends SpotTestBase {
         assertThat(sendJson("PUT", "/api/admin/banner-groups/" + group + "/on", admin(), PASSWORD, "{\"on\":" + on + "}").statusCode()).isEqualTo(204);
     }
 
-    /** 배너 그룹을 복사해 바꿔 켜면 팔린 광고와 상품이 새 그룹으로 옮겨 계속 나오고, 되돌리면 돌아옵니다. */
+    /** 배너 그룹을 복사하면 팔린 광고도 함께 쓰고, 바꿔 켜면 상품이 새 그룹으로 옮겨 계속 나옵니다. 되돌리면 상품도 돌아옵니다. */
     @Test
     void soldAdsFollowTheGroupThatTakesOver() throws Exception {
         long member = member("spf-move", "옮김회원");
@@ -109,16 +111,21 @@ class SpotFollowTest extends SpotTestBase {
                 {"name":"새 그룹","slots":["BOARD_TOP"],"active":false,"copyOf":%d}""".formatted(group));
         assertThat(made.statusCode()).as(made.body()).isEqualTo(201);
         long copy = JsonPath.parse(made.body()).read("$.id", Long.class);
+        long later = bought(signedIn("spf-move"), member, "복사 뒤", 1, -1, Map.of());
+        assertThat(groupsOf(item)).containsExactly(group, copy);
+        assertThat(groupsOf(later)).as("복사한 뒤에 팔림").containsExactly(group);
         turn(group, false);
         assertThat(hidden.of(items.findAllById(List.of(item)))).as("아직 이어받은 그룹이 없음").containsValue("그룹 꺼짐");
         assertThat(admin("/admin/banner-groups")).contains(">멈춤<", "그룹을 켜면 다시 팝니다.");
         turn(copy, true);
-        assertThat(groups(item)).containsExactly(copy, copy);
+        assertThat(sellingGroup()).isEqualTo(copy);
+        assertThat(groupsOf(later)).containsExactly(group, copy);
         assertThat(hidden.of(items.findAllById(List.of(item)))).isEmpty();
         assertThat(admin("/admin/twocpu-spots")).contains("/admin/banner-groups#group-" + copy);
         turn(copy, false);
         turn(group, true);
-        assertThat(groups(item)).containsExactly(group, group);
+        assertThat(sellingGroup()).isEqualTo(group);
+        assertThat(hidden.of(items.findAllById(List.of(item)))).isEmpty();
     }
 
     /** 입금 계좌가 없으면 배너 그룹 목록에서 바로 적으러 갑니다. */
@@ -134,10 +141,14 @@ class SpotFollowTest extends SpotTestBase {
         assertThat(admin("/admin/banner-groups")).contains("파는 중, 1주").doesNotContain("계좌 적으러 가기");
     }
 
-    /** 광고의 배너가 있는 그룹과 상품이 파는 그룹. */
-    private List<Long> groups(long item) {
-        return List.of(jdbcTemplate.queryForObject("SELECT banner_group_id FROM banners WHERE id = ?", Long.class, banner(item)),
-                jdbcTemplate.queryForObject("SELECT group_id FROM twocpu_spots WHERE id = ?", Long.class, spot));
+    /** 광고의 배너가 들어 있는 그룹들. */
+    private List<Long> groupsOf(long item) {
+        return jdbcTemplate.queryForList("SELECT banner_group_id FROM banner_group_banners WHERE banner_id = ? ORDER BY banner_group_id", Long.class, banner(item));
+    }
+
+    /** 상품이 지금 파는 그룹. */
+    private long sellingGroup() {
+        return jdbcTemplate.queryForObject("SELECT group_id FROM twocpu_spots WHERE id = ?", Long.class, spot);
     }
 
     /** 광고 상품 표에서 이 상품의 줄(다른 테스트의 상품도 함께 있음). */
@@ -193,7 +204,7 @@ class SpotFollowTest extends SpotTestBase {
         assertThat(apply(client, "이름", 70000, Map.of(), Ad.of(spot, seats.today().plusDays(10), 1, "못 삼")).body()).contains("다 팔렸습니다");
 
         // 비율이 작은 둘은 한 자리입니다.
-        jdbcTemplate.update("UPDATE banners SET show_share = 25 WHERE banner_group_id = ?", group);
+        jdbcTemplate.update("UPDATE banners SET show_share = 25 WHERE " + IN_GROUP, group);
         long item = bought(client, member, "자리", 1, -1, Map.of());
         // 산 뒤에 관리자가 배너를 올려도 산 날 그대로 나옵니다.
         assertThat(jdbcTemplate.queryForObject("SELECT starts_on FROM twocpu_spot_items WHERE id = ?", LocalDate.class, item))
