@@ -43,7 +43,7 @@ class TokenPayment implements WritePayment {
             return Optional.of(new WriteCost("", "토큰 %,d개".formatted(tokens), "를 씁니다. 남은 토큰 %,d개".formatted(balance), null, null));
         }
         return Optional.of(new WriteCost(balance == 0 ? "토큰이 없어 " : "토큰이 모자라 ", "포인트 %,d점".formatted(price), "을 씁니다.",
-                settings.selling() ? "토큰 사기" : null, TokenController.BUY));
+                null, null));
     }
 
     @Override

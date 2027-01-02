@@ -53,7 +53,8 @@ class TokenWebTest extends TokenTestBase {
         long seller = seller("tkw-writer", "토큰판매자");
         var client = signedIn("tkw-writer");
         var form = "/boards/tkw_market/write";
-        assertThat(page(client, form)).satisfies(inOrder("post-cost", "토큰이 없어 ", "포인트 1,000점", "을 씁니다.", "/my/tokens/buy", "토큰 사기"));
+        assertThat(page(client, form)).as("nobody is urged to buy").satisfies(inOrder("post-cost", "토큰이 없어 ", "포인트 1,000점", "을 씁니다.", "post-send"))
+                .doesNotContain("/my/tokens/buy");
         give(seller, 2);
         assertThat(page(client, form)).satisfies(inOrder("post-cost", "토큰 1개", "를 씁니다. 남은 토큰 2개", "post-send"));
 

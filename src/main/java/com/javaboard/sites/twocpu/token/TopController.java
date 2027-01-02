@@ -103,7 +103,6 @@ class TopController {
                 settings.topWeek(), settings.topShared(), settings.topDiscount(),
                 next == null ? null : new Next(next.toEpochMilli(), displayTime.formatDayTime(next), period(next)), offer.blocked(),
                 ledger.balance(memberId), count.get(true), count.get(false), settings.topSlots()));
-        model.addAttribute("selling", settings.selling());
         return "my/token-top";
     }
 
